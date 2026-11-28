@@ -56,6 +56,16 @@ public class CameraController {
 
 	private CameraController() {}
 
+	public static void onScreenshot() {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+
+		if (player != null && mc.level != null && net.geforcemods.securitycraft.util.PlayerUtils.isPlayerMountedOnCamera(player) && screenshotSoundCooldown <= 0) {
+			screenshotSoundCooldown = 7;
+			mc.level.playLocalSound(player.blockPosition(), SCSounds.CAMERASNAP.event, SoundSource.BLOCKS, 1.0F, 1.0F, true);
+		}
+	}
+
 	public static void register() {
 		ClientTickEvents.START_CLIENT_TICK.register(client -> onClientTickStart());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> onClientTickEnd());
