@@ -65,7 +65,10 @@ public class ReinforcedTrapdoorBlock extends TrapDoorBlock implements IReinforce
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
 		boolean active = hasActiveDoorActivatorNextTo(level, pos);
 
-		if (active != state.getValue(BlockStateProperties.OPEN))
+		if (active != state.getValue(BlockStateProperties.OPEN)) {
 			level.setBlock(pos, state.setValue(BlockStateProperties.OPEN, active).setValue(BlockStateProperties.POWERED, active), 2);
+			//setBlock alone is silent; vanilla trapdoors play this from neighborChanged, which this override replaces
+			playSound(null, level, pos, active);
+		}
 	}
 }
