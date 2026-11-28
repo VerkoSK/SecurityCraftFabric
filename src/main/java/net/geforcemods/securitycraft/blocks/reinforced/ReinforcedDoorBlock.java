@@ -3,9 +3,9 @@ package net.geforcemods.securitycraft.blocks.reinforced;
 import net.geforcemods.securitycraft.api.IDoorActivator;
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
+import net.geforcemods.securitycraft.util.DoorActivatorUtils;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -39,27 +39,7 @@ public class ReinforcedDoorBlock extends DoorBlock implements IReinforcedBlock, 
 	private static boolean hasActiveDoorActivatorNextTo(Level level, BlockPos pos, BlockState state) {
 		BlockPos other = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
 
-		for (BlockPos checked : new BlockPos[] {
-				pos, other
-		}) {
-			for (Direction dir : Direction.values()) {
-				BlockPos neighborPos = checked.relative(dir);
-				BlockState neighbor = level.getBlockState(neighborPos);
-
-				if (neighbor.getBlock() instanceof IDoorActivator && neighbor.getValue(BlockStateProperties.POWERED))
-					return true;
-
-				for (Direction panelDir : Direction.values()) {
-					BlockPos panelPos = neighborPos.relative(panelDir);
-					BlockState panelState = level.getBlockState(panelPos);
-
-					if (panelState.getBlock() instanceof net.geforcemods.securitycraft.blocks.AbstractPanelBlock && panelState.getBlock() instanceof IDoorActivator && panelState.getValue(BlockStateProperties.POWERED) && panelPos.relative(net.geforcemods.securitycraft.blocks.AbstractPanelBlock.getConnectedDirection(panelState).getOpposite()).equals(neighborPos))
-						return true;
-				}
-			}
-		}
-
-		return false;
+		return DoorActivatorUtils.hasActiveSCBlockNextTo(level, pos) || DoorActivatorUtils.hasActiveSCBlockNextTo(level, other);
 	}
 
 	@Override
