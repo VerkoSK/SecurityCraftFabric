@@ -20,6 +20,7 @@
         "camera.LevelRendererMixin",
         "camera.LocalPlayerMixin",
         "camera.MinecraftMixin",
+        "camera.ScreenshotMixin",
         "camera.ViewAreaMixin",
         "compat.starhud.TargetedCrosshairHUDMixin"
     ]
