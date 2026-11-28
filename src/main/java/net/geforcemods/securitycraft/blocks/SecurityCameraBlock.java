@@ -169,7 +169,7 @@ public class SecurityCameraBlock extends DisguisableBlock implements SimpleWater
 
 			for (int x = chunkPos.getX() - viewDistance; x <= chunkPos.getX() + viewDistance; x++) {
 				for (int z = chunkPos.getZ() - viewDistance; z <= chunkPos.getZ() + viewDistance; z++) {
-					serverLevel.setChunkForced(x, z, true);
+					net.geforcemods.securitycraft.util.CameraChunkTickets.force(serverLevel, dummyEntity.getUUID(), x, z);
 				}
 			}
 
