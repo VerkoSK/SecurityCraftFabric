@@ -147,7 +147,7 @@ public class SecurityCamera extends Entity {
 
 			for (int x = chunkPos.getX() - chunkLoadingDistance; x <= chunkPos.getX() + chunkLoadingDistance; x++) {
 				for (int z = chunkPos.getZ() - chunkLoadingDistance; z <= chunkPos.getZ() + chunkLoadingDistance; z++) {
-					((ServerLevel) level()).setChunkForced(x, z, false);
+					net.geforcemods.securitycraft.util.CameraChunkTickets.release((ServerLevel) level(), getUUID(), x, z);
 				}
 			}
 		}
