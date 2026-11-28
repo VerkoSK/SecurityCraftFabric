@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.geforcemods.securitycraft.SCContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -27,14 +28,16 @@ import net.minecraft.world.level.Level;
 public final class CameraChunkTickets {
 	private static final int TICKET_RADIUS = 2; //ticket level 31, the same level vanilla's /forceload uses
 	public static final TicketType CAMERA_VIEW = new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
-	public static final TicketType CAMERA_FRAME = new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
+	/** Owner key the frame-feed path uses in the shared reference count, so it needs no second (identical, thus duplicate-registered) ticket type. */
+	private static final UUID FRAME_OWNER = new UUID(0L, 0L);
 	private static final Map<ResourceKey<Level>, Map<Long, Set<UUID>>> VIEWERS_BY_CHUNK = new HashMap<>();
 
 	private CameraChunkTickets() {}
 
 	public static void init() {
 		Registry.register(BuiltInRegistries.TICKET_TYPE, SCContent.id("camera_view"), CAMERA_VIEW);
-		Registry.register(BuiltInRegistries.TICKET_TYPE, SCContent.id("camera_frame"), CAMERA_FRAME);
+		//the tickets die with the server, so the viewer bookkeeping has to die with it too
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> VIEWERS_BY_CHUNK.clear());
 	}
 
 	public static void force(ServerLevel level, UUID owner, int chunkX, int chunkZ) {
@@ -65,10 +68,10 @@ public final class CameraChunkTickets {
 	 * shared ticket per chunk: whichever camera releases the chunk last removes it, whoever forced it first.
 	 */
 	public static void forceForFrames(ServerLevel level, int chunkX, int chunkZ) {
-		level.getChunkSource().addTicketWithRadius(CAMERA_FRAME, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS);
+		force(level, FRAME_OWNER, chunkX, chunkZ);
 	}
 
 	public static void releaseForFrames(ServerLevel level, int chunkX, int chunkZ) {
-		level.getChunkSource().removeTicketWithRadius(CAMERA_FRAME, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS);
+		release(level, FRAME_OWNER, chunkX, chunkZ);
 	}
 }
