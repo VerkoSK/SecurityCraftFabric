@@ -4,6 +4,7 @@ import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
-/** The reinforced counterpart of a vanilla PressurePlateBlock. Keeps all of vanilla's behaviour and adds ownership. */
+/**
+ * The reinforced counterpart of a vanilla PressurePlateBlock: only its owner can press it, like upstream's without an
+ * allowlist module. Vanilla's checkPressed reads the strength from getSignalStrength, so filtering there is enough.
+ */
 public class ReinforcedPressurePlateBlock extends PressurePlateBlock implements IReinforcedBlock, EntityBlock {
 	private final float destroyTimeForOwner;
 
@@ -28,6 +32,16 @@ public class ReinforcedPressurePlateBlock extends PressurePlateBlock implements 
 	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
 		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
+	}
+
+	@Override
+	protected int getSignalStrength(Level level, BlockPos pos) {
+		for (Entity entity : level.getEntities(null, TOUCH_AABB.move(pos))) {
+			if (entity instanceof Player player && OwnershipUtils.isAllowedToPress(level, pos, player))
+				return 15;
+		}
+
+		return 0;
 	}
 
 	@Override
