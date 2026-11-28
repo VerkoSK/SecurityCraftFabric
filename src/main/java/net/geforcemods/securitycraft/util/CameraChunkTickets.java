@@ -30,11 +30,15 @@ public final class CameraChunkTickets {
 		level.getChunkSource().removeRegionTicket(CAMERA_VIEW, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS, owner);
 	}
 
-	public static void force(ServerLevel level, BlockPos owner, int chunkX, int chunkZ) {
-		level.getChunkSource().addRegionTicket(CAMERA_FRAME, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS, owner);
+	/**
+	 * Frame-feed loading is reference-counted by the shared set in {@code SecurityCameraBlockEntity}, so it uses one
+	 * shared ticket per chunk: whichever camera releases the chunk last removes it, whoever forced it first.
+	 */
+	public static void forceForFrames(ServerLevel level, int chunkX, int chunkZ) {
+		level.getChunkSource().addRegionTicket(CAMERA_FRAME, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS, BlockPos.ZERO);
 	}
 
-	public static void release(ServerLevel level, BlockPos owner, int chunkX, int chunkZ) {
-		level.getChunkSource().removeRegionTicket(CAMERA_FRAME, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS, owner);
+	public static void releaseForFrames(ServerLevel level, int chunkX, int chunkZ) {
+		level.getChunkSource().removeRegionTicket(CAMERA_FRAME, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS, BlockPos.ZERO);
 	}
 }

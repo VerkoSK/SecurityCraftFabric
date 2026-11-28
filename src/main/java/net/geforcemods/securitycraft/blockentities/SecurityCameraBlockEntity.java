@@ -102,7 +102,7 @@ public class SecurityCameraBlockEntity extends DisguisableBlockEntity implements
 				ChunkPos chunkPos = new ChunkPos(chunkPosLong);
 
 				if (!forceLoadedChunksInDimension.contains(chunkPosLong)) {
-					net.geforcemods.securitycraft.util.CameraChunkTickets.force((ServerLevel) level, worldPosition, chunkPos.x, chunkPos.z);
+					net.geforcemods.securitycraft.util.CameraChunkTickets.forceForFrames((ServerLevel) level, chunkPos.x, chunkPos.z);
 					forceLoadedChunksInDimension.add(chunkPosLong);
 					forceLoadingCounter++;
 				}
@@ -317,7 +317,7 @@ public class SecurityCameraBlockEntity extends DisguisableBlockEntity implements
 			Long cameraChunkPosLong = cameraChunkPos.toLong();
 
 			if (!forceLoadedChunksInDimension.contains(cameraChunkPosLong)) {
-				net.geforcemods.securitycraft.util.CameraChunkTickets.force((ServerLevel) level, worldPosition, cameraChunkPos.x, cameraChunkPos.z);
+				net.geforcemods.securitycraft.util.CameraChunkTickets.forceForFrames((ServerLevel) level, cameraChunkPos.x, cameraChunkPos.z);
 				chunkForceLoadQueue.add(cameraChunkPosLong);
 			}
 
@@ -359,7 +359,7 @@ public class SecurityCameraBlockEntity extends DisguisableBlockEntity implements
 						Long chunkPosLong = chunkPos.toLong();
 
 						if (forceLoadedChunksInDimension.contains(chunkPosLong) && BlockEntityTracker.FRAME_VIEWED_SECURITY_CAMERAS.getBlockEntitiesWithCondition(level, be -> be.shouldKeepChunkForceloaded(chunkPos)).isEmpty()) {
-							net.geforcemods.securitycraft.util.CameraChunkTickets.release((ServerLevel) level, worldPosition, x, z);
+							net.geforcemods.securitycraft.util.CameraChunkTickets.releaseForFrames((ServerLevel) level, x, z);
 							forceLoadedChunksInDimension.remove(chunkPosLong);
 						}
 					}
