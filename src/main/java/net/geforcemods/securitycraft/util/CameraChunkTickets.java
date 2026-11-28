@@ -29,7 +29,8 @@ import net.minecraft.world.level.Level;
 public final class CameraChunkTickets {
 	private static final int TICKET_RADIUS = 2; //ticket level 31, the same level vanilla's /forceload uses
 	public static final TicketType CAMERA_VIEW = new TicketType(TicketType.NO_TIMEOUT, false, TicketType.TicketUse.LOADING_AND_SIMULATION);
-	public static final TicketType CAMERA_FRAME = new TicketType(TicketType.NO_TIMEOUT, false, TicketType.TicketUse.LOADING_AND_SIMULATION);
+	/** Owner key the frame-feed path uses in the shared reference count, so it needs no second (identical, thus duplicate-registered) ticket type. */
+	private static final UUID FRAME_OWNER = new UUID(0L, 0L);
 	/** Viewers per chunk, per dimension. Only touched on the server thread. */
 	private static final Map<ResourceKey<Level>, Map<Long, Set<UUID>>> VIEWERS = new HashMap<>();
 
@@ -37,7 +38,6 @@ public final class CameraChunkTickets {
 
 	public static void init() {
 		Registry.register(BuiltInRegistries.TICKET_TYPE, SCContent.id("camera_view"), CAMERA_VIEW);
-		Registry.register(BuiltInRegistries.TICKET_TYPE, SCContent.id("camera_frame"), CAMERA_FRAME);
 		//the tickets die with the server, so the viewer bookkeeping has to die with it too
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> VIEWERS.clear());
 	}
@@ -69,10 +69,10 @@ public final class CameraChunkTickets {
 	 * shared ticket per chunk: whichever camera releases the chunk last removes it, whoever forced it first.
 	 */
 	public static void forceForFrames(ServerLevel level, int chunkX, int chunkZ) {
-		level.getChunkSource().addTicketWithRadius(CAMERA_FRAME, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS);
+		force(level, FRAME_OWNER, chunkX, chunkZ);
 	}
 
 	public static void releaseForFrames(ServerLevel level, int chunkX, int chunkZ) {
-		level.getChunkSource().removeTicketWithRadius(CAMERA_FRAME, new ChunkPos(chunkX, chunkZ), TICKET_RADIUS);
+		release(level, FRAME_OWNER, chunkX, chunkZ);
 	}
 }
