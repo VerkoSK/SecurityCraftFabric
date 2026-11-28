@@ -19,6 +19,7 @@
         "camera.LevelExtractorMixin",
         "camera.LocalPlayerMixin",
         "camera.MinecraftMixin",
+        "camera.ScreenshotMixin",
         "compat.starhud.TargetedCrosshairHUDMixin"
     ]
 }
