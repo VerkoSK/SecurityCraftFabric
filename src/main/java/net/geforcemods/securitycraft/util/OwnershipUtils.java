@@ -71,6 +71,14 @@ public final class OwnershipUtils {
 	}
 
 	/** The block entity every owned block carries, which is what actually stores the owner. */
+	/**
+	 * Whether {@code player} may press/flip the reinforced lever or pressure plate at {@code pos}: its owner only, like
+	 * upstream's {@code isAllowedToPress} without an allowlist module. Blocks with no owner data stay usable by anyone.
+	 */
+	public static boolean isAllowedToPress(BlockGetter level, BlockPos pos, Player player) {
+		return !(level.getBlockEntity(pos) instanceof IOwnable ownable) || ownable.isOwnedBy(player);
+	}
+
 	public static BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new OwnableBlockEntity(SCContent.ABSTRACT_BLOCK_ENTITY, pos, state);
 	}
