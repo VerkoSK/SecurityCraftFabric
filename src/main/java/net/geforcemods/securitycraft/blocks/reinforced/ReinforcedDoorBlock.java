@@ -1,12 +1,10 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
-import net.geforcemods.securitycraft.api.IDoorActivator;
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
-import net.geforcemods.securitycraft.blockentities.InventoryScannerBlockEntity;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
+import net.geforcemods.securitycraft.util.DoorActivatorUtils;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /**
- * Reinforced iron door: opens only when a powered {@link IDoorActivator} (Keypad, Retinal Scanner, Keycard Reader
+ * Reinforced iron door: opens only when an active SecurityCraft door activator (see {@link DoorActivatorUtils}; Keypad, Retinal Scanner, Keycard Reader
  * or Lock) is adjacent, not from ordinary redstone, and — like every reinforced block — can only be mined by
  * whoever placed it. Mirrors the trapdoor's behaviour.
  */
@@ -40,23 +38,7 @@ public class ReinforcedDoorBlock extends DoorBlock implements IReinforcedBlock, 
 	private static boolean hasActiveDoorActivatorNextTo(Level level, BlockPos pos, BlockState state) {
 		BlockPos other = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
 
-		for (BlockPos checked : new BlockPos[] {
-				pos, other
-		}) {
-			for (Direction dir : Direction.values()) {
-				BlockPos neighborPos = checked.relative(dir);
-				BlockState neighbor = level.getBlockState(neighborPos);
-
-				if (neighbor.getBlock() instanceof IDoorActivator) {
-					if (neighbor.hasProperty(BlockStateProperties.POWERED) && neighbor.getValue(BlockStateProperties.POWERED))
-						return true;
-					else if (level.getBlockEntity(neighborPos) instanceof InventoryScannerBlockEntity scannerBe && scannerBe.isProvidingPower())
-						return true;
-				}
-			}
-		}
-
-		return false;
+		return DoorActivatorUtils.hasActiveSCBlockNextTo(level, pos) || DoorActivatorUtils.hasActiveSCBlockNextTo(level, other);
 	}
 
 	@Override

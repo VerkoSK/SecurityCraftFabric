@@ -2,11 +2,10 @@ package net.geforcemods.securitycraft.blocks.reinforced;
 
 import net.geforcemods.securitycraft.api.IDoorActivator;
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
-import net.geforcemods.securitycraft.blockentities.InventoryScannerBlockEntity;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
+import net.geforcemods.securitycraft.util.DoorActivatorUtils;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,19 +47,7 @@ public class ReinforcedTrapdoorBlock extends TrapDoorBlock implements IReinforce
 	}
 
 	private static boolean hasActiveDoorActivatorNextTo(Level level, BlockPos pos) {
-		for (Direction dir : Direction.values()) {
-			BlockPos neighborPos = pos.relative(dir);
-			BlockState neighbor = level.getBlockState(neighborPos);
-
-			if (neighbor.getBlock() instanceof IDoorActivator) {
-				if (neighbor.hasProperty(BlockStateProperties.POWERED) && neighbor.getValue(BlockStateProperties.POWERED))
-					return true;
-				else if (level.getBlockEntity(neighborPos) instanceof InventoryScannerBlockEntity scannerBe && scannerBe.isProvidingPower())
-					return true;
-			}
-		}
-
-		return false;
+		return DoorActivatorUtils.hasActiveSCBlockNextTo(level, pos);
 	}
 
 	@Override

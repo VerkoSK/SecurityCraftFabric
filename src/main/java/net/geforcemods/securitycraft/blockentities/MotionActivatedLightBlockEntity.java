@@ -10,6 +10,7 @@ import net.geforcemods.securitycraft.api.Option.DisabledOption;
 import net.geforcemods.securitycraft.api.Option.IntOption;
 import net.geforcemods.securitycraft.api.Option.RespectInvisibilityOption;
 import net.geforcemods.securitycraft.blocks.MotionActivatedLightBlock;
+import net.geforcemods.securitycraft.entity.sentry.Sentry;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.util.ITickingBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -41,7 +42,7 @@ public class MotionActivatedLightBlockEntity extends CustomizableBlockEntity imp
 			return;
 
 		Direction facing = state.getValue(MotionActivatedLightBlock.FACING);
-		List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(searchRadiusOption.get()), e -> !respectInvisibility.isConsideredInvisible(e) && e.canBeSeenByAnyone() && !(e instanceof ArmorStand) && canLightSeeEntity(level, pos, facing, e));
+		List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(searchRadiusOption.get()), e -> !respectInvisibility.isConsideredInvisible(e) && e.canBeSeenByAnyone() && !(e instanceof Sentry || e instanceof ArmorStand) && canLightSeeEntity(level, pos, facing, e));
 		boolean shouldBeOn = !entities.isEmpty();
 
 		if (state.getValue(MotionActivatedLightBlock.LIT) != shouldBeOn)
