@@ -41,6 +41,12 @@ public class SecurityCraftClient implements ClientModInitializer {
 		ClientPlayNetworking.send(payload);
 	}
 
+	/** Like {@link #sendToServer}, but does nothing while there is no connection, e.g. when a frame unloads during a disconnect. */
+	public static void sendToServerIfConnected(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+		if (Minecraft.getInstance().getConnection() != null)
+			ClientPlayNetworking.send(payload);
+	}
+
 	public static final net.geforcemods.securitycraft.util.BlockEntityRenderDelegate DISGUISED_BLOCK_RENDER_DELEGATE = new net.geforcemods.securitycraft.util.BlockEntityRenderDelegate();
 	public static final net.geforcemods.securitycraft.util.BlockEntityRenderDelegate PROJECTOR_RENDER_DELEGATE = new net.geforcemods.securitycraft.util.BlockEntityRenderDelegate();
 
@@ -564,6 +570,10 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.KeypadChestRenderer::new);
 
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FRAME_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::new);
+
+		net.minecraft.client.renderer.RenderPipelines.register(net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer.FRAME_PIPELINE);
+
 		
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CLAYMORE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ClaymoreRenderer::new);
 
@@ -605,6 +615,17 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 				mc.levelRenderer.setBlocksDirty(payload.pos().getX(), payload.pos().getY(), payload.pos().getZ(), payload.pos().getX(), payload.pos().getY(), payload.pos().getZ());
 
+		}));
+
+		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.InteractWithFramePayload.TYPE, (payload, context) -> context.client().execute(() -> {
+			Minecraft mc = context.client();
+
+			if (mc.level != null && mc.level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+				if (!be.redstoneSignalDisabled() && !be.hasClientInteracted() && be.getCurrentCamera() != null)
+					be.setCameraOnClientAndUpdate(be.getCurrentCamera());
+				else
+					mc.setScreen(new net.geforcemods.securitycraft.screen.FrameScreen(!payload.owner(), be));
+			}
 		}));
 
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.SetCameraViewPayload.TYPE, (payload, context) -> context.client().execute(() -> {
@@ -878,6 +899,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 			if (cameraInfoMessageTime >= 0)
 
 				cameraInfoMessageTime--;
+
+			net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.onClientTickPost();
 
 		});
 

@@ -93,6 +93,22 @@ public class LevelRendererMixin {
 	}
 
 	/**
+	 * Minecraft does not specifically render a fog on the entire sky, but only renders it where e.g. a color gradient is
+	 * required and uses the GL background color instead. Since this background (which is controlled by the fog color
+	 * calculations) cannot be captured by the frame feed itself for some reason, the necessary background color is stored here
+	 * to make it accessible to the frame feed renderer, which manually renders the background behind the frame feed.
+	 */
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/FogRenderer;computeFogColor(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IF)Lorg/joml/Vector4f;"))
+	private org.joml.Vector4f securitycraft$setFrameFeedBackgroundColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenAmount, com.llamalad7.mixinextras.injector.wrapoperation.Operation<org.joml.Vector4f> original) {
+		org.joml.Vector4f fogColor = original.call(camera, partialTick, level, renderDistance, darkenAmount);
+
+		if (FrameFeedHandler.isCapturingCamera())
+			FrameFeedHandler.getCurrentlyCapturedFeed().setBackgroundColor(fogColor);
+
+		return fogColor;
+	}
+
+	/**
 	 * When the player is mounted to a camera, ensures the player entity is rendered instead of being skipped.
 	 */
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "collectVisibleEntities", at = @org.spongepowered.asm.mixin.injection.At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getEntity()Lnet/minecraft/world/entity/Entity;", ordinal = 3))
