@@ -54,10 +54,19 @@ public final class NetworkHandler {
 		PayloadTypeRegistry.playC2S().register(SetStateOnDisguiseModulePayload.TYPE, SetStateOnDisguiseModulePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(RefreshDisguisableModelPayload.TYPE, RefreshDisguisableModelPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(SyncLockedContainersPayload.TYPE, SyncLockedContainersPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(InteractWithFramePayload.TYPE, InteractWithFramePayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SyncFramePayload.TYPE, SyncFramePayload.CODEC);
 	}
 
 	/** Registers the server-side handlers for the client -> server passcode packets. */
 	public static void registerServerReceivers() {
+		ServerPlayNetworking.registerGlobalReceiver(SyncFramePayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			MinecraftServer server = player.getServer();
+
+			if (server != null)
+				server.execute(() -> handleSyncFrame(player, payload));
+		});
 		ServerPlayNetworking.registerGlobalReceiver(SetPasscodePayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			MinecraftServer server = player.getServer();
@@ -576,6 +585,32 @@ public final class NetworkHandler {
 
 	private static boolean validPasscode(String passcode) {
 		return passcode != null && !passcode.isBlank();
+	}
+
+	private static void handleSyncFrame(ServerPlayer player, SyncFramePayload payload) {
+		net.minecraft.world.level.Level level = player.level();
+
+		if (!player.isSpectator() && level.isLoaded(payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+			//turning a feed off is always allowed (it's also sent when a far away frame unloads), turning one on needs the
+			//feature to be enabled and the player to be at the frame, where the selection screen is opened
+			if (be.isDisabled() || (!payload.disableCurrentCamera() && (!net.geforcemods.securitycraft.ConfigHandler.frameFeedViewingEnabled || !inReach(player, payload.pos()))))
+				return;
+
+			boolean isOwner = be.isOwnedBy(player);
+
+			if (isOwner)
+				payload.removedCamera().ifPresent(be::removeCamera);
+
+			net.minecraft.core.GlobalPos camera = payload.currentCamera().orElse(null);
+
+			//only cameras the owner bound to this frame may be viewed through it, otherwise any client could request a
+			//feed (and the chunks around it) of any camera in the world
+			if (camera != null && !payload.disableCurrentCamera() && be.getCameraPositions().stream().noneMatch(entry -> entry != null && camera.equals(entry.globalPos())))
+				return;
+
+			if (isOwner || be.isAllowed(player))
+				be.switchCameraOnServer(camera, player, payload.requestedRenderDistance(), payload.disableCurrentCamera());
+		}
 	}
 
 	private static boolean inReach(ServerPlayer player, BlockPos pos) {
