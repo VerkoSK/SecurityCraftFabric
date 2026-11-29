@@ -512,7 +512,9 @@ public final class NetworkHandler {
 		Level level = player.level();
 
 		if (!player.isSpectator() && level.isLoaded(payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
-			if (be.isDisabled())
+			//turning a feed off is always allowed (it's also sent when a far away frame unloads), turning one on needs the
+			//feature to be enabled and the player to be at the frame, where the selection screen is opened
+			if (be.isDisabled() || (!payload.disableCurrentCamera() && (!net.geforcemods.securitycraft.ConfigHandler.frameFeedViewingEnabled || !inReach(player, payload.pos()))))
 				return;
 
 			boolean isOwner = be.isOwnedBy(player);
