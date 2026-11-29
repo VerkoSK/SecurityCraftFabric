@@ -11,10 +11,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,8 +35,8 @@ public class SentryRemoteAccessToolItem extends Item {
 		ItemStack stack = player.getItemInHand(hand);
 
 		if (!level.isClientSide) {
-			updateTagWithNames(stack, level);
-			NetworkHandler.openSRATScreen((ServerPlayer) player, stack.getOrCreateTag());
+			updateDynamicNames(level, stack);
+			NetworkHandler.openSRATScreen((ServerPlayer) player);
 		}
 
 		return InteractionResultHolder.consume(stack);
@@ -52,41 +54,72 @@ public class SentryRemoteAccessToolItem extends Item {
 			Sentry sentry = sentries.get(0);
 			BlockPos sentryPos = sentry.blockPosition();
 
-			if (!isSentryAdded(stack, sentryPos)) {
-				int nextAvailableSlot = getNextAvailableSlot(stack);
+			if (!sentry.isOwnedBy(player)) {
+				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.REMOTE_ACCESS_SENTRY.getDescriptionId()), Utils.localize("messages.securitycraft:srat.cantBind"), ChatFormatting.RED);
+				return InteractionResult.FAIL;
+			}
 
-				if (nextAvailableSlot == 0) {
+			if (stack.getTag() == null)
+				stack.setTag(new CompoundTag());
+
+			if (!isSentryAdded(stack, sentryPos)) {
+				int availSlot = getNextAvailableSlot(stack);
+
+				if (availSlot == 0) {
 					PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.REMOTE_ACCESS_SENTRY.getDescriptionId()), Utils.localize("messages.securitycraft:srat.noSlots"), ChatFormatting.RED);
 					return InteractionResult.FAIL;
 				}
 
-				if (!sentry.isOwnedBy(player)) {
-					PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.REMOTE_ACCESS_SENTRY.getDescriptionId()), Utils.localize("messages.securitycraft:srat.cantBind"), ChatFormatting.RED);
-					return InteractionResult.FAIL;
-				}
-
-				stack.getOrCreateTag().putIntArray("sentry" + nextAvailableSlot, new int[] {
+				stack.getTag().putIntArray("sentry" + availSlot, new int[] {
 						sentryPos.getX(), sentryPos.getY(), sentryPos.getZ()
 				});
 
 				if (sentry.hasCustomName())
-					stack.getTag().putString("sentry" + nextAvailableSlot + "_name", sentry.getCustomName().getString());
+					stack.getTag().putString("sentry" + availSlot + "_name", sentry.getCustomName().getString());
 
 				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.REMOTE_ACCESS_SENTRY.getDescriptionId()), Utils.localize("messages.securitycraft:srat.bound", sentryPos), ChatFormatting.GREEN);
 			}
 			else {
-				removeSentry(stack, sentryPos);
+				removeTagFromItemAndUpdate(stack, sentryPos);
 				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.REMOTE_ACCESS_SENTRY.getDescriptionId()), Utils.localize("messages.securitycraft:srat.unbound", sentryPos), ChatFormatting.RED);
 			}
 
 			return InteractionResult.SUCCESS;
 		}
 		else if (!level.isClientSide) {
-			updateTagWithNames(stack, level);
-			NetworkHandler.openSRATScreen((ServerPlayer) player, stack.getOrCreateTag());
+			updateDynamicNames(level, stack);
+			NetworkHandler.openSRATScreen((ServerPlayer) player);
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	private void updateDynamicNames(Level level, ItemStack stack) {
+		if (!stack.hasTag())
+			return;
+
+		CompoundTag tag = stack.getTag();
+
+		for (int i = 1; i <= 12; i++) {
+			if (!tag.contains("sentry" + i))
+				continue;
+
+			int[] coords = tag.getIntArray("sentry" + i);
+			BlockPos sentryPos = new BlockPos(coords[0], coords[1], coords[2]);
+
+			if (level.isLoaded(sentryPos)) {
+				List<Sentry> sentries = level.getEntitiesOfClass(Sentry.class, new AABB(sentryPos));
+
+				if (!sentries.isEmpty()) {
+					Sentry sentry = sentries.get(0);
+
+					if (sentry.hasCustomName())
+						tag.putString("sentry" + i + "_name", sentry.getCustomName().getString());
+					else
+						tag.remove("sentry" + i + "_name");
+				}
+			}
+		}
 	}
 
 	@Override
@@ -98,63 +131,20 @@ public class SentryRemoteAccessToolItem extends Item {
 			int[] coords = stack.getTag().getIntArray("sentry" + i);
 
 			if (coords.length != 3)
-				tooltip.add(Component.literal(ChatFormatting.GRAY + "---"));
+				continue;
 			else {
-				BlockPos pos = new BlockPos(coords[0], coords[1], coords[2]);
 				String nameKey = "sentry" + i + "_name";
-				String nameToShow = null;
+				MutableComponent text = Component.literal(ChatFormatting.GRAY + "--- #" + i + ": ");
 
 				if (stack.getTag().contains(nameKey))
-					nameToShow = stack.getTag().getString(nameKey);
-				else if (level != null) {
-					List<Sentry> sentries = level.getEntitiesOfClass(Sentry.class, new AABB(pos));
+					text.append(stack.getTag().getString(nameKey) + " ");
 
-					if (!sentries.isEmpty() && sentries.get(0).hasCustomName())
-						nameToShow = sentries.get(0).getCustomName().getString();
-				}
-
-				if (nameToShow == null)
-					nameToShow = Utils.localize("tooltip.securitycraft:sentry", i).getString();
-
-				tooltip.add(Component.literal(ChatFormatting.GRAY + nameToShow + ": " + Utils.getFormattedCoordinates(pos).getString()));
+				tooltip.add(text.append(Utils.getFormattedCoordinates(new BlockPos(coords[0], coords[1], coords[2])).getString()).withStyle(Utils.GRAY_STYLE));
 			}
 		}
 	}
 
-	private void updateTagWithNames(ItemStack stack, Level level) {
-		if (!stack.hasTag())
-			return;
-
-		CompoundTag tag = stack.getTag();
-
-		for (int i = 1; i <= 12; i++) {
-			int[] coords = tag.getIntArray("sentry" + i);
-			String nameKey = "sentry" + i + "_name";
-
-			if (coords.length == 3) {
-				BlockPos sentryPos = new BlockPos(coords[0], coords[1], coords[2]);
-
-				if (level.isLoaded(sentryPos)) {
-					List<Sentry> sentries = level.getEntitiesOfClass(Sentry.class, new AABB(sentryPos));
-
-					if (!sentries.isEmpty()) {
-						Sentry sentry = sentries.get(0);
-
-						if (sentry.hasCustomName()) {
-							tag.putString(nameKey, sentry.getCustomName().getString());
-							continue;
-						}
-					}
-				}
-				else
-					continue;
-			}
-
-			tag.remove(nameKey);
-		}
-	}
-
-	private void removeSentry(ItemStack stack, BlockPos pos) {
+	private void removeTagFromItemAndUpdate(ItemStack stack, BlockPos pos) {
 		if (stack.getTag() == null)
 			return;
 
@@ -167,18 +157,6 @@ public class SentryRemoteAccessToolItem extends Item {
 				return;
 			}
 		}
-	}
-
-	public static boolean hasSentryAdded(CompoundTag tag) {
-		if (tag == null)
-			return false;
-
-		for (int i = 1; i <= 12; i++) {
-			if (tag.contains("sentry" + i))
-				return true;
-		}
-
-		return false;
 	}
 
 	public static boolean isSentryAdded(ItemStack stack, BlockPos pos) {
@@ -205,5 +183,17 @@ public class SentryRemoteAccessToolItem extends Item {
 		}
 
 		return 0;
+	}
+
+	public static boolean hasSentryAdded(CompoundTag tag) {
+		if (tag == null)
+			return false;
+
+		for (int i = 1; i <= 12; i++) {
+			if (tag.contains("sentry" + i))
+				return true;
+		}
+
+		return false;
 	}
 }
