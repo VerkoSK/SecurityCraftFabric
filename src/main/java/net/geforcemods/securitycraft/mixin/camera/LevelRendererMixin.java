@@ -88,4 +88,16 @@ public class LevelRendererMixin {
 
 		return original.call(camera);
 	}
+
+	/**
+	 * Hands the frustum used for extracting the level render state to the frame feed handler, which uses it to find out which
+	 * frames are visible to the player, and to cull the sections of the feed that is currently being captured
+	 */
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "extractLevel", at = @org.spongepowered.asm.mixin.injection.At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getCullFrustum()Lnet/minecraft/client/renderer/culling/Frustum;"))
+	private Frustum securitycraft$onExtractLevel(Camera camera, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Frustum> original) {
+		Frustum frustum = original.call(camera);
+
+		FrameFeedHandler.onExtractLevelRenderState(frustum);
+		return frustum;
+	}
 }

@@ -73,3 +73,14 @@ accessible	class	net/minecraft/client/multiplayer/ClientChunkCache$Storage
 accessible	method	net/minecraft/client/multiplayer/ClientChunkCache$Storage	inRange	(II)Z
 
 
+
+# Frame camera feed: FrameFeedHandler temporarily swaps the main render target and camera state while capturing a feed.
+accessible	field	net/minecraft/client/Camera	eyeHeight	F
+accessible	field	net/minecraft/client/Camera	eyeHeightOld	F
+accessible	field	net/minecraft/client/Camera	attributeProbe	Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;
+mutable	field	net/minecraft/client/Camera	attributeProbe	Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;
+accessible	field	net/minecraft/client/Minecraft	mainRenderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
+mutable	field	net/minecraft/client/Minecraft	mainRenderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
+accessible	field	net/minecraft/client/renderer/GameRenderer	fogRenderer	Lnet/minecraft/client/renderer/fog/FogRenderer;
+accessible	method	net/minecraft/client/renderer/GameRenderer	extractGui	(Lnet/minecraft/client/DeltaTracker;ZZ)V
+accessible	method	net/minecraft/client/renderer/GameRenderer	extractWindow	()V

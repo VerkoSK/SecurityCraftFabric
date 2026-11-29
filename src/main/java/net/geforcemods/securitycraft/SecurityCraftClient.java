@@ -233,6 +233,16 @@ public class SecurityCraftClient implements ClientModInitializer {
 			net.geforcemods.securitycraft.misc.UpdateChecker.notify(messageSink);
 		}));
 
+		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.InteractWithFramePayload.TYPE, (payload, context) -> context.client().execute(() -> {
+			Minecraft mc = context.client();
+
+			if (mc.level != null && mc.level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+				if (!be.redstoneSignalDisabled() && !be.hasClientInteracted() && be.getCurrentCamera() != null)
+					be.setCameraOnClientAndUpdate(be.getCurrentCamera());
+				else
+					mc.setScreen(new net.geforcemods.securitycraft.screen.FrameScreen(!payload.owner(), be));
+			}
+		}));
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.OpenKeypadScreenPayload.TYPE, (payload, context) -> context.client().execute(() -> {
 			Component title = context.client().level != null ? context.client().level.getBlockState(payload.pos()).getBlock().getName() : Component.empty();
 			context.client().setScreen(payload.setup() ? new net.geforcemods.securitycraft.screen.SetPasscodeScreen(payload.pos(), title) : new net.geforcemods.securitycraft.screen.CheckPasscodeScreen(payload.pos(), title));
@@ -282,6 +292,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.BLOCK_CHANGE_DETECTOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.PROJECTOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ProjectorRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.SECURE_TRADING_STATION_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecureTradingStationRenderer::new);
+		//the frame feed pipeline (FrameBlockEntityRenderer.FRAME_PIPELINE) needs no registration: blaze3d compiles pipelines on first use, from the shaders in assets/securitycraft/shaders
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FRAME_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::new);
 
 		// Networking payloads
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.UpdateLaserColorsPayload.TYPE, (payload, context) -> context.client().execute(() -> {
@@ -454,6 +466,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (cameraInfoMessageTime >= 0)
 				cameraInfoMessageTime--;
+
+			net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.onClientTickPost();
 		});
 
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
