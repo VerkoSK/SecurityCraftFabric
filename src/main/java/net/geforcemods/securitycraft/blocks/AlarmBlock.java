@@ -186,7 +186,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && !ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof IModuleInventory inv)
+		if (!state.is(newState.getBlock()) && ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof IModuleInventory inv)
 			inv.dropAllModules();
 
 		super.onRemove(state, level, pos, newState, isMoving);
