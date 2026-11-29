@@ -33,6 +33,8 @@ public final class ConfigHandler {
 		public final ConfigListValue sentryAttackableEntitiesDenylist = new ConfigListValue(() -> ConfigHandler.sentryAttackableEntitiesDenylist);
 		public final ConfigListValue taserEffects = new ConfigListValue(() -> ConfigHandler.taserEffects);
 		public final ConfigListValue poweredTaserEffects = new ConfigListValue(() -> ConfigHandler.poweredTaserEffects);
+		public final BooleanValue frameFeedViewingEnabled = new BooleanValue(() -> ConfigHandler.frameFeedViewingEnabled);
+		public final IntValue frameFeedViewDistance = new IntValue(() -> ConfigHandler.frameFeedViewDistance);
 	}
 
 	public record IntValue(java.util.function.IntSupplier getter) {
@@ -111,12 +113,38 @@ public final class ConfigHandler {
 	public static List<String> taserEffects = List.of("minecraft:weakness|1|200", "minecraft:nausea|1|200", "minecraft:slowness|1|200");
 	public static List<String> poweredTaserEffects = List.of("minecraft:weakness|3|400", "minecraft:nausea|3|400", "minecraft:slowness|3|400");
 
+	/** Set this to false to disable viewing camera feeds in frames (it loads chunks around every active frame camera). */
+	public static boolean frameFeedViewingEnabled = true;
+	/** Radius (in chunks) around a frame camera that is loaded and sent to players viewing it in a frame. */
+	public static int frameFeedViewDistance = 16;
+	/** Client: radius (in chunks) of a frame feed that is requested from the server and rendered. */
+	public static int frameFeedRenderDistance = 16;
+	/** Client: the (square) resolution of a frame feed. */
+	public static int frameFeedResolution = 512;
+	/** Client: the most frames per second a frame feed renders at. */
+	public static int frameFeedFpsLimit = 30;
+
 	private ConfigHandler() {}
 
 	public static void load() {
 		try {
 			if (Files.exists(FILE)) {
 				JsonObject json = JsonParser.parseString(Files.readString(FILE)).getAsJsonObject();
+
+				if (json.has("frame_feed_viewing_enabled"))
+					frameFeedViewingEnabled = json.get("frame_feed_viewing_enabled").getAsBoolean();
+
+				if (json.has("frame_feed_view_distance"))
+					frameFeedViewDistance = Math.max(2, Math.min(32, json.get("frame_feed_view_distance").getAsInt()));
+
+				if (json.has("frame_feed_render_distance"))
+					frameFeedRenderDistance = Math.max(2, Math.min(32, json.get("frame_feed_render_distance").getAsInt()));
+
+				if (json.has("frame_feed_resolution"))
+					frameFeedResolution = Math.max(1, Math.min(16384, json.get("frame_feed_resolution").getAsInt()));
+
+				if (json.has("frame_feed_fps_limit"))
+					frameFeedFpsLimit = Math.max(10, Math.min(260, json.get("frame_feed_fps_limit").getAsInt()));
 
 				if (json.has("laserBlockRange"))
 					laserBlockRange = Math.max(0, json.get("laserBlockRange").getAsInt());
@@ -257,6 +285,11 @@ public final class ConfigHandler {
 		json.add("sentry_attackable_entities_denylist", toJsonArray(sentryAttackableEntitiesDenylist));
 		json.add("taser_effects", toJsonArray(taserEffects));
 		json.add("powered_taser_effects", toJsonArray(poweredTaserEffects));
+		json.addProperty("frame_feed_viewing_enabled", frameFeedViewingEnabled);
+		json.addProperty("frame_feed_view_distance", frameFeedViewDistance);
+		json.addProperty("frame_feed_render_distance", frameFeedRenderDistance);
+		json.addProperty("frame_feed_resolution", frameFeedResolution);
+		json.addProperty("frame_feed_fps_limit", frameFeedFpsLimit);
 
 		try {
 			Files.writeString(FILE, new GsonBuilder().setPrettyPrinting().create().toJson(json));

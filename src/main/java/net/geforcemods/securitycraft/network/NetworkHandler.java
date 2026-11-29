@@ -6,6 +6,7 @@ import net.geforcemods.securitycraft.components.ListModuleData;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +27,11 @@ public final class NetworkHandler {
 
 	/** Registers the server-side handlers for the client -> server packets. */
 	public static void registerServerReceivers() {
+		ServerPlayNetworking.registerGlobalReceiver(SyncFramePayload.CHANNEL, (server, player, handler, buf, sender) -> {
+			SyncFramePayload payload = SyncFramePayload.read(buf);
+
+			server.execute(() -> handleSyncFrame(player, payload));
+		});
 		ServerPlayNetworking.registerGlobalReceiver(SetPasscodePayload.CHANNEL, (server, player, handler, buf, sender) -> {
 			SetPasscodePayload payload = SetPasscodePayload.read(buf);
 
@@ -499,6 +505,30 @@ public final class NetworkHandler {
 			}
 			else
 				player.addEffect(new net.geforcemods.securitycraft.entity.camera.CameraNightVisionEffectInstance());
+		}
+	}
+
+	private static void handleSyncFrame(ServerPlayer player, SyncFramePayload payload) {
+		Level level = player.level();
+
+		if (!player.isSpectator() && level.isLoaded(payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+			if (be.isDisabled())
+				return;
+
+			boolean isOwner = be.isOwnedBy(player);
+
+			if (isOwner)
+				payload.removedCamera().ifPresent(be::removeCamera);
+
+			GlobalPos camera = payload.currentCamera().orElse(null);
+
+			//only cameras the owner bound to this frame may be viewed through it, otherwise any client could request a
+			//feed (and the chunks around it) of any camera in the world
+			if (camera != null && !payload.disableCurrentCamera() && be.getCameraPositions().stream().noneMatch(entry -> entry != null && camera.equals(entry.getLeft())))
+				return;
+
+			if (isOwner || be.isAllowed(player))
+				be.switchCameraOnServer(camera, player, payload.requestedRenderDistance(), payload.disableCurrentCamera());
 		}
 	}
 

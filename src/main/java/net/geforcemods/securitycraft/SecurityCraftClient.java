@@ -461,6 +461,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		registerSignRenderer(SCContent.SECRET_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretSignRenderer::new);
 		registerSignRenderer(SCContent.SECRET_HANGING_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretHangingSignRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.KeypadChestRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FRAME_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(SCContent.KEYPAD_CHEST, new net.geforcemods.securitycraft.renderers.KeypadChestItemRenderer());
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CLAYMORE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ClaymoreRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.RETINAL_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.RetinalScannerRenderer::new);
@@ -656,6 +657,20 @@ public class SecurityCraftClient implements ClientModInitializer {
 				return net.geforcemods.securitycraft.items.SentryRemoteAccessToolItem.hasSentryAdded(stack.getTag()) ? UNKNOWN_STATE : EMPTY_STATE;
 		});
 
+		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.InteractWithFramePayload.CHANNEL, (client, handler, buf, responseSender) -> {
+			net.geforcemods.securitycraft.network.InteractWithFramePayload payload = net.geforcemods.securitycraft.network.InteractWithFramePayload.read(buf);
+
+			client.execute(() -> {
+				if (client.level != null && client.level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+					if (!be.redstoneSignalDisabled() && !be.hasClientInteracted() && be.getCurrentCamera() != null)
+						be.setCameraOnClientAndUpdate(be.getCurrentCamera());
+					else
+						client.setScreen(new net.geforcemods.securitycraft.screen.FrameScreen(!payload.owner(), be));
+				}
+			});
+		});
+		net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback.EVENT.register(ctx -> ctx.register(SCContent.id("frame_draw_fb_in_area"), com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::setFrameFeedShader));
+
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.SetCameraViewPayload.CHANNEL, (client, handler, buf, responseSender) -> {
 			net.geforcemods.securitycraft.network.SetCameraViewPayload payload = net.geforcemods.securitycraft.network.SetCameraViewPayload.read(buf);
 
@@ -670,6 +685,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (cameraInfoMessageTime >= 0)
 				cameraInfoMessageTime--;
+
+			net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.onClientTickPost();
 		});
 
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {

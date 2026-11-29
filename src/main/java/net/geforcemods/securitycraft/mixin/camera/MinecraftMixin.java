@@ -20,6 +20,14 @@ public class MinecraftMixin {
 			options.setCameraType(newType);
 	}
 
+	/**
+	 * Renders the frame camera feeds right after the normal frame, where Forge fires the end of its render tick event
+	 */
+	@org.spongepowered.asm.mixin.injection.Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(FJZ)V", shift = At.Shift.AFTER))
+	private void securitycraft$renderFrameFeeds(boolean renderLevel, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.onRenderFramePost(((Minecraft) (Object) this).getFrameTime());
+	}
+
 	@org.spongepowered.asm.mixin.injection.Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$onStartUseItem(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
 		if (SecurityCraftClient.isPlayerMountedOnCamera()) {
