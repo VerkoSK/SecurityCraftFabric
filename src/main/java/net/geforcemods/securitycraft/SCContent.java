@@ -1157,6 +1157,11 @@ public class SCContent {
 			if (state.is(PANIC_BUTTON))
 				return new net.geforcemods.securitycraft.blockentities.PanicButtonBlockEntity(pos, state);
 
+			//reinforced buttons, levers and pressure plates got Allowlist Module support after they shipped, and keep
+			//this block entity type so ones placed earlier, saved as "abstract", load into the new block entity
+			if (state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLeverBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock)
+				return new net.geforcemods.securitycraft.blockentities.AllowlistOnlyBlockEntity(pos, state);
+
 			return new net.geforcemods.securitycraft.api.OwnableBlockEntity(ABSTRACT_BLOCK_ENTITY, pos, state);
 		}, abstractBeBlocks.toArray(new Block[0])).build());
 		ALARM_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("alarm"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.AlarmBlockEntity::new, ALARM).build());
