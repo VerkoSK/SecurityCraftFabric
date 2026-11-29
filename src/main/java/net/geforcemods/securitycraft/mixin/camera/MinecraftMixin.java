@@ -24,6 +24,14 @@ public class MinecraftMixin {
 			original.call(options, newType);
 	}
 
+	/**
+	 * Renders the frame camera feeds right after the normal frame, where NeoForge fires its RenderFrameEvent.Post
+	 */
+	@Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(Lnet/minecraft/client/DeltaTracker;Z)V", shift = At.Shift.AFTER))
+	private void securitycraft$renderFrameFeeds(boolean renderLevel, CallbackInfo ci) {
+		net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.onRenderFramePost(((Minecraft) (Object) this).getDeltaTracker());
+	}
+
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$onStartUseItem(CallbackInfo ci) {
 		if (SecurityCraftClient.isPlayerMountedOnCamera()) {
