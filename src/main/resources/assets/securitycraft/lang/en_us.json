@@ -1195,5 +1195,19 @@
 	"option.securitycraft.security_camera.shouldRotate": "Should rotate: %s",
 	"option.securitycraft.security_camera.shouldRotate.description": "Should the camera rotate?",
 	"tooltip.securitycraft:camera": "Camera",
-	"tooltip.securitycraft:cameraMonitor": "# of cameras bound: %s"
+	"tooltip.securitycraft:cameraMonitor": "# of cameras bound: %s",
+	"gui.securitycraft:scManual.display_cases": "Display Cases",
+	"gui.securitycraft:scManual.keycards": "Keycards",
+	"gui.securitycraft:scManual.secret_hanging_signs": "Secret Hanging Signs",
+	"gui.securitycraft:scManual.secret_signs": "Secret Signs",
+	"gui.securitycraft:scManual.security_sea_boats": "Security Sea Boats",
+	"gui.securitycraft:srat.targets1": "Hostile mobs and players",
+	"gui.securitycraft:srat.targets2": "Hostile mobs only",
+	"gui.securitycraft:srat.targets3": "Players only",
+	"messages.securitycraft:frame.camerasSet": "Added camera positions from the monitor to the frame",
+	"messages.securitycraft:frame.disabled": "The feature of viewing camera feeds in frames has been disabled through the server's configuration file.",
+	"messages.securitycraft:frame.emptyMonitor": "You need to link cameras to the monitor to add them to the frame!",
+	"messages.securitycraft:frame.error": "An unexpected error occurred while trying to display the camera feed. This is most likely caused by a mod incompatibility. More information can be found in the game log.",
+	"messages.securitycraft:frame.noRedstoneSignal": "You need to activate the frame with a redstone signal to be able to view this camera feed.",
+	"messages.securitycraft:teamOwner": "%s (team)"
 }

@@ -12,12 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class DisguisableBlockEntity extends CustomizableBlockEntity implements RenderDataBlockEntity {
-	public DisguisableBlockEntity(BlockPos pos, BlockState state) {
-		this(SCContent.DISGUISABLE_BLOCK_ENTITY, pos, state);
-	}
-
-	public DisguisableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+public abstract class DisguisableBlockEntity extends CustomizableBlockEntity implements RenderDataBlockEntity {
+	protected DisguisableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
 	}
 
