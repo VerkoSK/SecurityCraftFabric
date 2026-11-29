@@ -28,4 +28,10 @@ public class PanicButtonBlockEntity extends CustomizableBlockEntity {
 				ModuleType.ALLOWLIST
 		};
 	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		dropAllModules();
+		super.preRemoveSideEffects(pos, state);
+	}
 }
