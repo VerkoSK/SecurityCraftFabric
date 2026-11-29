@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.blockentities.KeypadBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -54,10 +55,19 @@ public final class NetworkHandler {
 		PayloadTypeRegistry.playC2S().register(SetStateOnDisguiseModulePayload.TYPE, SetStateOnDisguiseModulePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(RefreshDisguisableModelPayload.TYPE, RefreshDisguisableModelPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(SyncLockedContainersPayload.TYPE, SyncLockedContainersPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SyncFramePayload.TYPE, SyncFramePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(InteractWithFramePayload.TYPE, InteractWithFramePayload.CODEC);
 	}
 
 	/** Registers the server-side handlers for the client -> server passcode packets. */
 	public static void registerServerReceivers() {
+		ServerPlayNetworking.registerGlobalReceiver(SyncFramePayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			MinecraftServer server = player.getServer();
+
+			if (server != null)
+				server.execute(() -> handleSyncFrame(player, payload));
+		});
 		ServerPlayNetworking.registerGlobalReceiver(SetPasscodePayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			MinecraftServer server = player.getServer();
@@ -226,6 +236,32 @@ public final class NetworkHandler {
 			if (server != null)
 				server.execute(() -> payload.handle(player));
 		});
+	}
+
+	private static void handleSyncFrame(ServerPlayer player, SyncFramePayload payload) {
+		ServerLevel level = player.serverLevel();
+
+		if (!player.isSpectator() && level.isLoaded(payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+			//turning a feed off is always allowed (it's also sent when a far away frame unloads), turning one on needs the
+			//feature to be enabled and the player to be at the frame, where the selection screen is opened
+			if (be.isDisabled() || (!payload.disableCurrentCamera() && (!net.geforcemods.securitycraft.ConfigHandler.frameFeedViewingEnabled || !inReach(player, payload.pos()))))
+				return;
+
+			boolean isOwner = be.isOwnedBy(player);
+
+			if (isOwner)
+				payload.removedCamera().ifPresent(be::removeCamera);
+
+			GlobalPos camera = payload.currentCamera().orElse(null);
+
+			//only cameras the owner bound to this frame may be viewed through it, otherwise any client could request a
+			//feed (and the chunks around it) of any camera in the world
+			if (camera != null && !payload.disableCurrentCamera() && be.getCameraPositions().stream().noneMatch(entry -> entry != null && camera.equals(entry.globalPos())))
+				return;
+
+			if (isOwner || be.isAllowed(player))
+				be.switchCameraOnServer(camera, player, payload.requestedRenderDistance(), payload.disableCurrentCamera());
+		}
 	}
 
 	private static void handleSyncKeycardSettings(ServerPlayer player, SyncKeycardSettingsPayload payload) {
