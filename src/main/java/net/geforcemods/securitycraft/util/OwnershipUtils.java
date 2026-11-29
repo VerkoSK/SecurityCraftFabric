@@ -72,11 +72,28 @@ public final class OwnershipUtils {
 
 	/** The block entity every owned block carries, which is what actually stores the owner. */
 	/**
-	 * Whether {@code player} may press/flip the reinforced lever or pressure plate at {@code pos}: its owner only, like
-	 * upstream's {@code isAllowedToPress} without an allowlist module. Blocks with no owner data stay usable by anyone.
+	 * Whether {@code player} may use the reinforced button, lever or pressure plate at {@code pos}: its owner and the
+	 * players on its Allowlist Module, like upstream's {@code isAllowedToPress}. Blocks with no owner data stay usable.
 	 */
 	public static boolean isAllowedToPress(BlockGetter level, BlockPos pos, Player player) {
-		return !(level.getBlockEntity(pos) instanceof IOwnable ownable) || ownable.isOwnedBy(player);
+		BlockEntity be = level.getBlockEntity(pos);
+
+		if (be instanceof net.geforcemods.securitycraft.blockentities.AllowlistOnlyBlockEntity allowlistOnly)
+			return allowlistOnly.isAllowedToPress(player);
+
+		return !(be instanceof IOwnable ownable) || ownable.isOwnedBy(player);
+	}
+
+	/** Shared break handling of the reinforced buttons, levers and pressure plates: their Allowlist Module drops. */
+	public static void dropModulesOnRemove(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+		if (ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv && inv.shouldDropModules())
+			inv.dropAllModules();
+	}
+
+	/** Creative breaking must not drop the modules on top of the creative player's own copy. */
+	public static void clearModulesInCreative(Level level, BlockPos pos, Player player) {
+		if (player.isCreative() && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+			inv.getInventory().clear();
 	}
 
 	public static BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
