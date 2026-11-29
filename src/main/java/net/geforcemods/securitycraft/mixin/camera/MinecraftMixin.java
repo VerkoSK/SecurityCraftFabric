@@ -3,7 +3,6 @@ package net.geforcemods.securitycraft.mixin.camera;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -19,10 +18,10 @@ public class MinecraftMixin {
 	/**
 	 * Disallows players from pressing F5 (by default) to change to third person while being mounted to a camera
 	 */
-	@Redirect(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;setCameraType(Lnet/minecraft/client/CameraType;)V"))
-	private void securitycraft$preventCameraSwitching(Options options, CameraType newType) {
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;setCameraType(Lnet/minecraft/client/CameraType;)V"))
+	private void securitycraft$preventCameraSwitching(Options options, CameraType newType, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
 		if (!SecurityCraftClient.isPlayerMountedOnCamera())
-			options.setCameraType(newType);
+			original.call(options, newType);
 	}
 
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
