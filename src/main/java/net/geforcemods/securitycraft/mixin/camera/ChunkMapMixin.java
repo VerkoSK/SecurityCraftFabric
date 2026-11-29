@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
@@ -77,12 +76,12 @@ public abstract class ChunkMapMixin {
 		OLD_SECTION_POSITIONS.clear();
 	}
 
-	@Redirect(method = "getPlayers", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getLastSectionPos()Lnet/minecraft/core/SectionPos;"))
-	private SectionPos securitycraft$getCameraSectionPos(ServerPlayer player) {
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "getPlayers", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getLastSectionPos()Lnet/minecraft/core/SectionPos;"))
+	private SectionPos securitycraft$getCameraSectionPos(ServerPlayer player, com.llamalad7.mixinextras.injector.wrapoperation.Operation<SectionPos> original) {
 		if (PlayerUtils.isPlayerMountedOnCamera(player))
 			return SectionPos.of(player.getCamera());
 
-		return player.getLastSectionPos();
+		return original.call(player);
 	}
 
 	/**
