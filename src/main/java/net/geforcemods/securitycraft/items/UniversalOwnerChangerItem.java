@@ -76,6 +76,7 @@ public class UniversalOwnerChangerItem extends Item {
 		}
 
 		Owner owner = ownable.getOwner();
+		Owner previousOwner = new Owner(owner.getName(), owner.getUUID());
 		boolean isDefault = owner.isDefaultOwner();
 
 		if (!ownable.isOwnedBy(player) && !isDefault) {
@@ -109,6 +110,7 @@ public class UniversalOwnerChangerItem extends Item {
 		}
 
 		ownable.setOwner(newOwner, resolvedUUID.get());
+		ownable.onOwnerChanged(state, level, pos, player, previousOwner, ownable.getOwner()); //e.g. switches a reinforced lever off, so it can't keep the previous owner's door open
 		level.sendBlockUpdated(pos, state, state, 3);
 
 		if (state.getBlock() instanceof DoorBlock && level.getBlockEntity(pos.above()) instanceof IOwnable upperOwnable) {
