@@ -2,7 +2,6 @@ package net.geforcemods.securitycraft.mixin.camera;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.geforcemods.securitycraft.SecurityCraftClient;
 import net.minecraft.client.Camera;
@@ -15,11 +14,11 @@ public class LevelExtractorMixin {
 	/**
 	 * When the player is mounted to a camera, ensures the player entity is rendered instead of being skipped.
 	 */
-	@Redirect(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;entity()Lnet/minecraft/world/entity/Entity;", ordinal = 3))
-	private Entity securitycraft$renderPlayerWhenMountedOnCamera(Camera camera) {
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;entity()Lnet/minecraft/world/entity/Entity;", ordinal = 3))
+	private Entity securitycraft$renderPlayerWhenMountedOnCamera(Camera camera, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Entity> original) {
 		if (SecurityCraftClient.isPlayerMountedOnCamera())
 			return Minecraft.getInstance().player;
 
-		return camera.entity();
+		return original.call(camera);
 	}
 }
