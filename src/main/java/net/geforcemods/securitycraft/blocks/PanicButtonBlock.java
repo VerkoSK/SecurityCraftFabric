@@ -164,4 +164,10 @@ public class PanicButtonBlock extends ButtonBlock implements EntityBlock, Simple
 		super.createBlockStateDefinition(builder);
 		builder.add(WATERLOGGED);
 	}
+
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		OwnershipUtils.clearModulesInCreative(level, pos, player);
+		return super.playerWillDestroy(level, pos, state, player);
+	}
 }
