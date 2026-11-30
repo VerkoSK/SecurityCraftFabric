@@ -207,7 +207,7 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 		return new KeypadBlockEntity(pos, state);
 	}
 
-	/** Frame &#8596; Keypad conversion (right-clicking a Frame with a Key Panel item). Ported from upstream, minus the camera-feed guard. */
+	/** Frame &#8596; Keypad conversion (right-clicking a Frame with a Key Panel item). Ported from upstream. */
 	public static class Convertible implements net.geforcemods.securitycraft.api.IPasscodeConvertible {
 		@Override
 		public boolean isUnprotectedBlock(BlockState state) {
@@ -221,6 +221,11 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 
 		@Override
 		public boolean protect(Player player, Level level, BlockPos pos) {
+			if (level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity frame && frame.getCurrentCamera() != null) {
+				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:frame.cannotConvert"), ChatFormatting.RED);
+				return false;
+			}
+
 			Owner owner = ((net.geforcemods.securitycraft.api.IOwnable) level.getBlockEntity(pos)).getOwner();
 			Direction facing = level.getBlockState(pos).getValue(net.geforcemods.securitycraft.blocks.FrameBlock.FACING);
 

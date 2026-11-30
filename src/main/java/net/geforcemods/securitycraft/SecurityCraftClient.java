@@ -563,6 +563,9 @@ public class SecurityCraftClient implements ClientModInitializer {
 		registerSignRenderer(SCContent.SECRET_HANGING_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretHangingSignRenderer::new);
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.KeypadChestRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FRAME_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::new);
+		//Fabric has no shader registration event in 1.21.2+, so the program is added to the list vanilla compiles on every resource reload
+		net.minecraft.client.renderer.CoreShaders.getProgramsToPreload().add(net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer.FRAME_FEED_SHADER);
 
 		
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CLAYMORE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ClaymoreRenderer::new);
@@ -605,6 +608,17 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 				mc.levelRenderer.setBlocksDirty(payload.pos().getX(), payload.pos().getY(), payload.pos().getZ(), payload.pos().getX(), payload.pos().getY(), payload.pos().getZ());
 
+		}));
+
+		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.InteractWithFramePayload.TYPE, (payload, context) -> context.client().execute(() -> {
+			Minecraft mc = context.client();
+
+			if (mc.level != null && mc.level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+				if (!be.redstoneSignalDisabled() && !be.hasClientInteracted() && be.getCurrentCamera() != null)
+					be.setCameraOnClientAndUpdate(be.getCurrentCamera());
+				else
+					mc.setScreen(new net.geforcemods.securitycraft.screen.FrameScreen(!payload.owner(), be));
+			}
 		}));
 
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.SetCameraViewPayload.TYPE, (payload, context) -> context.client().execute(() -> {
@@ -880,6 +894,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 			if (cameraInfoMessageTime >= 0)
 
 				cameraInfoMessageTime--;
+
+			net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.onClientTickPost();
 
 		});
 
