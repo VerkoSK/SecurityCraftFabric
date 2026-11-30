@@ -3,7 +3,7 @@ package net.geforcemods.securitycraft.entity.camera;
 import java.util.function.Consumer;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.fabricmc.loader.api.FabricLoader;
+import net.geforcemods.securitycraft.compat.ium.IumCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.nbt.CompoundTag;
@@ -15,7 +15,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public class CameraClientChunkCacheExtension {
 	private static final Long2ObjectOpenHashMap<LevelChunk> CHUNK_MAP = new Long2ObjectOpenHashMap<>();
 	private static final Long2ObjectOpenHashMap<LevelChunk> CHUNK_MAP_OTHER_THREADS = new Long2ObjectOpenHashMap<>();
-	private static final boolean IS_SODIUM_LOADED = FabricLoader.getInstance().isModLoaded("sodium");
 
 	private CameraClientChunkCacheExtension() {}
 
@@ -27,6 +26,7 @@ public class CameraClientChunkCacheExtension {
 			if (chunk != null) {
 				modifyChunkMaps(map -> map.remove(chunkPosLong));
 				level.unload(chunk);
+				IumCompat.get().onChunkStatusRemoved(level, chunkPos.x, chunkPos.z);
 			}
 		}
 	}
@@ -60,6 +60,7 @@ public class CameraClientChunkCacheExtension {
 		}
 
 		level.onChunkLoaded(chunkPos);
+		IumCompat.get().onChunkStatusAdded(level, x, z);
 		return chunk;
 	}
 
