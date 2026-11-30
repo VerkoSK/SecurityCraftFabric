@@ -76,11 +76,11 @@ public class LevelRendererMixin {
 	}
 
 	/**
-	 * When the player is mounted to a camera, ensures the player entity is rendered instead of being skipped.
+	 * When the player is mounted to a camera, and while a frame feed is captured, whose camera is a separate marker entity, ensures the player entity is rendered instead of being skipped.
 	 */
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getEntity()Lnet/minecraft/world/entity/Entity;", ordinal = 3), require = 0)
 	private Entity securitycraft$renderPlayerWhenMountedOnCamera(Camera camera, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Entity> original) {
-		if (SecurityCraftClient.isPlayerMountedOnCamera())
+		if (SecurityCraftClient.isPlayerMountedOnCamera() || net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.isCapturingCamera())
 			return Minecraft.getInstance().player;
 
 		return original.call(camera);
