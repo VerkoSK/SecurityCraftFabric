@@ -72,4 +72,17 @@ accessible	class	net/minecraft/server/level/ChunkMap$TrackedEntity
 accessible	class	net/minecraft/client/multiplayer/ClientChunkCache$Storage
 accessible	method	net/minecraft/client/multiplayer/ClientChunkCache$Storage	inRange	(II)Z
 
-
+# The Frame camera feed renders the level a second time into its own render target, which means swapping the camera and
+# game renderer state around that render and restoring it afterwards. Upstream gets these from Forge access transformers.
+accessible	field	net/minecraft/client/Camera	eyeHeight	F
+accessible	field	net/minecraft/client/Camera	eyeHeightOld	F
+accessible	field	net/minecraft/client/Camera	attributeProbe	Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;
+mutable	field	net/minecraft/client/Camera	attributeProbe	Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;
+accessible	field	net/minecraft/client/renderer/GameRenderer	mainRenderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
+mutable	field	net/minecraft/client/renderer/GameRenderer	mainRenderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
+accessible	field	net/minecraft/client/renderer/GameRenderer	globalSettingsUniform	Lnet/minecraft/client/renderer/GlobalSettingsUniform;
+accessible	method	net/minecraft/client/renderer/GameRenderer	extractWindow	()V
+accessible	field	net/minecraft/client/renderer/SkyRenderer	renderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
+mutable	field	net/minecraft/client/renderer/SkyRenderer	renderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
+accessible	method	net/minecraft/client/SectionUpdateTracker$SectionDirtyState	<init>	(ZZJ)V
+accessible	method	net/minecraft/client/renderer/SectionOcclusionGraph	offsetFrustum	(Lnet/minecraft/client/renderer/culling/Frustum;)Lnet/minecraft/client/renderer/culling/Frustum;
