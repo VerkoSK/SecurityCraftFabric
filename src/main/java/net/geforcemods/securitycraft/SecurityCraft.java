@@ -33,6 +33,16 @@ public class SecurityCraft implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		ConfigHandler.load();
+		//frame feed links are per player and keep the camera's chunks loaded, so they must not outlive the player's session
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			java.util.UUID uuid = handler.player.getUUID();
+
+			for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+				for (net.geforcemods.securitycraft.blockentities.SecurityCameraBlockEntity camera : net.geforcemods.securitycraft.misc.BlockEntityTracker.FRAME_VIEWED_SECURITY_CAMERAS.getBlockEntitiesWithCondition(level, be -> be.hasPlayerFrameLink(handler.player))) {
+					camera.unlinkFrameForPlayer(uuid, null);
+				}
+			}
+		});
 		SCContent.init();
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SCContent.SENTRY_ENTITY, net.minecraft.world.entity.Mob.createMobAttributes());
 		NetworkHandler.registerPayloads();
