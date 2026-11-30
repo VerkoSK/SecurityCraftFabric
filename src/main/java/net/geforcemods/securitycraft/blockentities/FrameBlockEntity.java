@@ -213,7 +213,11 @@ public class FrameBlockEntity extends CustomizableBlockEntity implements ITickin
 				if (level.dimension() != newCameraPos.dimension() || !(level.getBlockEntity(newCameraPos.pos()) instanceof SecurityCameraBlockEntity newCamera))
 					PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:cameraMonitor.cameraNotAvailable", newCameraPos.pos()), ChatFormatting.RED);
 				else if (!newCameraPos.equals(previousCameraPos) || !newCamera.isFrameLinked(player, worldPosition)) {
-					if (redstoneSignalDisabled())
+					//a Camera Monitor's camera list can be edited by a creative client, so the camera itself must allow this: it
+					//belongs to the frame's owner, or the viewer may access it anyway
+					if (!newCamera.getOwner().owns(this) && !newCamera.isOwnedBy(player) && !newCamera.isAllowed(player))
+						PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:cameraMonitor.cameraNotAvailable", newCameraPos.pos()), ChatFormatting.RED);
+					else if (redstoneSignalDisabled())
 						PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:frame.noRedstoneSignal", newCameraPos.pos()), ChatFormatting.RED);
 					else
 						newCamera.linkFrameForPlayer(serverPlayer, worldPosition, Mth.clamp(requestedRenderDistance, 2, Math.min(getChunkLoadingDistanceOption(), Math.min(ConfigHandler.frameFeedViewDistance, serverPlayer.level().getServer().getPlayerList().getViewDistance()))));
