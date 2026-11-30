@@ -601,7 +601,8 @@ public final class NetworkHandler {
 			if (isOwner)
 				payload.removedCamera().ifPresent(be::removeCamera);
 
-			net.minecraft.core.GlobalPos camera = payload.currentCamera().orElse(null);
+			//turning a feed off always applies to the camera the frame actually shows, never one the client names
+			net.minecraft.core.GlobalPos camera = payload.disableCurrentCamera() ? be.getCurrentCamera() : payload.currentCamera().orElse(null);
 
 			//only cameras the owner bound to this frame may be viewed through it, otherwise any client could request a
 			//feed (and the chunks around it) of any camera in the world
