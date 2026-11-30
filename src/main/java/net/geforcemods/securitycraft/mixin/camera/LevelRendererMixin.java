@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.geforcemods.securitycraft.SecurityCraftClient;
+import net.geforcemods.securitycraft.compat.ium.IumCompat;
 import net.geforcemods.securitycraft.entity.camera.CameraViewAreaExtension;
 import net.geforcemods.securitycraft.entity.camera.FrameFeedHandler;
 import net.minecraft.client.Camera;
@@ -37,7 +37,7 @@ public class LevelRendererMixin {
 	 */
 	@Inject(method = "setupRender", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$onSetupRender(Camera camera, Frustum frustum, boolean hasCapturedFrustum, boolean isSpectator, CallbackInfo ci) {
-		if (FrameFeedHandler.isCapturingCamera() && !FabricLoader.getInstance().isModLoaded("sodium"))
+		if (FrameFeedHandler.isCapturingCamera() && !IumCompat.isActive())
 			ci.cancel();
 	}
 
