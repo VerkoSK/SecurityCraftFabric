@@ -15,11 +15,13 @@ import net.geforcemods.securitycraft.entity.camera.CameraViewAreaExtension;
 import net.geforcemods.securitycraft.entity.camera.FrameFeedHandler;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.state.LevelRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -53,6 +55,14 @@ public class LevelRendererMixin {
 	private void securitycraft$onCullTerrain(Camera camera, Frustum frustum, boolean isSpectator, CallbackInfo ci) {
 		if (FrameFeedHandler.isCapturingCamera() && !IumCompat.isActive())
 			ci.cancel();
+	}
+
+	/**
+	 * Hands the culling frustum of the current level render to the frame feeds, where Forge fires its ExtractLevelRenderStateEvent
+	 */
+	@Inject(method = "extractVisibleEntities", at = @At("HEAD"))
+	private void securitycraft$onExtractLevelRenderState(Camera camera, Frustum frustum, DeltaTracker deltaTracker, LevelRenderState levelRenderState, CallbackInfo ci) {
+		FrameFeedHandler.onExtractLevelRenderState(frustum);
 	}
 
 	/**
