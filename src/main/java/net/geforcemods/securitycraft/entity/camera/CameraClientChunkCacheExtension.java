@@ -5,6 +5,7 @@ import java.util.function.Function;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
+import net.geforcemods.securitycraft.compat.ium.IumCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
@@ -35,6 +36,7 @@ public class CameraClientChunkCacheExtension {
 
 				ClientChunkEvents.CHUNK_UNLOAD.invoker().onChunkUnload(level, chunk);
 				level.unload(chunk);
+				IumCompat.get().onChunkStatusRemoved(level, chunkPos.x(), chunkPos.z());
 			}
 		}
 	}
@@ -74,6 +76,7 @@ public class CameraClientChunkCacheExtension {
 		}
 
 		level.onChunkLoaded(chunkPos);
+		IumCompat.get().onChunkStatusAdded(level, x, z);
 		ClientChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(level, chunk);
 		return chunk;
 	}
