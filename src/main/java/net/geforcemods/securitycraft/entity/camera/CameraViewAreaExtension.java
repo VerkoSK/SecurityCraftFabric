@@ -1,17 +1,18 @@
 package net.geforcemods.securitycraft.entity.camera;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import net.minecraft.client.SectionUpdateTracker.SectionDirtyState;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 
 public class CameraViewAreaExtension {
 	private static final Long2ObjectOpenHashMap<RenderSection> SECTIONS = new Long2ObjectOpenHashMap<>();
+	private static final Long2ObjectOpenHashMap<SectionDirtyState> DIRTY_STATES = new Long2ObjectOpenHashMap<>();
 	private static SectionRenderDispatcher sectionRenderDispatcher;
-	private static int minSectionY;
-	private static int maxSectionY;
+	private static int minSectionY = 0;
+	private static int maxSectionY = 1; //Default of 1 prevents crash when these height limits aren't set correctly
 
 	private CameraViewAreaExtension() {}
 
@@ -26,14 +27,25 @@ public class CameraViewAreaExtension {
 	}
 
 	private static RenderSection createSection(long sectionPos) {
-		return sectionRenderDispatcher.new RenderSection(0, sectionPos);
+		RenderSection renderSection = sectionRenderDispatcher.new RenderSection(0, sectionPos);
+
+		DIRTY_STATES.put(sectionPos, new SectionDirtyState(true, false, sectionPos));
+		return renderSection;
 	}
 
-	public static void setDirty(int cx, int cy, int cz, boolean playerChanged) {
-		SectionRenderDispatcher.RenderSection section = rawFetch(cx, cy, cz, false);
+	public static void setDirty(int sectionX, int sectionY, int sectionZ, boolean playerChanged) {
+		long sectionPos = SectionPos.asLong(sectionX, sectionY, sectionZ);
 
-		if (section != null)
-			section.reset();
+		if (SECTIONS.containsKey(sectionPos)) {
+			SectionDirtyState dirtyState = DIRTY_STATES.putIfAbsent(sectionPos, new SectionDirtyState(true, false, sectionPos));
+
+			if (dirtyState != null)
+				dirtyState.setDirty(playerChanged);
+		}
+	}
+
+	public static SectionDirtyState getDirtyState(long sectionPos) {
+		return DIRTY_STATES.get(sectionPos);
 	}
 
 	public static void onChunkUnload(int sectionX, int sectionZ) {
@@ -52,8 +64,10 @@ public class CameraViewAreaExtension {
 		if (cy < minSectionY || cy >= maxSectionY)
 			return null;
 
-		long sectionPos = SectionPos.asLong(cx, cy, cz);
+		return rawFetch(SectionPos.asLong(cx, cy, cz), generateNew);
+	}
 
+	public static SectionRenderDispatcher.RenderSection rawFetch(long sectionPos, boolean generateNew) {
 		return generateNew ? provideSection(sectionPos) : SECTIONS.get(sectionPos);
 	}
 
@@ -63,6 +77,7 @@ public class CameraViewAreaExtension {
 		}
 
 		SECTIONS.clear();
+		DIRTY_STATES.clear();
 	}
 
 	public static int minSectionY() {

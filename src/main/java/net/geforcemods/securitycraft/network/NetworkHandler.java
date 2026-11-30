@@ -45,6 +45,8 @@ public final class NetworkHandler {
 		PayloadTypeRegistry.serverboundPlay().register(MountCameraPayload.TYPE, MountCameraPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DismountCameraPayload.TYPE, DismountCameraPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RemoveCameraTagPayload.TYPE, RemoveCameraTagPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SyncFramePayload.TYPE, SyncFramePayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(InteractWithFramePayload.TYPE, InteractWithFramePayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SetCameraPoweredPayload.TYPE, SetCameraPoweredPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SetDefaultCameraViewingDirectionPayload.TYPE, SetDefaultCameraViewingDirectionPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ToggleNightVisionPayload.TYPE, ToggleNightVisionPayload.CODEC);
@@ -169,6 +171,13 @@ public final class NetworkHandler {
 
 			if (server != null)
 				server.execute(() -> handleRemoveCameraTag(player, payload));
+		});
+		ServerPlayNetworking.registerGlobalReceiver(SyncFramePayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			MinecraftServer server = player.level().getServer();
+
+			if (server != null)
+				server.execute(() -> handleSyncFrame(player, payload));
 		});
 		ServerPlayNetworking.registerGlobalReceiver(SetCameraPoweredPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
@@ -531,6 +540,33 @@ public final class NetworkHandler {
 
 			if (cameras != null)
 				cameras.remove(() -> SCContent.BOUND_CAMERAS, monitor, payload.globalPos());
+		}
+	}
+
+	private static void handleSyncFrame(ServerPlayer player, SyncFramePayload payload) {
+		net.minecraft.world.level.Level level = player.level();
+
+		if (!player.isSpectator() && level.isLoaded(payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+			//turning a feed off is always allowed (it's also sent when a far away frame unloads), turning one on needs the
+			//feature to be enabled and the player to be at the frame, where the selection screen is opened
+			if (be.isDisabled() || (!payload.disableCurrentCamera() && (!net.geforcemods.securitycraft.ConfigHandler.frameFeedViewingEnabled || !inReach(player, payload.pos()))))
+				return;
+
+			boolean isOwner = be.isOwnedBy(player);
+
+			if (isOwner)
+				payload.removedCamera().ifPresent(be::removeCamera);
+
+			//turning a feed off always applies to the camera the frame actually shows, never one the client names
+			net.minecraft.core.GlobalPos camera = payload.disableCurrentCamera() ? be.getCurrentCamera() : payload.currentCamera().orElse(null);
+
+			//only cameras the owner bound to this frame may be viewed through it, otherwise any client could request a
+			//feed (and the chunks around it) of any camera in the world
+			if (camera != null && !payload.disableCurrentCamera() && be.getCameraPositions().stream().noneMatch(entry -> entry != null && camera.equals(entry.globalPos())))
+				return;
+
+			if (isOwner || be.isAllowed(player))
+				be.switchCameraOnServer(camera, player, payload.requestedRenderDistance(), payload.disableCurrentCamera());
 		}
 	}
 
