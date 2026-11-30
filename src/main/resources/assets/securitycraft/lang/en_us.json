@@ -1209,5 +1209,6 @@
 	"messages.securitycraft:frame.emptyMonitor": "You need to link cameras to the monitor to add them to the frame!",
 	"messages.securitycraft:frame.error": "An unexpected error occurred while trying to display the camera feed. This is most likely caused by a mod incompatibility. More information can be found in the game log.",
 	"messages.securitycraft:frame.noRedstoneSignal": "You need to activate the frame with a redstone signal to be able to view this camera feed.",
-	"messages.securitycraft:teamOwner": "%s (team)"
+	"messages.securitycraft:teamOwner": "%s (team)",
+	"messages.securitycraft:frame.cannotConvert": "You cannot convert a frame with an active camera feed to a Keypad! Stop viewing the current camera feed to proceed with conversion."
 }
