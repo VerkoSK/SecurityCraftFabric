@@ -2,11 +2,27 @@ package net.geforcemods.securitycraft.blocks;
 
 import com.mojang.serialization.MapCodec;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.geforcemods.securitycraft.ConfigHandler;
+import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.blockentities.FrameBlockEntity;
+import net.geforcemods.securitycraft.components.NamedPositions;
+import net.geforcemods.securitycraft.network.InteractWithFramePayload;
+import net.geforcemods.securitycraft.util.LevelUtils;
+import net.geforcemods.securitycraft.util.PlayerUtils;
+import net.geforcemods.securitycraft.util.Utils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -14,6 +30,8 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -23,15 +41,15 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The Frame: an owned iron frame block. Upstream it displays a live camera feed; this port keeps the
- * block (shape, placement, owner) so it can be converted into a keypad with a Key Panel. The camera
- * subsystem is not ported, so the frame is otherwise decorative.
+ * The Frame: shows the live feed of a security camera bound to it with a Camera Monitor (see FrameBlockEntity). It can
+ * also be converted into a keypad with a Key Panel.
  */
 public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 	public static final MapCodec<FrameBlock> CODEC = simpleCodec(FrameBlock::new);
@@ -62,6 +80,68 @@ public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 			case WEST -> SHAPE_WEST;
 			default -> Shapes.empty();
 		};
+	}
+
+	@Override
+	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		if (stack.getItem() == SCContent.CAMERA_MONITOR && level.getBlockEntity(pos) instanceof FrameBlockEntity be) {
+			if (!ConfigHandler.frameFeedViewingEnabled)
+				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:frame.disabled"), ChatFormatting.RED);
+			else if (!be.isOwnedBy(player))
+				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:notOwned", be.getOwner().getName()), ChatFormatting.RED);
+			else if (stack.has(SCContent.BOUND_CAMERAS)) {
+				NamedPositions cameras = stack.get(SCContent.BOUND_CAMERAS);
+
+				if (!cameras.isEmpty()) {
+					if (be.applyCameraPositions(stack) && !level.isClientSide) {
+						be.unsetCurrentCameraOnServer(); //Reset current camera view if new cameras are registered to the frame
+						PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:frame.camerasSet"), ChatFormatting.GREEN);
+					}
+				}
+				else
+					PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:frame.emptyMonitor"), ChatFormatting.RED);
+			}
+
+			return ItemInteractionResult.SUCCESS;
+		}
+		else if (stack.getItem() == SCContent.KEY_PANEL_ITEM) //Conversion takes priority
+			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (level.getBlockEntity(pos) instanceof FrameBlockEntity be) {
+			boolean ownedByUser = be.isOwnedBy(player);
+
+			if (be.isDisabled())
+				player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			else if (!ConfigHandler.frameFeedViewingEnabled)
+				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.FRAME.getDescriptionId()), Utils.localize("messages.securitycraft:frame.disabled"), ChatFormatting.RED);
+			else if (!level.isClientSide && (ownedByUser || be.isAllowed(player)) && !be.getCameraPositions().isEmpty())
+				ServerPlayNetworking.send((ServerPlayer) player, new InteractWithFramePayload(pos, ownedByUser));
+
+			return InteractionResult.SUCCESS;
+		}
+
+		return InteractionResult.PASS;
+	}
+
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		if (player.isCreative() && level.getBlockEntity(pos) instanceof FrameBlockEntity be)
+			be.getInventory().clear();
+
+		return super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+		if (!state.is(newState.getBlock()) && ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof FrameBlockEntity be)
+			be.dropAllModules();
+
+		super.onRemove(state, level, pos, newState, isMoving);
 	}
 
 	@Override
@@ -105,5 +185,10 @@ public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new FrameBlockEntity(pos, state);
+	}
+
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+		return createTickerHelper(type, SCContent.FRAME_BLOCK_ENTITY, LevelUtils::blockEntityTicker);
 	}
 }
