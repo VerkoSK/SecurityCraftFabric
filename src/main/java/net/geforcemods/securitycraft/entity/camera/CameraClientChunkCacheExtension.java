@@ -1,19 +1,24 @@
 package net.geforcemods.securitycraft.entity.camera;
 
-import java.util.function.Consumer;
+import java.util.function.Function;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.fabricmc.loader.api.FabricLoader;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 
+// Taken and modified from Immersive Portals
+// Modifications include simplifications, adaptation to Fabric, MC version porting-related changes, and removals of code unused by SecurityCraft
+// https://github.com/iPortalTeam/ImmersivePortalsMod/blob/1.21/src/main/java/qouteall/imm_ptl/core/chunk_loading/ImmPtlClientChunkMap.java
 public class CameraClientChunkCacheExtension {
 	private static final Long2ObjectOpenHashMap<LevelChunk> CHUNK_MAP = new Long2ObjectOpenHashMap<>();
 	private static final Long2ObjectOpenHashMap<LevelChunk> CHUNK_MAP_OTHER_THREADS = new Long2ObjectOpenHashMap<>();
-	private static final boolean IS_SODIUM_LOADED = FabricLoader.getInstance().isModLoaded("sodium");
+	private static final LongOpenHashSet ADDED_LOADED_CHUNKS = new LongOpenHashSet();
+	private static final LongOpenHashSet REMOVED_LOADED_CHUNKS = new LongOpenHashSet();
 
 	private CameraClientChunkCacheExtension() {}
 
@@ -23,7 +28,12 @@ public class CameraClientChunkCacheExtension {
 			LevelChunk chunk = CHUNK_MAP.get(chunkPosLong);
 
 			if (chunk != null) {
-				modifyChunkMaps(map -> map.remove(chunkPosLong));
+				LevelChunk oldChunk = modifyChunkMaps(map -> map.remove(chunkPosLong));
+
+				if (oldChunk != null)
+					REMOVED_LOADED_CHUNKS.add(chunkPosLong);
+
+				ClientChunkEvents.CHUNK_UNLOAD.invoker().onChunkUnload(level, chunk);
 				level.unload(chunk);
 			}
 		}
@@ -41,7 +51,7 @@ public class CameraClientChunkCacheExtension {
 		}
 	}
 
-	public static LevelChunk replaceWithPacketData(ClientLevel level, int x, int z, ClientboundLevelChunkPacketData data) {
+	public static LevelChunk replaceWithPacketData(ClientLevel level, int x, int z, ClientboundLevelChunkPacketData packet) {
 		if (!Minecraft.getInstance().isSameThread())
 			throw new UnsupportedOperationException("replaceWithPacketData called off-thread, this shouldn't happen!");
 
@@ -51,22 +61,39 @@ public class CameraClientChunkCacheExtension {
 
 		if (chunk == null) {
 			LevelChunk newChunk = new LevelChunk(level, chunkPos);
+			LevelChunk oldChunk;
 
 			chunk = newChunk;
-			chunk.replaceWithPacketData(x, z, data);
-			modifyChunkMaps(map -> map.put(longChunkPos, newChunk));
+			chunk.replaceWithPacketData(x, z, packet);
+			oldChunk = modifyChunkMaps(map -> map.put(longChunkPos, newChunk));
+
+			if (oldChunk != null)
+				level.unload(oldChunk);
+			else
+				ADDED_LOADED_CHUNKS.add(longChunkPos);
 		}
 
 		level.onChunkLoaded(chunkPos);
+		ClientChunkEvents.CHUNK_LOAD.invoker().onChunkLoad(level, chunk);
 		return chunk;
 	}
 
-	private static void modifyChunkMaps(Consumer<Long2ObjectOpenHashMap<LevelChunk>> operation) {
-		operation.accept(CHUNK_MAP);
+	private static LevelChunk modifyChunkMaps(Function<Long2ObjectOpenHashMap<LevelChunk>, LevelChunk> operation) {
+		LevelChunk oldChunk = operation.apply(CHUNK_MAP);
 
 		synchronized (CHUNK_MAP_OTHER_THREADS) {
-			operation.accept(CHUNK_MAP_OTHER_THREADS);
+			operation.apply(CHUNK_MAP_OTHER_THREADS);
 		}
+
+		return oldChunk;
+	}
+
+	public static LongOpenHashSet cameraAddedLoadedChunks() {
+		return ADDED_LOADED_CHUNKS;
+	}
+
+	public static LongOpenHashSet cameraRemovedLoadedChunks() {
+		return REMOVED_LOADED_CHUNKS;
 	}
 
 	public static void clear() {
