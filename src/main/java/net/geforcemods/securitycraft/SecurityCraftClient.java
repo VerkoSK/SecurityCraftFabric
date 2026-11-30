@@ -493,6 +493,18 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.BLOCK_REINFORCER_MENU, net.geforcemods.securitycraft.screen.BlockReinforcerScreen::new);
 
+		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.InteractWithFramePayload.TYPE, (payload, context) -> context.client().execute(() -> {
+			net.minecraft.client.Minecraft client = context.client();
+
+			if (client.level != null && client.level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.FrameBlockEntity be) {
+				if (!be.redstoneSignalDisabled() && !be.hasClientInteracted() && be.getCurrentCamera() != null)
+					be.setCameraOnClientAndUpdate(be.getCurrentCamera());
+				else
+					client.setScreen(new net.geforcemods.securitycraft.screen.FrameScreen(!payload.owner(), be));
+			}
+		}));
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FRAME_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::new);
+
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.SyncLockedContainersPayload.TYPE, (payload, context) -> context.client().execute(() -> {
 			net.geforcemods.securitycraft.misc.ClientContainerLocks.handle(payload.clearExisting(), payload.locked(), payload.unlocked());
 		}));
@@ -847,6 +859,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 			if (cameraInfoMessageTime >= 0)
 
 				cameraInfoMessageTime--;
+
+			net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.onClientTickPost();
 
 		});
 

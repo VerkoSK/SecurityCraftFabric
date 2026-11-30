@@ -15,11 +15,13 @@ import net.geforcemods.securitycraft.entity.camera.CameraViewAreaExtension;
 import net.geforcemods.securitycraft.entity.camera.FrameFeedHandler;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.state.LevelRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -56,6 +58,14 @@ public class LevelRendererMixin {
 	}
 
 	/**
+	 * Hands the culling frustum of the current level render to the frame feeds, where Forge fires its ExtractLevelRenderStateEvent
+	 */
+	@Inject(method = "extractVisibleEntities", at = @At("HEAD"))
+	private void securitycraft$onExtractLevelRenderState(Camera camera, Frustum frustum, DeltaTracker deltaTracker, LevelRenderState levelRenderState, CallbackInfo ci) {
+		FrameFeedHandler.onExtractLevelRenderState(frustum);
+	}
+
+	/**
 	 * Updates the camera view area with the refreshed section render dispatcher when F3+A is pressed
 	 */
 	@Inject(method = "allChanged", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SectionOcclusionGraph;waitAndReset(Lnet/minecraft/client/renderer/ViewArea;)V"))
@@ -67,13 +77,13 @@ public class LevelRendererMixin {
 	 * If rendering a frame camera, makes sure that all compiled sections within the camera view area extension are properly
 	 * treated as compiled (e.g. for the purpose of entity rendering)
 	 */
-	@Inject(method = "isSectionCompiled", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "isSectionCompiledAndVisible", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$onIsSectionCompiled(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
 		if (FrameFeedHandler.isCapturingCamera()) {
 			SectionPos sectionPos = SectionPos.of(pos);
 			SectionRenderDispatcher.RenderSection renderSection = CameraViewAreaExtension.rawFetch(sectionPos.x(), sectionPos.y(), sectionPos.z(), false);
 
-			if (renderSection != null && renderSection.getSectionMesh() != net.minecraft.client.renderer.chunk.CompiledSectionMesh.UNCOMPILED)
+			if (renderSection != null && renderSection.getSectionMesh() != net.minecraft.client.renderer.chunk.CompiledSectionMesh.UNCOMPILED && renderSection.getVisibility(net.minecraft.util.Util.getMillis()) >= 0.3F)
 				cir.setReturnValue(true);
 		}
 	}
