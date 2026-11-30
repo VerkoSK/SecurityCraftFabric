@@ -54,6 +54,17 @@ public final class ConfigHandler {
 	/** Should the Retinal Scanner display the owner's face on its front? (upstream default true) */
 	public static boolean retinalScannerFace = true;
 
+	/** Set this to false to disable viewing camera feeds in frames (it loads chunks around every active frame camera). (upstream default true) */
+	public static boolean frameFeedViewingEnabled = true;
+	/** Radius (in chunks) around a frame camera that is loaded and sent to players viewing it in a frame. (upstream default 16, range 2-32) */
+	public static int frameFeedViewDistance = 16;
+	/** Client: radius (in chunks) of a frame feed that is requested from the server and rendered. (upstream default 16, range 2-32) */
+	public static int frameFeedRenderDistance = 16;
+	/** Client: the (square) resolution of a frame feed. (upstream default 512, range 1-16384) */
+	public static int frameFeedResolution = 512;
+	/** Client: the most frames per second a frame feed renders at. (upstream default 30, range 10-260) */
+	public static int frameFeedFpsLimit = 30;
+
 	private ConfigHandler() {}
 
 	public static void load() {
@@ -117,6 +128,21 @@ public final class ConfigHandler {
 
 				if (json.has("retinal_scanner_face"))
 					retinalScannerFace = json.get("retinal_scanner_face").getAsBoolean();
+
+				if (json.has("frame_feed_viewing_enabled"))
+					frameFeedViewingEnabled = json.get("frame_feed_viewing_enabled").getAsBoolean();
+
+				if (json.has("frame_feed_view_distance"))
+					frameFeedViewDistance = Math.max(2, Math.min(32, json.get("frame_feed_view_distance").getAsInt()));
+
+				if (json.has("frame_feed_render_distance"))
+					frameFeedRenderDistance = Math.max(2, Math.min(32, json.get("frame_feed_render_distance").getAsInt()));
+
+				if (json.has("frame_feed_resolution"))
+					frameFeedResolution = Math.max(1, Math.min(16384, json.get("frame_feed_resolution").getAsInt()));
+
+				if (json.has("frame_feed_fps_limit"))
+					frameFeedFpsLimit = Math.max(10, Math.min(260, json.get("frame_feed_fps_limit").getAsInt()));
 			}
 			else
 				save();
@@ -148,6 +174,11 @@ public final class ConfigHandler {
 		json.addProperty("max_alarm_range", maxAlarmRange);
 		json.addProperty("allow_camera_night_vision", allowCameraNightVision);
 		json.addProperty("retinal_scanner_face", retinalScannerFace);
+		json.addProperty("frame_feed_viewing_enabled", frameFeedViewingEnabled);
+		json.addProperty("frame_feed_view_distance", frameFeedViewDistance);
+		json.addProperty("frame_feed_render_distance", frameFeedRenderDistance);
+		json.addProperty("frame_feed_resolution", frameFeedResolution);
+		json.addProperty("frame_feed_fps_limit", frameFeedFpsLimit);
 
 		try {
 			Files.writeString(FILE, new GsonBuilder().setPrettyPrinting().create().toJson(json));
