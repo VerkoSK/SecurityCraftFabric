@@ -37,6 +37,7 @@ dependencies {
 	implementation "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}"
 	// Jade is optional at runtime; compiling against it is what lets the plugin exist at all.
 	compileOnly "maven.modrinth:jade:${project.jade_version}"
+	compileOnly "maven.modrinth:sodium:mc26.1.1-0.8.9-fabric"
 }
 
 processResources {
