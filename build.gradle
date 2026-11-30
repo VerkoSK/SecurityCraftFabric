@@ -41,6 +41,7 @@ dependencies {
 	//Jade is optional at runtime; compiling against it is what lets the plugin exist at all
 	modCompileOnly "maven.modrinth:jade:${project.jade_version}"
 	modLocalRuntime "maven.modrinth:jade:${project.jade_version}"
+	modCompileOnly "maven.modrinth:sodium:mc1.21.10-0.7.3-fabric"
 }
 
 processResources {
