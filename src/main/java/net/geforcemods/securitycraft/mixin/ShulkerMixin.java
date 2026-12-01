@@ -2,21 +2,24 @@ package net.geforcemods.securitycraft.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import com.llamalad7.mixinextras.sugar.Local;
 
 import net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity;
 import net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity.TeleportationType;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.monster.Shulker;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(Shulker.class)
 public class ShulkerMixin {
-	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "teleportSomewhere", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;noCollision(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Z"))
-	private boolean securitycraft$onShulkerTeleport(Level level, Entity entity, AABB aabb, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
-		if (!original.call(level, entity, aabb))
-			return false;
+	@Inject(method = "teleportSomewhere", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/monster/Shulker;unRide()V"), cancellable = true)
+	private void securitycraft$onShulkerTeleport(CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 1) BlockPos targetPos) {
+		Shulker self = (Shulker) (Object) this;
 
-		return !RiftStabilizerBlockEntity.onEntityTeleport(entity, entity.position(), aabb.getCenter(), TeleportationType.SHULKER);
+		if (RiftStabilizerBlockEntity.onEntityTeleport(self, self.position(), new Vec3(targetPos.getX(), targetPos.getY(), targetPos.getZ()), TeleportationType.SHULKER))
+			cir.setReturnValue(false);
 	}
 }
