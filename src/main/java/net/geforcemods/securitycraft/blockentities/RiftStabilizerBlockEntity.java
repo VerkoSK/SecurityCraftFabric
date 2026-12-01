@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.ToIntFunction;
 
 import net.geforcemods.securitycraft.SCContent;
@@ -32,15 +33,27 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.commands.SpreadPlayersCommand;
+import net.minecraft.server.commands.TeleportCommand;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.item.ChorusFruitItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -56,6 +69,19 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	private double lastTeleportDistance;
 	private TeleportationType lastTeleportationType;
 	private boolean tracked = false;
+	private static final ThreadLocal<Integer> MODDED_TELEPORT_SUPPRESSION = ThreadLocal.withInitial(() -> 0);
+	private static final StackWalker STACK_WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
+	private static final Set<Class<?>> VANILLA_TELEPORT_CALLERS = Set.of(
+			TeleportCommand.class,
+			SpreadPlayersCommand.class,
+			TheEndGatewayBlockEntity.class,
+			ServerGamePacketListenerImpl.class,
+			FollowOwnerGoal.class,
+			ChorusFruitItem.class,
+			EnderMan.class,
+			Shulker.class,
+			ThrownEnderpearl.class,
+			Cat.class);
 
 	public RiftStabilizerBlockEntity(BlockPos pos, BlockState state) {
 		super(SCContent.RIFT_STABILIZER_BLOCK_ENTITY, pos, state);
@@ -350,37 +376,107 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 			nameSetter.setCustomName(customName);
 	}
 
-	public static boolean onEntityTeleport(Entity entity, Vec3 prev, Vec3 target, TeleportationType type) {
-		if (type == null)
+	public static void pushModdedTeleportSuppression() {
+		MODDED_TELEPORT_SUPPRESSION.set(MODDED_TELEPORT_SUPPRESSION.get() + 1);
+	}
+
+	public static void popModdedTeleportSuppression() {
+		int depth = MODDED_TELEPORT_SUPPRESSION.get();
+
+		if (depth <= 1)
+			MODDED_TELEPORT_SUPPRESSION.remove();
+		else
+			MODDED_TELEPORT_SUPPRESSION.set(depth - 1);
+	}
+
+	public static boolean isModdedTeleportSuppressed() {
+		return MODDED_TELEPORT_SUPPRESSION.get() > 0;
+	}
+
+	public static boolean onPotentialModdedTeleport(Entity entity, Level targetLevel, Vec3 target) {
+		Level sourceLevel = entity.level();
+
+		if (sourceLevel.isClientSide || targetLevel == null || isModdedTeleportSuppressed())
 			return false;
 
-		Level level = entity.level();
-		List<RiftStabilizerBlockEntity> targetPosBlockEntities = BlockEntityTracker.RIFT_STABILIZER.getBlockEntitiesInRange(level, target);
-		List<RiftStabilizerBlockEntity> sourcePosBlockEntities = BlockEntityTracker.RIFT_STABILIZER.getBlockEntitiesInRange(level, prev);
+		Vec3 prev = entity.position();
+		boolean anyModdedStabilizerInRange = false;
+
+		for (RiftStabilizerBlockEntity be : BlockEntityTracker.RIFT_STABILIZER.getBlockEntitiesInRange(targetLevel, target)) {
+			if (!be.isDisabled() && be.getFilter(TeleportationType.MODDED)) {
+				anyModdedStabilizerInRange = true;
+				break;
+			}
+		}
+
+		if (!anyModdedStabilizerInRange) {
+			for (RiftStabilizerBlockEntity be : BlockEntityTracker.RIFT_STABILIZER.getBlockEntitiesInRange(sourceLevel, prev)) {
+				if (!be.isDisabled() && be.getFilter(TeleportationType.MODDED)) {
+					anyModdedStabilizerInRange = true;
+					break;
+				}
+			}
+		}
+
+		if (!anyModdedStabilizerInRange)
+			return false;
+
+		Class<?> caller = STACK_WALKER.walk(frames -> frames
+				.map(StackWalker.StackFrame::getDeclaringClass)
+				.filter(cls -> cls != RiftStabilizerBlockEntity.class
+						&& cls != Entity.class
+						&& cls != LivingEntity.class
+						&& cls != ServerPlayer.class
+						&& !cls.getName().startsWith("net.geforcemods.securitycraft.mixin."))
+				.findFirst()
+				.orElse(null));
+
+		if (caller == null || VANILLA_TELEPORT_CALLERS.contains(caller) || (caller.getEnclosingClass() != null && VANILLA_TELEPORT_CALLERS.contains(caller.getEnclosingClass())))
+			return false;
+
+		return onEntityTeleport(entity, sourceLevel, prev, targetLevel, target, TeleportationType.MODDED);
+	}
+
+	public static boolean onEntityTeleport(Entity entity, Vec3 prev, Vec3 target, TeleportationType type) {
+		return onEntityTeleport(entity, entity.level(), prev, entity.level(), target, type);
+	}
+
+	public static boolean onEntityTeleport(Entity entity, Level sourceLevel, Vec3 prev, Level targetLevel, Vec3 target, TeleportationType type) {
+		if (type == null || sourceLevel.isClientSide)
+			return false;
+
+		List<RiftStabilizerBlockEntity> targetPosBlockEntities = targetLevel != null ? BlockEntityTracker.RIFT_STABILIZER.getBlockEntitiesInRange(targetLevel, target) : List.of();
+		List<RiftStabilizerBlockEntity> sourcePosBlockEntities = BlockEntityTracker.RIFT_STABILIZER.getBlockEntitiesInRange(sourceLevel, prev);
 		List<RiftStabilizerBlockEntity> blockEntities = new ArrayList<>();
 		RiftStabilizerBlockEntity riftStabilizer = null;
 		boolean targetPosProhibited = false;
 
 		blockEntities.addAll(targetPosBlockEntities);
 		blockEntities.addAll(sourcePosBlockEntities);
-		blockEntities = blockEntities.stream().distinct().sorted(Comparator.comparingDouble(b -> Math.min(b.getBlockPos().distToCenterSqr(target), b.getBlockPos().distToCenterSqr(prev)))).toList();
+		blockEntities = blockEntities.stream().distinct().sorted(Comparator.comparingDouble(b -> {
+			if (sourceLevel == targetLevel)
+				return Math.min(b.getBlockPos().distToCenterSqr(target), b.getBlockPos().distToCenterSqr(prev));
+
+			return b.getLevel() == targetLevel ? b.getBlockPos().distToCenterSqr(target) : b.getBlockPos().distToCenterSqr(prev);
+		})).toList();
 
 		for (RiftStabilizerBlockEntity be : blockEntities) {
 			if (!be.isDisabled() && be.getFilter(type) && (!(entity instanceof Player player) || !(be.isOwnedBy(player) && be.ignoresOwner()) && !be.isAllowed(player))) {
 				riftStabilizer = be;
-				targetPosProhibited = be.getBlockPos().distToCenterSqr(target) < be.getBlockPos().distToCenterSqr(prev);
+				targetPosProhibited = sourceLevel == targetLevel ? be.getBlockPos().distToCenterSqr(target) < be.getBlockPos().distToCenterSqr(prev) : be.getLevel() == targetLevel;
 				break;
 			}
 		}
 
 		if (riftStabilizer != null) {
 			BlockPos pos = riftStabilizer.getBlockPos();
+			Level beLevel = riftStabilizer.getLevel();
 			Vec3 centerPos = new AABB(pos).getCenter();
 			Vec3 from = targetPosProhibited ? target : prev;
 			Vec3 distance = from.subtract(centerPos);
 
 			if (entity instanceof Player player) {
-				level.playSound(null, prev.x, prev.y, prev.z, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.5F);
+				sourceLevel.playSound(null, prev.x, prev.y, prev.z, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.5F);
 				PlayerUtils.sendMessageToPlayer(player, SCContent.RIFT_STABILIZER.getName(), Component.translatable(targetPosProhibited ? "messages.securitycraft:rift_stabilizer.no_teleport_to" : "messages.securitycraft:rift_stabilizer.no_teleport_from"), ChatFormatting.RED);
 
 				if (riftStabilizer.isModuleEnabled(ModuleType.HARMING))
@@ -389,14 +485,14 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 
 			riftStabilizer.setLastTeleport(Math.max(Math.abs(distance.x), Math.max(Math.abs(distance.y), Math.abs(distance.z))) - 0.5D, type);
 
-			if (riftStabilizer.isModuleEnabled(ModuleType.REDSTONE)) {
+			if (beLevel != null && riftStabilizer.isModuleEnabled(ModuleType.REDSTONE)) {
 				int signalLength = riftStabilizer.getSignalLength();
 
-				level.setBlockAndUpdate(pos, riftStabilizer.getBlockState().cycle(RiftStabilizerBlock.POWERED));
-				BlockUtils.updateIndirectNeighbors(level, pos, SCContent.RIFT_STABILIZER);
+				beLevel.setBlockAndUpdate(pos, riftStabilizer.getBlockState().cycle(RiftStabilizerBlock.POWERED));
+				BlockUtils.updateIndirectNeighbors(beLevel, pos, SCContent.RIFT_STABILIZER);
 
 				if (signalLength > 0)
-					level.scheduleTick(pos, SCContent.RIFT_STABILIZER, signalLength);
+					beLevel.scheduleTick(pos, SCContent.RIFT_STABILIZER, signalLength);
 			}
 
 			return true;

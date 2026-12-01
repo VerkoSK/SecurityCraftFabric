@@ -8,6 +8,8 @@
 		"BlockItemMixin",
 		"ChorusFruitItemMixin",
 		"EnderManMixin",
+		"EntityMixin",
+		"LivingEntityMixin",
 		"MobMixin",
 		"ShulkerMixin",
 		"ThrownEnderpearlMixin",
