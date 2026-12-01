@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.ToIntFunction;
 
 import net.geforcemods.securitycraft.SCContent;
@@ -33,27 +32,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.commands.SpreadPlayersCommand;
-import net.minecraft.server.commands.TeleportCommand;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
-import net.minecraft.world.entity.animal.Cat;
-import net.minecraft.world.entity.monster.EnderMan;
-import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
-import net.minecraft.world.item.ChorusFruitItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -71,17 +60,6 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	private boolean tracked = false;
 	private static final ThreadLocal<Integer> MODDED_TELEPORT_SUPPRESSION = ThreadLocal.withInitial(() -> 0);
 	private static final StackWalker STACK_WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
-	private static final Set<Class<?>> VANILLA_TELEPORT_CALLERS = Set.of(
-			TeleportCommand.class,
-			SpreadPlayersCommand.class,
-			TheEndGatewayBlockEntity.class,
-			ServerGamePacketListenerImpl.class,
-			FollowOwnerGoal.class,
-			ChorusFruitItem.class,
-			EnderMan.class,
-			Shulker.class,
-			ThrownEnderpearl.class,
-			Cat.class);
 
 	public RiftStabilizerBlockEntity(BlockPos pos, BlockState state) {
 		super(SCContent.RIFT_STABILIZER_BLOCK_ENTITY, pos, state);
@@ -431,7 +409,17 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 				.findFirst()
 				.orElse(null));
 
-		if (caller == null || VANILLA_TELEPORT_CALLERS.contains(caller) || (caller.getEnclosingClass() != null && VANILLA_TELEPORT_CALLERS.contains(caller.getEnclosingClass())))
+		if (caller == null)
+			return false;
+
+		String callerName = caller.getName();
+
+		if (callerName.startsWith("net.minecraft.")
+				|| callerName.startsWith("com.mojang.")
+				|| callerName.startsWith("net.fabricmc.")
+				|| callerName.startsWith("net.geforcemods.securitycraft.")
+				|| callerName.startsWith("java.")
+				|| callerName.startsWith("jdk."))
 			return false;
 
 		return onEntityTeleport(entity, sourceLevel, prev, targetLevel, target, TeleportationType.MODDED);
