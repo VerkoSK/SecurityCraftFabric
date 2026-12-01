@@ -3,6 +3,10 @@ package net.geforcemods.securitycraft.util;
 import java.util.function.BiPredicate;
 
 import net.geforcemods.securitycraft.ConfigHandler;
+import net.geforcemods.securitycraft.api.IModuleInventory;
+import net.geforcemods.securitycraft.api.IOwnable;
+import net.geforcemods.securitycraft.blockentities.IMSBlockEntity;
+import net.geforcemods.securitycraft.blockentities.ReinforcedHopperBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -10,6 +14,7 @@ import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Small block helpers ported from the original SecurityCraft {@code util.BlockUtils}. */
@@ -62,5 +67,29 @@ public class BlockUtils {
 
 			return wallState.getBlock() instanceof net.geforcemods.securitycraft.api.IReinforcedBlock && wallState.isSuffocating(level, testPos) && (!(level.getBlockEntity(testPos) instanceof net.geforcemods.securitycraft.api.IOwnable ownable) || !ownable.isOwnedBy(player)) && net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(wallState.getCollisionShape(level, testPos).move(testPos.getX(), testPos.getY(), testPos.getZ()), net.minecraft.world.phys.shapes.Shapes.create(inWallArea), net.minecraft.world.phys.shapes.BooleanOp.AND);
 		});
+	}
+
+	public static <T extends BlockEntity & IOwnable> boolean isAllowedToExtractFromProtectedObject(Direction side, T be) {
+		return isAllowedToExtractFromProtectedObject(side, be, be.getLevel(), be.getBlockPos());
+	}
+
+	public static boolean isAllowedToExtractFromProtectedObject(Direction side, IOwnable ownable, Level level, BlockPos pos) {
+		if (side != null && level != null) {
+			BlockPos offsetPos = pos.relative(side);
+			BlockEntity offsetBe = level.getBlockEntity(offsetPos);
+
+			if (offsetBe instanceof ReinforcedHopperBlockEntity hopperBe) {
+				if (!hopperBe.getOwner().isValidated())
+					return false;
+				else if (!ownable.getOwner().owns(hopperBe))
+					return ownable instanceof IModuleInventory inv && inv.isAllowed(hopperBe.getOwner().getName());
+				else
+					return true;
+			}
+			else if (offsetBe instanceof IMSBlockEntity imsBe)
+				return ownable.getOwner().owns(imsBe);
+		}
+
+		return false;
 	}
 }

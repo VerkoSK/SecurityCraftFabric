@@ -9,6 +9,7 @@
 		"ChorusFruitItemMixin",
 		"EnderManMixin",
 		"EntityMixin",
+		"HopperBlockEntityMixin",
 		"LivingEntityMixin",
 		"MobMixin",
 		"ShulkerMixin",
