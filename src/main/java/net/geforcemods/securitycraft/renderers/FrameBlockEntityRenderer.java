@@ -45,6 +45,7 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
@@ -214,6 +215,7 @@ public class FrameBlockEntityRenderer implements BlockEntityRenderer<FrameBlockE
 
 	private void submitNoise(PoseStack poseStack, SubmitNodeCollector collector, Vector4f vertices, int packedLight, Vec3i normal) {
 		Pose last = poseStack.last();
+		TextureAtlasSprite noiseBackground = Minecraft.getInstance().getAtlasManager().get(NOISE_BACKGROUND);
 		float xStart = vertices.x;
 		float xEnd = vertices.y;
 		float zStart = vertices.z - 0.0001f;
@@ -221,16 +223,16 @@ public class FrameBlockEntityRenderer implements BlockEntityRenderer<FrameBlockE
 		int nx = normal.getX();
 		int ny = normal.getY();
 		int nz = normal.getZ();
+		float u0 = noiseBackground.getU(0.0625F);
+		float u1 = noiseBackground.getU(0.9375F);
+		float v0 = noiseBackground.getV(0.0625F);
+		float v1 = noiseBackground.getV(0.9375F);
 
-		collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(NOISE_BACKGROUND.texture()), new WrappingGeometryRenderer(NOISE_BACKGROUND) {
-			@Override
-			public void render(Pose pose, VertexConsumer builder) {
-				//The quad size is 14x14, but the texture size is 16x16
-				builder.addVertex(pose, xStart, MARGIN, zStart).setUv(0.9375f, 0.9375f).setColor(0xFFFFFFFF).setLight(packedLight).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(last, nx, ny, nz);
-				builder.addVertex(pose, xStart, 1 - MARGIN, zStart).setUv(0.9375f, 0.0625f).setColor(0xFFFFFFFF).setLight(packedLight).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(last, nx, ny, nz);
-				builder.addVertex(pose, xEnd, 1 - MARGIN, zEnd).setUv(0.0625f, 0.0625f).setColor(0xFFFFFFFF).setLight(packedLight).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(last, nx, ny, nz);
-				builder.addVertex(pose, xEnd, MARGIN, zEnd).setUv(0.0625f, 0.9375f).setColor(0xFFFFFFFF).setLight(packedLight).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(last, nx, ny, nz);
-			}
+		collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(noiseBackground.atlasLocation()), (pose, builder) -> {
+			builder.addVertex(pose, xStart, MARGIN, zStart).setUv(u1, v1).setColor(0xFFFFFFFF).setLight(packedLight).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(last, nx, ny, nz);
+			builder.addVertex(pose, xStart, 1 - MARGIN, zStart).setUv(u1, v0).setColor(0xFFFFFFFF).setLight(packedLight).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(last, nx, ny, nz);
+			builder.addVertex(pose, xEnd, 1 - MARGIN, zEnd).setUv(u0, v0).setColor(0xFFFFFFFF).setLight(packedLight).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(last, nx, ny, nz);
+			builder.addVertex(pose, xEnd, MARGIN, zEnd).setUv(u0, v1).setColor(0xFFFFFFFF).setLight(packedLight).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(last, nx, ny, nz);
 		});
 	}
 
