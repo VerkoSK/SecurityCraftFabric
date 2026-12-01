@@ -3,6 +3,11 @@ package net.geforcemods.securitycraft.entity.sentry;
 import java.util.List;
 import java.util.Optional;
 
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IEMPAffected;
@@ -60,8 +65,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
@@ -350,12 +357,22 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 			return;
 
 		Level level = level();
-		BlockEntity blockEntity = level.getBlockEntity(blockPosition().below());
+		BlockPos belowPos = blockPosition().below();
+		BlockEntity blockEntity = level.getBlockEntity(belowPos);
+		BlockState belowState = level.getBlockState(belowPos);
 		Projectile throwableEntity = null;
 		SoundEvent shootSound = SoundEvents.ARROW_SHOOT;
 		AbstractProjectileDispenseBehavior pdb = null;
+		Container container = null;
 
-		if (blockEntity instanceof Container container && (!(blockEntity instanceof IOwnable ownable) || ownable.getOwner().owns(this))) {
+		if (blockEntity instanceof ISentryBulletContainer bulletContainer)
+			container = bulletContainer.getContainerForSentry(this);
+		else if (blockEntity instanceof ChestBlockEntity && belowState.getBlock() instanceof ChestBlock chestBlock && (!(blockEntity instanceof IOwnable ownable) || ownable.getOwner().owns(this)))
+			container = ChestBlock.getContainer(chestBlock, belowState, level, belowPos, true);
+		else if (blockEntity instanceof Container c && (!(blockEntity instanceof IOwnable ownable) || ownable.getOwner().owns(this)))
+			container = c;
+
+		if (container != null) {
 			for (int i = 0; i < container.getContainerSize(); i++) {
 				ItemStack stack = container.getItem(i);
 
@@ -370,6 +387,32 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 						throwableEntity.setOwner(this);
 						shootSound = null;
 						break;
+					}
+				}
+			}
+		}
+		else if (blockEntity != null && !(blockEntity instanceof ISentryBulletContainer) && (!(blockEntity instanceof IOwnable ownable) || ownable.getOwner().owns(this))) {
+			Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, belowPos, Direction.UP);
+
+			if (storage != null && storage.supportsExtraction()) {
+				for (StorageView<ItemVariant> view : storage) {
+					if (view.isResourceBlank() || view.getAmount() <= 0)
+						continue;
+
+					ItemStack candidate = view.getResource().toStack(1);
+					DispenseItemBehavior dispenseBehavior = ((DispenserBlock) Blocks.DISPENSER).getDispenseMethod(candidate);
+
+					if (dispenseBehavior instanceof AbstractProjectileDispenseBehavior projectileDispenseBehavior) {
+						try (Transaction tx = Transaction.openOuter()) {
+							if (view.extract(view.getResource(), 1, tx) == 1) {
+								tx.commit();
+								pdb = projectileDispenseBehavior;
+								throwableEntity = pdb.getProjectile(level, position().add(0.0D, 1.6D, 0.0D), candidate);
+								throwableEntity.setOwner(this);
+								shootSound = null;
+								break;
+							}
+						}
 					}
 				}
 			}
