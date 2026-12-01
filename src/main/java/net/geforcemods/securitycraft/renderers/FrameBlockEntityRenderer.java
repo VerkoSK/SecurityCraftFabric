@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -163,7 +164,9 @@ public class FrameBlockEntityRenderer implements BlockEntityRenderer<FrameBlockE
 	}
 
 	private void renderNoise(PoseStack pose, MultiBufferSource buffer, Vector4f vertices, int packedLight, Vec3i normal) {
-		renderTexture(pose, buffer, NOISE_BACKGROUND.buffer(buffer, RenderType::entitySolid), vertices, packedLight, normal, 0.0625F, 0.9375F);
+		TextureAtlasSprite sprite = NOISE_BACKGROUND.sprite();
+
+		renderTexture(pose, buffer, buffer.getBuffer(RenderType.entitySolid(sprite.atlasLocation())), vertices, packedLight, normal, sprite.getU(1.0D), sprite.getU(15.0D), sprite.getV(1.0D), sprite.getV(15.0D));
 	}
 
 	private void renderSolidTexture(PoseStack pose, MultiBufferSource buffer, ResourceLocation texture, Vector4f vertices, int packedLight, Vec3i normal) {
@@ -175,6 +178,10 @@ public class FrameBlockEntityRenderer implements BlockEntityRenderer<FrameBlockE
 	}
 
 	private void renderTexture(PoseStack pose, MultiBufferSource buffer, VertexConsumer bufferBuilder, Vector4f vertices, int packedLight, Vec3i normal, float minUv, float maxUv) {
+		renderTexture(pose, buffer, bufferBuilder, vertices, packedLight, normal, minUv, maxUv, minUv, maxUv);
+	}
+
+	private void renderTexture(PoseStack pose, MultiBufferSource buffer, VertexConsumer bufferBuilder, Vector4f vertices, int packedLight, Vec3i normal, float u0, float u1, float v0, float v1) {
 		Pose last = pose.last();
 		Matrix4f lastPose = last.pose();
 		float xStart = vertices.x;
@@ -185,10 +192,10 @@ public class FrameBlockEntityRenderer implements BlockEntityRenderer<FrameBlockE
 		int ny = normal.getY();
 		int nz = normal.getZ();
 
-		bufferBuilder.vertex(lastPose, xStart, MARGIN, zStart).color(0xFFFFFFFF).uv(maxUv, maxUv).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(last.normal(), nx, ny, nz).endVertex();
-		bufferBuilder.vertex(lastPose, xStart, 1 - MARGIN, zStart).color(0xFFFFFFFF).uv(maxUv, minUv).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(last.normal(), nx, ny, nz).endVertex();
-		bufferBuilder.vertex(lastPose, xEnd, 1 - MARGIN, zEnd).color(0xFFFFFFFF).uv(minUv, minUv).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(last.normal(), nx, ny, nz).endVertex();
-		bufferBuilder.vertex(lastPose, xEnd, MARGIN, zEnd).color(0xFFFFFFFF).uv(minUv, maxUv).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(last.normal(), nx, ny, nz).endVertex();
+		bufferBuilder.vertex(lastPose, xStart, MARGIN, zStart).color(0xFFFFFFFF).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(last.normal(), nx, ny, nz).endVertex();
+		bufferBuilder.vertex(lastPose, xStart, 1 - MARGIN, zStart).color(0xFFFFFFFF).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(last.normal(), nx, ny, nz).endVertex();
+		bufferBuilder.vertex(lastPose, xEnd, 1 - MARGIN, zEnd).color(0xFFFFFFFF).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(last.normal(), nx, ny, nz).endVertex();
+		bufferBuilder.vertex(lastPose, xEnd, MARGIN, zEnd).color(0xFFFFFFFF).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(packedLight).normal(last.normal(), nx, ny, nz).endVertex();
 
 		if (buffer instanceof MultiBufferSource.BufferSource bufferSource)
 			bufferSource.endBatch();
