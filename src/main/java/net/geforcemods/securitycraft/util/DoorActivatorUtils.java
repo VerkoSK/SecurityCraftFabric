@@ -5,6 +5,7 @@ import java.util.Set;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IDoorActivator;
 import net.geforcemods.securitycraft.api.IOwnable;
+import net.geforcemods.securitycraft.blockentities.InventoryScannerBlockEntity;
 import net.geforcemods.securitycraft.blocks.SecurityCameraBlock;
 import net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock;
 import net.minecraft.core.BlockPos;
@@ -91,6 +92,9 @@ public final class DoorActivatorUtils {
 
 		if (block == SCContent.REINFORCED_BY_NAME.get("reinforced_redstone_block"))
 			return distance == 1;
+
+		if (be instanceof InventoryScannerBlockEntity scanner)
+			return scanner.isProvidingPower();
 
 		if (!commonActivators().contains(block) && !(block instanceof IDoorActivator))
 			return false;
