@@ -526,11 +526,22 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 
 	@Override
 	public boolean isEmpty() {
-		return inventoryContents.isEmpty();
+		for (ItemStack stack : inventoryContents) {
+			if (!stack.isEmpty())
+				return false;
+		}
+
+		return true;
 	}
 
 	@Override
 	public ItemStack removeItemNoUpdate(int index) {
-		return inventoryContents.remove(index);
+		ItemStack stack = inventoryContents.get(index);
+
+		if (stack.isEmpty())
+			return ItemStack.EMPTY;
+
+		inventoryContents.set(index, ItemStack.EMPTY);
+		return stack;
 	}
 }
