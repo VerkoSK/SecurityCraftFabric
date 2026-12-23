@@ -53,6 +53,11 @@ public class ClientUtils {
 		Minecraft.getInstance().levelRenderer.setBlocksDirty(pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ());
 	}
 
+	public static void closePlayerScreen() {
+		if (Minecraft.getInstance().player != null)
+			Minecraft.getInstance().player.closeContainer();
+	}
+
 	public static org.joml.Quaternionf fromXYZDegrees(float x, float y, float z) {
 		return fromXYZ((float) Math.toRadians(x), (float) Math.toRadians(y), (float) Math.toRadians(z));
 	}
