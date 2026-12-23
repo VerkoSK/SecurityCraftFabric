@@ -905,7 +905,7 @@ public class SCContent {
 
 	public static void init() {
 		OWNER_SERIALIZER = new net.geforcemods.securitycraft.misc.OwnerDataSerializer();
-		net.minecraft.network.syncher.EntityDataSerializers.registerSerializer(OWNER_SERIALIZER);
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry.register(id("owner"), OWNER_SERIALIZER);
 		BLOCK_ENTITY_NBT_LOOT_CONDITION = Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, id("tile_entity_nbt"), new net.minecraft.world.level.storage.loot.predicates.LootItemConditionType(net.geforcemods.securitycraft.misc.BlockEntityNBTCondition.CODEC));
 		FLOOR_TRAP_CLOUD = Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("floor_trap_cloud"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple());
 
