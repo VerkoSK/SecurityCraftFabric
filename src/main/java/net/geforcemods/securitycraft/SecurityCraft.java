@@ -68,6 +68,7 @@ public class SecurityCraft implements ModInitializer {
 		});
 		SCContent.init();
 		registerItemStorages();
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SCContent.SENTRY_ENTITY, net.minecraft.world.entity.Mob.createMobAttributes());
 		NetworkHandler.registerPayloads();
 		NetworkHandler.registerServerReceivers();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> SCCommand.register(dispatcher));
@@ -86,6 +87,23 @@ public class SecurityCraft implements ModInitializer {
 			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new net.geforcemods.securitycraft.network.SyncLockedContainersPayload(true, data.getAllLockedPositions(), java.util.List.of()));
 		});
 		net.geforcemods.securitycraft.items.UniversalBlockModifierItem.registerUseCallback();
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+			if (player.isSpectator())
+				return net.minecraft.world.InteractionResult.PASS;
+
+			java.util.List<net.geforcemods.securitycraft.entity.sentry.Sentry> sentries = level.getEntitiesOfClass(net.geforcemods.securitycraft.entity.sentry.Sentry.class, new net.minecraft.world.phys.AABB(hitResult.getBlockPos()));
+
+			if (!sentries.isEmpty() && sentries.get(0).mobInteract(player, hand) == net.minecraft.world.InteractionResult.SUCCESS)
+				return net.minecraft.world.InteractionResult.SUCCESS;
+
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+		net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
+			if (player.isCreative() && !level.getEntitiesOfClass(net.geforcemods.securitycraft.entity.sentry.Sentry.class, new net.minecraft.world.phys.AABB(pos)).isEmpty())
+				return false;
+
+			return true;
+		});
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, damageSource, amount) -> {
 			if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
 				net.minecraft.world.level.Level level = player.level();

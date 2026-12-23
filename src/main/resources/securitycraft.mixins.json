@@ -11,6 +11,7 @@
         "EntityMixin",
         "HopperBlockEntityMixin",
         "LivingEntityMixin",
+        "MobMixin",
         "ShulkerMixin",
         "ThrownEnderpearlMixin",
         "camera.ChunkMapMixin",
