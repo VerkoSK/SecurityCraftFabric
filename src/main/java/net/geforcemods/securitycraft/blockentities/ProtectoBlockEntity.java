@@ -89,6 +89,12 @@ public class ProtectoBlockEntity extends DisguisableBlockEntity implements ITick
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		dropAllModules();
+		super.preRemoveSideEffects(pos, state);
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
 				ModuleType.ALLOWLIST, ModuleType.SPEED, ModuleType.DISGUISE

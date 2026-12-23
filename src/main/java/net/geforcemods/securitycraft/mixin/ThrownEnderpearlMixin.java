@@ -14,13 +14,13 @@ import net.minecraft.world.phys.HitResult;
 
 @Mixin(ThrownEnderpearl.class)
 public class ThrownEnderpearlMixin {
-	@Inject(method = "onHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isPassenger()Z"), cancellable = true)
+	@Inject(method = "onHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/ThrownEnderpearl;oldPosition()Lnet/minecraft/world/phys/Vec3;"), cancellable = true)
 	private void securitycraft$onEnderPearlHit(HitResult result, CallbackInfo ci) {
 		ThrownEnderpearl self = (ThrownEnderpearl) (Object) this;
 		Entity owner = self.getOwner();
 
 		if (owner != null && (!(owner instanceof ServerPlayer player) || player.connection.isAcceptingMessages())) {
-			if (RiftStabilizerBlockEntity.onEntityTeleport(owner, owner.level(), owner.position(), self.level(), self.position(), TeleportationType.ENDER_PEARL)) {
+			if (RiftStabilizerBlockEntity.onEntityTeleport(owner, owner.level(), owner.position(), self.level(), self.oldPosition(), TeleportationType.ENDER_PEARL)) {
 				self.discard();
 				ci.cancel();
 			}
