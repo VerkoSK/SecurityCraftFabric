@@ -84,3 +84,9 @@ mutable	field	net/minecraft/client/Minecraft	mainRenderTarget	Lcom/mojang/blaze3
 accessible	field	net/minecraft/client/renderer/GameRenderer	fogRenderer	Lnet/minecraft/client/renderer/fog/FogRenderer;
 accessible	method	net/minecraft/client/renderer/GameRenderer	extractGui	(Lnet/minecraft/client/DeltaTracker;ZZ)V
 accessible	method	net/minecraft/client/renderer/GameRenderer	extractWindow	()V
+
+# Sentry reads dispenser projectile behaviors to fire arrows/snowballs/etc. from a container placed underneath it.
+accessible	method	net/minecraft/world/level/block/DispenserBlock	getDispenseMethod	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/dispenser/DispenseItemBehavior;
+accessible	field	net/minecraft/core/dispenser/ProjectileDispenseBehavior	projectileItem	Lnet/minecraft/world/item/ProjectileItem;
+accessible	method	net/minecraft/core/dispenser/DefaultDispenseItemBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
+accessible	method	net/minecraft/core/dispenser/ProjectileDispenseBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
