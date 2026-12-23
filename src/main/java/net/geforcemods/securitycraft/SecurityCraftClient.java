@@ -456,6 +456,40 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 	}
 
+	/** Colour of an inventory scanner field: the dyed colour of the lens in the source scanner, or default. */
+	private static int inventoryScannerFieldColor(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockAndTintGetter view, net.minecraft.core.BlockPos pos, int tintIndex) {
+		if (tintIndex != 0)
+			return -1;
+
+		if (view != null && pos != null && state.hasProperty(net.geforcemods.securitycraft.blocks.InventoryScannerFieldBlock.FACING)) {
+			net.minecraft.core.Direction axis = state.getValue(net.geforcemods.securitycraft.blocks.InventoryScannerFieldBlock.FACING);
+
+			for (net.minecraft.core.Direction dir : new net.minecraft.core.Direction[] {
+					axis, axis.getOpposite()
+			}) {
+				for (int i = 1; i <= ConfigHandler.inventoryScannerRange; i++) {
+					net.minecraft.core.BlockPos offsetPos = pos.relative(dir, i);
+
+					if (view.getBlockEntity(offsetPos) instanceof net.geforcemods.securitycraft.blockentities.InventoryScannerBlockEntity scanner) {
+						net.minecraft.world.item.ItemStack lens = scanner.getLensContainer().getItem(0);
+
+						if (lens.has(net.minecraft.core.component.DataComponents.DYED_COLOR))
+							return 0xFF000000 | lens.get(net.minecraft.core.component.DataComponents.DYED_COLOR).rgb();
+
+						return 0xFFFFFFFF;
+					}
+
+					net.minecraft.world.level.block.state.BlockState offsetState = view.getBlockState(offsetPos);
+
+					if (offsetState.getBlock() != SCContent.INVENTORY_SCANNER_FIELD && !offsetState.isAir())
+						break;
+				}
+			}
+		}
+
+		return 0xFFFFFFFF;
+	}
+
 
 
 	/**
@@ -552,6 +586,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.SECURE_TRADING_STATION_MENU, net.geforcemods.securitycraft.screen.SecureTradingStationScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.TROPHY_SYSTEM_MENU, net.geforcemods.securitycraft.screen.TrophySystemScreen::new);
+		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.INVENTORY_SCANNER_MENU, net.geforcemods.securitycraft.screen.InventoryScannerScreen::new);
 
 		//Without these the claymore's lens slot draws nothing and, worse, spawning a bouncing betty or an IMS bomb
 
@@ -605,6 +640,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CAGE_TRAP_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FLOOR_TRAP_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.PROTECTO_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.INVENTORY_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.DISGUISABLE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.PROJECTOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ProjectorRenderer::new);
@@ -827,6 +863,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.FLOOR_TRAP, RenderType.translucent());
 
 		ColorProviderRegistry.BLOCK.register(SecurityCraftClient::laserFieldColor, SCContent.LASER_FIELD);
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.INVENTORY_SCANNER_FIELD, RenderType.translucent());
+		ColorProviderRegistry.BLOCK.register(SecurityCraftClient::inventoryScannerFieldColor, SCContent.INVENTORY_SCANNER_FIELD);
 
 
 
