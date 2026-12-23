@@ -11,10 +11,11 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
-public class BulletRenderer extends EntityRenderer<Bullet> {
+public class BulletRenderer extends EntityRenderer<Bullet, ArrowRenderState> {
 	private static final ResourceLocation TEXTURE = SecurityCraft.resLoc("textures/entity/bullet.png");
 	private final BulletModel model;
 
@@ -25,15 +26,21 @@ public class BulletRenderer extends EntityRenderer<Bullet> {
 	}
 
 	@Override
-	public void render(Bullet entity, float entityYaw, float partialTicks, PoseStack pose, MultiBufferSource buffer, int packedLight) {
+	public void render(ArrowRenderState state, PoseStack pose, MultiBufferSource buffer, int packedLight) {
 		pose.pushPose();
-		pose.mulPose(Axis.YP.rotationDegrees(entity.getYRot()));
-		model.renderToBuffer(pose, buffer.getBuffer(RenderType.entitySolid(getTextureLocation(entity))), packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+		pose.mulPose(Axis.YP.rotationDegrees(state.yRot));
+		model.renderToBuffer(pose, buffer.getBuffer(RenderType.entitySolid(TEXTURE)), packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
 		pose.popPose();
 	}
 
 	@Override
-	public ResourceLocation getTextureLocation(Bullet entity) {
-		return TEXTURE;
+	public ArrowRenderState createRenderState() {
+		return new ArrowRenderState();
+	}
+
+	@Override
+	public void extractRenderState(Bullet entity, ArrowRenderState state, float partialTicks) {
+		super.extractRenderState(entity, state, partialTicks);
+		state.yRot = entity.getYRot();
 	}
 }

@@ -9,9 +9,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.geforcemods.securitycraft.SCContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
@@ -25,16 +25,16 @@ public record BlockEntityNBTCondition(String key, boolean value) implements Loot
 			.apply(instance, BlockEntityNBTCondition::new));
 
 	@Override
-	public Set<LootContextParam<?>> getReferencedContextParams() {
+	public Set<ContextKey<?>> getReferencedContextParams() {
 		return Set.of(LootContextParams.ORIGIN);
 	}
 
 	@Override
 	public boolean test(LootContext lootContext) {
-		BlockEntity be = lootContext.getParamOrNull(LootContextParams.BLOCK_ENTITY);
+		BlockEntity be = lootContext.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
 
 		if (be == null) {
-			Vec3 origin = lootContext.getParamOrNull(LootContextParams.ORIGIN);
+			Vec3 origin = lootContext.getOptionalParameter(LootContextParams.ORIGIN);
 
 			if (origin != null)
 				be = lootContext.getLevel().getBlockEntity(BlockPos.containing(origin));
