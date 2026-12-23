@@ -10,6 +10,7 @@ import net.geforcemods.securitycraft.components.GlobalPositions;
 import net.geforcemods.securitycraft.components.NamedPositions;
 import net.geforcemods.securitycraft.items.CameraMonitorItem;
 import net.geforcemods.securitycraft.items.MineRemoteAccessToolItem;
+import net.geforcemods.securitycraft.items.SentryRemoteAccessToolItem;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +41,10 @@ public class CopyPositionComponentItemRecipe<T extends GlobalPositionComponent> 
 
 	public static CopyPositionComponentItemRecipe<GlobalPositions> mineRemoteAccessTool(CraftingBookCategory craftingBookCategory) {
 		return new CopyPositionComponentItemRecipe<>(craftingBookCategory, () -> SCContent.MINE_REMOTE_ACCESS_TOOL, () -> SCContent.BOUND_MINES, GlobalPositions::new, MineRemoteAccessToolItem.DEFAULT_POSITIONS, () -> SCContent.COPY_MINE_REMOTE_ACCESS_TOOL_RECIPE_SERIALIZER);
+	}
+
+	public static CopyPositionComponentItemRecipe<NamedPositions> sentryRemoteAccessTool(CraftingBookCategory craftingBookCategory) {
+		return new CopyPositionComponentItemRecipe<>(craftingBookCategory, () -> SCContent.REMOTE_ACCESS_SENTRY, () -> SCContent.BOUND_SENTRIES, NamedPositions::new, SentryRemoteAccessToolItem.DEFAULT_NAMED_POSITIONS, () -> SCContent.COPY_SENTRY_REMOTE_ACCESS_TOOL_RECIPE_SERIALIZER);
 	}
 
 	@Override

@@ -15,6 +15,8 @@ import net.geforcemods.securitycraft.api.Option.SmartModuleCooldownOption;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.api.PasscodeProtected;
 import net.geforcemods.securitycraft.blocks.KeypadBarrelBlock;
+import net.geforcemods.securitycraft.entity.sentry.ISentryBulletContainer;
+import net.geforcemods.securitycraft.entity.sentry.Sentry;
 import net.geforcemods.securitycraft.items.ModuleItem;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.util.PasscodeUtils;
@@ -34,6 +36,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -55,7 +58,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * ported), and the {@code SaltData} salt registry, exactly as in {@link KeypadChestBlockEntity} — see that class'
  * javadoc for why. NeoForge item-handler capabilities are dropped per the port's Container-only rule.
  */
-public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable {
+public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable, ISentryBulletContainer {
 	private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
 	private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
 		@Override
@@ -177,6 +180,11 @@ public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity im
 	@Override
 	public int getContainerSize() {
 		return 27;
+	}
+
+	@Override
+	public Container getContainerForSentry(Sentry entity) {
+		return entity.getOwner().owns(this) ? this : null;
 	}
 
 	@Override
