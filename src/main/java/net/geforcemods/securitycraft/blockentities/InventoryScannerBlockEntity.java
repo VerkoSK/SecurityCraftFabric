@@ -30,10 +30,7 @@ import net.geforcemods.securitycraft.util.ClientUtils;
 import net.geforcemods.securitycraft.util.ITickingBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,6 +48,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class InventoryScannerBlockEntity extends DisguisableBlockEntity implements WorldlyContainer, ExtendedScreenHandlerFactory<BlockPos>, ITickingBlockEntity, ILockable, ContainerListener {
 	private static final int[] STORAGE_SLOTS;
@@ -105,24 +104,24 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 	}
 
 	@Override
-	public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-		super.loadAdditional(tag, lookupProvider);
+	public void loadAdditional(ValueInput tag) {
+		super.loadAdditional(tag);
 
-		ContainerHelper.loadAllItems(tag, inventoryContents, lookupProvider);
+		ContainerHelper.loadAllItems(tag, inventoryContents);
 		signalCooldown = tag.getIntOr("cooldown", 0);
 		providePower = tag.getBooleanOr("is_providing_power", false);
-		lens.fromTag(tag.getListOrEmpty("lens"), lookupProvider);
+		lens.fromItemList(tag.listOrEmpty("lens", ItemStack.CODEC));
 		lens.setChanged();
 	}
 
 	@Override
-	public void saveAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-		super.saveAdditional(tag, lookupProvider);
+	public void saveAdditional(ValueOutput tag) {
+		super.saveAdditional(tag);
 
-		ContainerHelper.saveAllItems(tag, inventoryContents, lookupProvider);
+		ContainerHelper.saveAllItems(tag, inventoryContents);
 		tag.putInt("cooldown", signalCooldown);
 		tag.putBoolean("is_providing_power", providePower);
-		tag.put("lens", lens.createTag(lookupProvider));
+		lens.storeAsItemList(tag.list("lens", ItemStack.CODEC));
 	}
 
 	@Override
