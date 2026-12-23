@@ -665,6 +665,11 @@ public class SCContent {
 	public static net.minecraft.world.inventory.MenuType<net.geforcemods.securitycraft.inventory.LaserBlockMenu> LASER_BLOCK_MENU;
 
 	public static net.minecraft.world.inventory.MenuType<net.geforcemods.securitycraft.inventory.DisguiseModuleMenu> DISGUISE_MODULE_MENU;
+	public static net.minecraft.network.syncher.EntityDataSerializer<net.geforcemods.securitycraft.api.Owner> OWNER_SERIALIZER;
+	public static net.minecraft.world.level.storage.loot.predicates.LootItemConditionType BLOCK_ENTITY_NBT_LOOT_CONDITION;
+	public static net.geforcemods.securitycraft.blocks.RiftStabilizerBlock RIFT_STABILIZER;
+	public static Item RIFT_STABILIZER_ITEM;
+	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity> RIFT_STABILIZER_BLOCK_ENTITY;
 
 
 
@@ -1703,6 +1708,9 @@ public class SCContent {
 
 
 	public static void init() {
+		OWNER_SERIALIZER = new net.geforcemods.securitycraft.misc.OwnerDataSerializer();
+		net.minecraft.network.syncher.EntityDataSerializers.registerSerializer(OWNER_SERIALIZER);
+		BLOCK_ENTITY_NBT_LOOT_CONDITION = Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, id("tile_entity_nbt"), new net.minecraft.world.level.storage.loot.predicates.LootItemConditionType(net.geforcemods.securitycraft.misc.BlockEntityNBTCondition.CODEC));
 
 		KEYPAD = register("keypad", new KeypadBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL)));
 
@@ -1779,6 +1787,10 @@ public class SCContent {
 
 		SECURE_TRADING_STATION = register("secure_trading_station", new net.geforcemods.securitycraft.blocks.SecureTradingStationBlock(prop(3.5F).sound(SoundType.WOOD)));
 		CUTOUT_BLOCKS.add(SECURE_TRADING_STATION);
+
+		RIFT_STABILIZER = (net.geforcemods.securitycraft.blocks.RiftStabilizerBlock) registerBlockNoItem("rift_stabilizer", new net.geforcemods.securitycraft.blocks.RiftStabilizerBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL)));
+		RIFT_STABILIZER_ITEM = registerItem("rift_stabilizer", new net.minecraft.world.item.DoubleHighBlockItem(RIFT_STABILIZER, new Item.Properties()));
+		TAB_ITEMS.add(RIFT_STABILIZER_ITEM);
 
 		SECURITY_CAMERA = registerBlockNoItem("security_camera", new net.geforcemods.securitycraft.blocks.SecurityCameraBlock(prop(MapColor.METAL, 5.0F).sound(SoundType.METAL)));
 
@@ -2383,6 +2395,7 @@ public class SCContent {
 		PROJECTOR_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("projector"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ProjectorBlockEntity::new, PROJECTOR).build());
 
 		SECURE_TRADING_STATION_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("secure_trading_station"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.SecureTradingStationBlockEntity::new, SECURE_TRADING_STATION).build());
+		RIFT_STABILIZER_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("rift_stabilizer"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity::new, RIFT_STABILIZER).build());
 
 		BLOCK_CHANGE_DETECTOR_MENU = Registry.register(BuiltInRegistries.MENU, id("block_change_detector"), new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.BlockChangeDetectorMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 
@@ -2803,6 +2816,7 @@ public class SCContent {
 					output.accept(USERNAME_LOGGER);
 
 					output.accept(PORTABLE_RADAR);
+					output.accept(RIFT_STABILIZER_ITEM);
 
 					output.accept(BLOCK_CHANGE_DETECTOR);
 
