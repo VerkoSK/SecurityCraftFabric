@@ -175,6 +175,9 @@ public class SecurityCraft implements ModInitializer {
 		registerProtectedContainerStorage(SCContent.REINFORCED_DROPPER_BLOCK_ENTITY, be -> be);
 		registerProtectedContainerStorage(SCContent.REINFORCED_HOPPER_BLOCK_ENTITY, be -> be);
 
+		// Inventory Scanner: extract-only from storage slots (10+) if allowed, empty otherwise
+		ItemStorage.SIDED.registerForBlockEntity((be, side) -> BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? FilteringStorage.extractOnlyOf(InventoryStorage.of(be, side)) : Storage.empty(), SCContent.INVENTORY_SCANNER_BLOCK_ENTITY);
+
 		// Secure Trading Station: only exposed when Storage Module is installed
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> {
 			if (!be.isModuleEnabled(ModuleType.STORAGE))
