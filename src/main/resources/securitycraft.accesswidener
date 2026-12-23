@@ -86,3 +86,4 @@ accessible	method	net/minecraft/world/level/block/DispenserBlock	getDispenseMeth
 accessible	field	net/minecraft/core/dispenser/ProjectileDispenseBehavior	projectileItem	Lnet/minecraft/world/item/ProjectileItem;
 accessible	method	net/minecraft/core/dispenser/DefaultDispenseItemBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
 accessible	method	net/minecraft/core/dispenser/ProjectileDispenseBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
+accessible	class	net/minecraft/client/renderer/ItemInHandRenderer$HandRenderSelection
