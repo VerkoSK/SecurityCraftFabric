@@ -63,6 +63,7 @@ public final class NetworkHandler {
 		PayloadTypeRegistry.playC2S().register(SetSentryModePayload.TYPE, SetSentryModePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(SetTrophySystemTargetPayload.TYPE, SetTrophySystemTargetPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(SyncTrophySystemPayload.TYPE, SyncTrophySystemPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SetGhostSlotPayload.TYPE, SetGhostSlotPayload.CODEC);
 	}
 
 	/** Registers the server-side handlers for the client -> server passcode packets. */
@@ -263,6 +264,13 @@ public final class NetworkHandler {
 
 			if (server != null)
 				server.execute(() -> handleSyncTrophySystem(player, payload));
+		});
+		ServerPlayNetworking.registerGlobalReceiver(SetGhostSlotPayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			MinecraftServer server = player.getServer();
+
+			if (server != null)
+				server.execute(() -> payload.handle(player));
 		});
 	}
 
