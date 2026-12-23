@@ -2,17 +2,20 @@ package net.geforcemods.securitycraft.items;
 
 import java.util.List;
 
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.fabricmc.fabric.api.item.v1.FabricItem;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.geforcemods.securitycraft.misc.CustomDamageSources;
 import net.geforcemods.securitycraft.misc.SCSounds;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +24,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
@@ -42,7 +46,7 @@ public class TaserItem extends Item implements FabricItem {
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 
 		if (!stack.isDamaged()) {
@@ -55,17 +59,17 @@ public class TaserItem extends Item implements FabricItem {
 					else
 						player.setItemInHand(hand, new ItemStack(SCContent.TASER, 1));
 
-					return InteractionResultHolder.success(stack);
+					return InteractionResult.SUCCESS_SERVER;
 				}
 				else if (player.getInventory().contains(oneRedstone)) {
-					int redstoneSlot = player.getInventory().findSlotMatchingUnusedItem(oneRedstone);
+					int redstoneSlot = player.getInventory().findSlotMatchingCraftingIngredient(oneRedstone.getItemHolder());
 					ItemStack redstoneStack;
 
 					if (redstoneSlot == -1) {
 						if (player.getOffhandItem().getItem() == Items.REDSTONE)
 							redstoneStack = player.getOffhandItem();
 						else
-							return InteractionResultHolder.pass(stack);
+							return InteractionResult.PASS;
 					}
 					else
 						redstoneStack = player.getInventory().getItem(redstoneSlot);
@@ -78,10 +82,10 @@ public class TaserItem extends Item implements FabricItem {
 						player.getInventory().setItem(redstoneSlot, redstoneStack);
 
 					player.setItemInHand(hand, new ItemStack(SCContent.TASER_POWERED, 1));
-					return InteractionResultHolder.success(stack);
+					return InteractionResult.SUCCESS_SERVER;
 				}
 
-				return InteractionResultHolder.pass(stack);
+				return InteractionResult.PASS;
 			}
 
 			int range = 11;
@@ -98,7 +102,7 @@ public class TaserItem extends Item implements FabricItem {
 				LivingEntity entity = (LivingEntity) hitResult.getEntity();
 				double damage = powered ? ConfigHandler.SERVER.poweredTaserDamage.get() : ConfigHandler.SERVER.taserDamage.get();
 
-				if ((damage == 0.0D || entity.hurt(CustomDamageSources.taser(player), (float) damage)) && !entity.isBlocking()) {
+				if (level instanceof ServerLevel serverLevel && (damage == 0.0D || entity.hurtServer(serverLevel, CustomDamageSources.taser(player), (float) damage)) && !entity.isBlocking()) {
 					List<? extends String> effects = powered ? ConfigHandler.SERVER.poweredTaserEffects.get() : ConfigHandler.SERVER.taserEffects.get();
 
 					for (String effectString : effects) {
@@ -121,17 +125,17 @@ public class TaserItem extends Item implements FabricItem {
 					stack.hurtAndBreak(150, player, LivingEntity.getSlotForHand(hand));
 			}
 
-			return InteractionResultHolder.consume(stack);
+			return InteractionResult.CONSUME;
 		}
 
-		return InteractionResultHolder.pass(stack);
+		return InteractionResult.PASS;
 	}
 
 	private static MobEffectInstance parseEffect(String configValue) {
 		try {
 			String[] split = configValue.split("\\|");
 
-			return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(split[0]))
+			return BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(split[0]))
 					.map(holder -> new MobEffectInstance(holder, Integer.parseInt(split[2]), Integer.parseInt(split[1]) - 1))
 					.orElse(null);
 		}
@@ -149,7 +153,7 @@ public class TaserItem extends Item implements FabricItem {
 	}
 
 	@Override
-	public boolean isEnchantable(ItemStack stack) {
+	public boolean canBeEnchantedWith(ItemStack stack, Holder<Enchantment> enchantment, EnchantingContext context) {
 		return false;
 	}
 }
