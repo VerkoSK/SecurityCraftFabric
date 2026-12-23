@@ -37,16 +37,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerListener;
+import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractThrownPotion;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
-import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -152,19 +153,30 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 	public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
 		super.loadAdditional(tag, lookupProvider);
 
-		if (tag.contains("projectiles", Tag.TAG_COMPOUND)) {
-			CompoundTag projectilesNBT = tag.getCompound("projectiles");
+		if (tag.contains("projectiles")) {
+			CompoundTag projectilesNBT = tag.getCompoundOrEmpty("projectiles");
 			int i = 0;
 
 			for (EntityType<?> projectileType : projectileFilter.keySet()) {
 				if (projectilesNBT.contains("projectile" + i))
-					projectileFilter.put(projectileType, projectilesNBT.getBoolean("projectile" + i));
+					projectileFilter.put(projectileType, projectilesNBT.getBooleanOr("projectile" + i, false));
 
 				i++;
 			}
 		}
 
-		lens.fromTag(tag.getList("lens", Tag.TAG_COMPOUND), lookupProvider);
+		lens.fromTag(tag.getListOrEmpty("lens"), lookupProvider);
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null) {
+			Containers.dropContents(level, pos, lens);
+			lens.clearContent();
+			dropAllModules();
+		}
+
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	public SimpleContainer getLensContainer() {
@@ -246,7 +258,7 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 	}
 
 	private boolean isAllowedToTarget(Projectile target) {
-		if (target instanceof ThrownTrident || target instanceof FishingHook || target instanceof ThrownPotion || target instanceof ThrownExperienceBottle)
+		if (target instanceof ThrownTrident || target instanceof FishingHook || target instanceof AbstractThrownPotion || target instanceof ThrownExperienceBottle)
 			return false;
 
 		//try to get the target's type filter first. if not found, it's a modded projectile and the return value falls back to the modded filter (designated by the PIG entity type)
