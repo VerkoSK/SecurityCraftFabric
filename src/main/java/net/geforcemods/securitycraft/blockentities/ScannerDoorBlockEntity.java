@@ -178,6 +178,14 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (state.hasProperty(DoorBlock.HALF) && state.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
+			dropAllModules();
+
+		super.preRemoveSideEffects(pos, state);
+	}
+
+	@Override
 	public void saveAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
 		super.saveAdditional(tag, lookupProvider);
 
