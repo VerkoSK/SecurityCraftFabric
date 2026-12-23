@@ -676,6 +676,8 @@ public class SCContent {
 	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.DisguisableBlockEntity> DISGUISABLE_BLOCK_ENTITY;
 	public static Item SENTRY;
 	public static Item REMOTE_ACCESS_SENTRY;
+	public static Item TASER;
+	public static Item TASER_POWERED;
 	public static EntityType<net.geforcemods.securitycraft.entity.sentry.Sentry> SENTRY_ENTITY;
 	public static EntityType<net.geforcemods.securitycraft.entity.sentry.Bullet> BULLET_ENTITY;
 
@@ -2250,6 +2252,9 @@ public class SCContent {
 		REMOTE_ACCESS_SENTRY = registerItem("remote_access_sentry", new net.geforcemods.securitycraft.items.SentryRemoteAccessToolItem(new Item.Properties().stacksTo(1).component(BOUND_SENTRIES, net.geforcemods.securitycraft.items.SentryRemoteAccessToolItem.DEFAULT_NAMED_POSITIONS)));
 		TAB_ITEMS.add(SENTRY);
 		TAB_ITEMS.add(REMOTE_ACCESS_SENTRY);
+		TASER = registerItem("taser", new net.geforcemods.securitycraft.items.TaserItem(new Item.Properties().durability(151), false));
+		TASER_POWERED = registerItem("taser_powered", new net.geforcemods.securitycraft.items.TaserItem(new Item.Properties().durability(151), true));
+		TAB_ITEMS.add(TASER);
 
 		WIRE_CUTTERS = registerItem("wire_cutters", new net.geforcemods.securitycraft.items.WireCuttersItem(new Item.Properties().durability(476)));
 
@@ -2917,6 +2922,7 @@ public class SCContent {
 					output.accept(UNIVERSAL_BLOCK_REINFORCER_LVL3);
 
 					output.accept(UNIVERSAL_BLOCK_REMOVER);
+					output.accept(TASER);
 
 					output.accept(FAKE_WATER_BUCKET);
 
