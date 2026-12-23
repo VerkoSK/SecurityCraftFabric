@@ -211,6 +211,34 @@ public class SecurityCraftClient implements ClientModInitializer {
 		return 0xFFFFFFFF;
 	}
 
+	private static int inventoryScannerFieldColor(BlockState state, BlockAndTintGetter view, BlockPos pos) {
+		if (view != null && pos != null && state.hasProperty(net.geforcemods.securitycraft.blocks.InventoryScannerFieldBlock.FACING)) {
+			Direction axis = state.getValue(net.geforcemods.securitycraft.blocks.InventoryScannerFieldBlock.FACING);
+
+			for (Direction dir : new Direction[] { axis, axis.getOpposite() }) {
+				for (int i = 1; i <= ConfigHandler.inventoryScannerRange; i++) {
+					BlockPos offsetPos = pos.relative(dir, i);
+
+					if (view.getBlockEntity(offsetPos) instanceof net.geforcemods.securitycraft.blockentities.InventoryScannerBlockEntity scanner) {
+						net.minecraft.world.item.ItemStack lens = scanner.getLensContainer().getItem(0);
+
+						if (lens.has(DataComponents.DYED_COLOR))
+							return 0xFF000000 | lens.get(DataComponents.DYED_COLOR).rgb();
+
+						return 0xFFFFFFFF;
+					}
+
+					BlockState offsetState = view.getBlockState(offsetPos);
+
+					if (offsetState.getBlock() != SCContent.INVENTORY_SCANNER_FIELD && !offsetState.isAir())
+						break;
+				}
+			}
+		}
+
+		return 0xFFFFFFFF;
+	}
+
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType<?> type, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register((net.minecraft.world.level.block.entity.BlockEntityType) type, (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) provider);
@@ -265,6 +293,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.PROJECTOR_MENU, net.geforcemods.securitycraft.screen.ProjectorScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.SECURE_TRADING_STATION_MENU, net.geforcemods.securitycraft.screen.SecureTradingStationScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.TROPHY_SYSTEM_MENU, net.geforcemods.securitycraft.screen.TrophySystemScreen::new);
+		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.INVENTORY_SCANNER_MENU, net.geforcemods.securitycraft.screen.InventoryScannerScreen::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.SyncLockedContainersPayload.TYPE, (payload, context) -> context.client().execute(() -> {
 			net.geforcemods.securitycraft.misc.ClientContainerLocks.handle(payload.clearExisting(), payload.locked(), payload.unlocked());
@@ -301,6 +330,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CAGE_TRAP_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FLOOR_TRAP_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.PROTECTO_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.INVENTORY_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.DISGUISABLE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.PROJECTOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ProjectorRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.SECURE_TRADING_STATION_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecureTradingStationRenderer::new);
@@ -433,6 +463,18 @@ public class SecurityCraftClient implements ClientModInitializer {
 			}
 		};
 		BlockColorRegistry.register(List.of(laserTintSource), SCContent.LASER_FIELD);
+
+		BlockTintSource inventoryScannerTintSource = new BlockTintSource() {
+			@Override
+			public int color(BlockState state) {
+				return 0xFFFFFFFF;
+			}
+			@Override
+			public int colorInWorld(BlockState state, BlockAndTintGetter view, BlockPos pos) {
+				return inventoryScannerFieldColor(state, view, pos);
+			}
+		};
+		BlockColorRegistry.register(List.of(inventoryScannerTintSource), SCContent.INVENTORY_SCANNER_FIELD);
 
 		// Fake fluids
 		BlockTintSource waterTintSource = new BlockTintSource() {
