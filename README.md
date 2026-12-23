@@ -36,7 +36,7 @@ Minecraft version, so "done" means *behaves like the original*, not *behaves pla
 
 | | |
 | --- | --- |
-| **Reinforced blocks** | the complete set — every block the original reinforces on this Minecraft version, including the carpets, glazed terracotta, ladder, lanterns, chain, end rod, cobweb, scaffolding, lever, and the functional ones: hopper, dispenser, dropper, observer, pistons, cauldrons, lectern, chiseled bookshelf |
+| **Reinforced blocks** | the complete set — every block the original reinforces on this Minecraft version, including the carpets, glazed terracotta, ladder, lanterns, chain, end rod, cobweb, scaffolding, lever, horizontal reinforced iron bars, and the functional ones: hopper, dispenser, dropper, observer, pistons, cauldrons, lectern, chiseled bookshelf |
 | **Ownership** | every owned block remembers who placed it and can only be broken by them, with team ownership, variable break time and the Universal Owner Changer |
 | **Universal Block Reinforcer / Remover** | all three reinforcer levels, with their colour chooser |
 | **Universal Block Modifier** | the full Customize screen: module slots, per-block options, and enabling or disabling a module without taking it out |
