@@ -19,7 +19,7 @@ import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(value = ServerPlayer.class, priority = 1100)
@@ -53,40 +53,32 @@ public abstract class ServerPlayerMixin {
 			ci.cancel();
 	}
 
-	@Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z", at = @At("HEAD"), cancellable = true)
-	private void securitycraft$onPlayerTeleportToLevelRelative(ServerLevel level, double x, double y, double z, Set<RelativeMovement> relativeMovements, float yRot, float xRot, CallbackInfoReturnable<Boolean> cir) {
+	@Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z", at = @At("HEAD"), cancellable = true)
+	private void securitycraft$onPlayerTeleportToLevelRelative(ServerLevel level, double x, double y, double z, Set<Relative> relativeMovements, float yRot, float xRot, boolean setCamera, CallbackInfoReturnable<Boolean> cir) {
 		ServerPlayer self = (ServerPlayer) (Object) this;
 
 		if (RiftStabilizerBlockEntity.onPotentialModdedTeleport(self, level, new Vec3(x, y, z)))
 			cir.setReturnValue(false);
 	}
 
-	@Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDFF)V", at = @At("HEAD"), cancellable = true)
-	private void securitycraft$onPlayerTeleportToLevel(ServerLevel level, double x, double y, double z, float yaw, float pitch, CallbackInfo ci) {
-		ServerPlayer self = (ServerPlayer) (Object) this;
-
-		if (RiftStabilizerBlockEntity.onPotentialModdedTeleport(self, level, new Vec3(x, y, z)))
-			ci.cancel();
-	}
-
-	@WrapOperation(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDFF)V"))
-	private void securitycraft$suppressInternalPlayerLevelTeleport(ServerPlayer player, ServerLevel level, double x, double y, double z, float yaw, float pitch, Operation<Void> original) {
+	@WrapOperation(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z"))
+	private boolean securitycraft$suppressInternalPlayerSuperTeleport(ServerPlayer player, ServerLevel level, double x, double y, double z, Set<Relative> relativeMovements, float yRot, float xRot, boolean setCamera, Operation<Boolean> original) {
 		RiftStabilizerBlockEntity.pushModdedTeleportSuppression();
 
 		try {
-			original.call(player, level, x, y, z, yaw, pitch);
+			return original.call(player, level, x, y, z, relativeMovements, yRot, xRot, setCamera);
 		}
 		finally {
 			RiftStabilizerBlockEntity.popModdedTeleportSuppression();
 		}
 	}
 
-	@WrapOperation(method = "setCamera", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z"))
-	private boolean securitycraft$suppressCameraDismountTeleport(ServerPlayer player, ServerLevel level, double x, double y, double z, Set<RelativeMovement> relativeMovements, float yRot, float xRot, Operation<Boolean> original) {
+	@WrapOperation(method = "setCamera", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z"))
+	private boolean securitycraft$suppressCameraDismountTeleport(ServerPlayer player, ServerLevel level, double x, double y, double z, Set<Relative> relativeMovements, float yRot, float xRot, boolean setCamera, Operation<Boolean> original) {
 		RiftStabilizerBlockEntity.pushModdedTeleportSuppression();
 
 		try {
-			return original.call(player, level, x, y, z, relativeMovements, yRot, xRot);
+			return original.call(player, level, x, y, z, relativeMovements, yRot, xRot, setCamera);
 		}
 		finally {
 			RiftStabilizerBlockEntity.popModdedTeleportSuppression();
