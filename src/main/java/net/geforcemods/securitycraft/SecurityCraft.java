@@ -107,7 +107,7 @@ public class SecurityCraft implements ModInitializer {
 		});
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, damageSource, amount) -> {
 			if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
-				net.minecraft.server.level.ServerLevel level = player.serverLevel();
+				net.minecraft.server.level.ServerLevel level = player.level();
 
 				if (!player.isCreative() && damageSource.equals(level.damageSources().inWall()) && !player.isInvulnerableTo(level, damageSource) && BlockUtils.isInsideUnownedReinforcedBlocks(level, player, player.getEyePosition(), player.getBbWidth())) {
 					int reinforcedSuffocationDamage = ConfigHandler.reinforcedSuffocationDamage;
