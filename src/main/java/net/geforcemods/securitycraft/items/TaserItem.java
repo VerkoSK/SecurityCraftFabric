@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -77,7 +78,7 @@ public class TaserItem extends Item implements FabricItem {
 					redstoneStack.setCount(redstoneStack.getCount() - 1);
 
 					if (redstoneSlot == -1)
-						player.getInventory().offhand.set(0, redstoneStack);
+						player.setItemSlot(EquipmentSlot.OFFHAND, redstoneStack);
 					else
 						player.getInventory().setItem(redstoneSlot, redstoneStack);
 
@@ -147,8 +148,8 @@ public class TaserItem extends Item implements FabricItem {
 	}
 
 	@Override
-	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotIndex, boolean isSelected) {
-		if (!level.isClientSide && stack.getDamageValue() >= 1)
+	public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+		if (stack.getDamageValue() >= 1)
 			stack.setDamageValue(stack.getDamageValue() - 1);
 	}
 

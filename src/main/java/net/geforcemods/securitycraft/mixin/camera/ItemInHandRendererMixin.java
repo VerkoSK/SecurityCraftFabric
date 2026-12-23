@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
 	@Shadow
-	public abstract void renderItem(LivingEntity entity, ItemStack itemStack, ItemDisplayContext displayContext, boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int seed);
+	public abstract void renderItem(LivingEntity entity, ItemStack itemStack, ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource buffer, int seed);
 
 	@Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$suppressHandsOnCamera(float partialTicks, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, LocalPlayer player, int packedLight, CallbackInfo ci) {
@@ -50,7 +50,7 @@ public abstract class ItemInHandRendererMixin {
 
 			poseStack.pushPose();
 			poseStack.translate(0.02F, -0.4F, -0.5F);
-			renderItem(player, stack, isRightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, !isRightHand, poseStack, buffer, combinedLight);
+			renderItem(player, stack, isRightHand ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, poseStack, buffer, combinedLight);
 			poseStack.popPose();
 			ci.cancel();
 		}
