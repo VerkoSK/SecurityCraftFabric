@@ -16,6 +16,8 @@ import net.geforcemods.securitycraft.api.Option.SmartModuleCooldownOption;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.api.PasscodeProtected;
 import net.geforcemods.securitycraft.blocks.KeypadChestBlock;
+import net.geforcemods.securitycraft.entity.sentry.ISentryBulletContainer;
+import net.geforcemods.securitycraft.entity.sentry.Sentry;
 import net.geforcemods.securitycraft.items.ModuleItem;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.util.BlockUtils;
@@ -32,6 +34,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -53,7 +56,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
  * own per-block-entity salt, so passcodes are copied directly between the two chest halves' salt+hash fields instead
  * (see {@link #copyPasscodeFrom}). NeoForge item-handler capabilities are dropped per the port's Container-only rule.
  */
-public class KeypadChestBlockEntity extends ChestBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable {
+public class KeypadChestBlockEntity extends ChestBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable, ISentryBulletContainer {
 	private String salt = UUID.randomUUID().toString();
 	private String passcodeHash = null;
 	private Owner owner = new Owner();
@@ -148,6 +151,20 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 
 	public int getNumPlayersUsing() {
 		return openersCounter.getOpenerCount();
+	}
+
+	@Override
+	public Container getContainerForSentry(Sentry entity) {
+		if (entity.getOwner().owns(this)) {
+			BlockState state = getBlockState();
+
+			if (state.getBlock() instanceof ChestBlock chestBlock)
+				return ChestBlock.getContainer(chestBlock, state, level, worldPosition, true);
+
+			return this;
+		}
+
+		return null;
 	}
 
 	@Override
