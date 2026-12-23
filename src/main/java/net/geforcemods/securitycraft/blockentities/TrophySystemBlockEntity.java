@@ -29,9 +29,6 @@ import net.geforcemods.securitycraft.util.IToggleableEntries;
 import net.geforcemods.securitycraft.util.TeamUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,6 +51,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 public class TrophySystemBlockEntity extends DisguisableBlockEntity implements ITickingBlockEntity, ILockable, IToggleableEntries<EntityType<?>>, ExtendedScreenHandlerFactory<BlockPos>, ContainerListener {
@@ -134,10 +133,10 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 	}
 
 	@Override
-	public void saveAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-		super.saveAdditional(tag, lookupProvider);
+	public void saveAdditional(ValueOutput tag) {
+		super.saveAdditional(tag);
 
-		CompoundTag projectilesNBT = new CompoundTag();
+		ValueOutput projectilesNBT = tag.child("projectiles");
 		int i = 0;
 
 		for (boolean b : projectileFilter.values()) {
@@ -145,27 +144,22 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 			i++;
 		}
 
-		tag.put("projectiles", projectilesNBT);
-		tag.put("lens", lens.createTag(lookupProvider));
+		lens.storeAsItemList(tag.list("lens", ItemStack.CODEC));
 	}
 
 	@Override
-	public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-		super.loadAdditional(tag, lookupProvider);
+	public void loadAdditional(ValueInput tag) {
+		super.loadAdditional(tag);
 
-		if (tag.contains("projectiles")) {
-			CompoundTag projectilesNBT = tag.getCompoundOrEmpty("projectiles");
-			int i = 0;
+		ValueInput projectilesNBT = tag.childOrEmpty("projectiles");
+		int i = 0;
 
-			for (EntityType<?> projectileType : projectileFilter.keySet()) {
-				if (projectilesNBT.contains("projectile" + i))
-					projectileFilter.put(projectileType, projectilesNBT.getBooleanOr("projectile" + i, false));
-
-				i++;
-			}
+		for (EntityType<?> projectileType : projectileFilter.keySet()) {
+			projectileFilter.put(projectileType, projectilesNBT.getBooleanOr("projectile" + i, projectileFilter.get(projectileType)));
+			i++;
 		}
 
-		lens.fromTag(tag.getListOrEmpty("lens"), lookupProvider);
+		lens.fromItemList(tag.listOrEmpty("lens", ItemStack.CODEC));
 	}
 
 	@Override
