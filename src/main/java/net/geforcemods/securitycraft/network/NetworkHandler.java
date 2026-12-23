@@ -511,7 +511,7 @@ public final class NetworkHandler {
 	}
 
 	private static void handleSyncTrophySystem(ServerPlayer player, SyncTrophySystemPayload payload) {
-		ServerLevel level = player.serverLevel();
+		ServerLevel level = player.level();
 
 		if (!player.isSpectator() && inReach(player, payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.TrophySystemBlockEntity be && be.isOwnedBy(player)) {
 			net.minecraft.world.entity.EntityType<?> projectileType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(payload.projectileType());
@@ -540,7 +540,7 @@ public final class NetworkHandler {
 		if (player.isSpectator())
 			return;
 
-		ServerLevel level = player.serverLevel();
+		ServerLevel level = player.level();
 
 		for (SetSentryModePayload.Info info : payload.sentries()) {
 			if (level.isLoaded(info.pos())) {
@@ -553,7 +553,7 @@ public final class NetworkHandler {
 	}
 
 	private static void handleSyncRiftStabilizer(ServerPlayer player, SyncRiftStabilizerPayload payload) {
-		ServerLevel level = player.serverLevel();
+		ServerLevel level = player.level();
 
 		if (!player.isSpectator() && inReach(player, payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity be && be.isOwnedBy(player)) {
 			be.setFilter(payload.teleportationType(), payload.allowed());
