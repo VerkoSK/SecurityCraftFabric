@@ -337,6 +337,16 @@ public class SCContent {
 	public static net.minecraft.world.inventory.MenuType<net.geforcemods.securitycraft.inventory.DisguiseModuleMenu> DISGUISE_MODULE_MENU;
 	public static net.minecraft.network.syncher.EntityDataSerializer<net.geforcemods.securitycraft.api.Owner> OWNER_SERIALIZER;
 	public static net.minecraft.world.level.storage.loot.predicates.LootItemConditionType BLOCK_ENTITY_NBT_LOOT_CONDITION;
+	public static net.minecraft.core.particles.SimpleParticleType FLOOR_TRAP_CLOUD;
+	public static net.geforcemods.securitycraft.blocks.CageTrapBlock CAGE_TRAP;
+	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.CageTrapBlockEntity> CAGE_TRAP_BLOCK_ENTITY;
+	public static net.geforcemods.securitycraft.blocks.FloorTrapBlock FLOOR_TRAP;
+	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.FloorTrapBlockEntity> FLOOR_TRAP_BLOCK_ENTITY;
+	public static net.geforcemods.securitycraft.blocks.ProtectoBlock PROTECTO;
+	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.ProtectoBlockEntity> PROTECTO_BLOCK_ENTITY;
+	public static net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock REINFORCED_IRON_BARS;
+	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.ReinforcedIronBarsBlockEntity> REINFORCED_IRON_BARS_BLOCK_ENTITY;
+	public static net.geforcemods.securitycraft.blocks.reinforced.HorizontalReinforcedIronBars HORIZONTAL_REINFORCED_IRON_BARS;
 	public static net.geforcemods.securitycraft.blocks.RiftStabilizerBlock RIFT_STABILIZER;
 	public static Item RIFT_STABILIZER_ITEM;
 	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity> RIFT_STABILIZER_BLOCK_ENTITY;
@@ -893,6 +903,7 @@ public class SCContent {
 		OWNER_SERIALIZER = new net.geforcemods.securitycraft.misc.OwnerDataSerializer();
 		net.minecraft.network.syncher.EntityDataSerializers.registerSerializer(OWNER_SERIALIZER);
 		BLOCK_ENTITY_NBT_LOOT_CONDITION = Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, id("tile_entity_nbt"), new net.minecraft.world.level.storage.loot.predicates.LootItemConditionType(net.geforcemods.securitycraft.misc.BlockEntityNBTCondition.CODEC));
+		FLOOR_TRAP_CLOUD = Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("floor_trap_cloud"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple());
 
 		KEYPAD = register("keypad", key -> new KeypadBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
 		LASER_BLOCK = (net.geforcemods.securitycraft.blocks.LaserBlock) register("laser_block", key -> new net.geforcemods.securitycraft.blocks.LaserBlock(propDisguisable(3.5F).sound(SoundType.METAL).setId(key)));
@@ -915,6 +926,12 @@ public class SCContent {
 		TAB_ITEMS.add(RIFT_STABILIZER_ITEM);
 		TROPHY_SYSTEM = (net.geforcemods.securitycraft.blocks.TrophySystemBlock) register("trophy_system", key -> new net.geforcemods.securitycraft.blocks.TrophySystemBlock(propDisguisable(MapColor.METAL, 5.0F, false).sound(SoundType.METAL).setId(key)));
 		CUTOUT_BLOCKS.add(TROPHY_SYSTEM);
+		CAGE_TRAP = (net.geforcemods.securitycraft.blocks.CageTrapBlock) register("cage_trap", key -> new net.geforcemods.securitycraft.blocks.CageTrapBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).noCollission().setId(key)));
+		CUTOUT_BLOCKS.add(CAGE_TRAP);
+		FLOOR_TRAP = (net.geforcemods.securitycraft.blocks.FloorTrapBlock) register("floor_trap", key -> new net.geforcemods.securitycraft.blocks.FloorTrapBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
+		PROTECTO = (net.geforcemods.securitycraft.blocks.ProtectoBlock) register("protecto", key -> new net.geforcemods.securitycraft.blocks.ProtectoBlock(propDisguisable(MapColor.METAL, 10.0F).sound(SoundType.METAL).lightLevel(state -> 7).setId(key)));
+		HORIZONTAL_REINFORCED_IRON_BARS = (net.geforcemods.securitycraft.blocks.reinforced.HorizontalReinforcedIronBars) registerBlockNoItem("horizontal_reinforced_iron_bars", key -> new net.geforcemods.securitycraft.blocks.reinforced.HorizontalReinforcedIronBars(reinforcedCopy(Blocks.IRON_BARS).noLootTable().setId(key)));
+		CUTOUT_BLOCKS.add(HORIZONTAL_REINFORCED_IRON_BARS);
 		SENTRY_DISGUISE = (net.geforcemods.securitycraft.blocks.SometimesVisibleBlock) registerBlockNoItem("sentry_disguise", key -> new net.geforcemods.securitycraft.blocks.SometimesVisibleBlock(propDisguisable(-1.0F).noLootTable().pushReaction(PushReaction.BLOCK).setId(key)));
 		SECURITY_CAMERA = registerBlockNoItem("security_camera", key -> new net.geforcemods.securitycraft.blocks.SecurityCameraBlock(prop(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
 		CUTOUT_BLOCKS.add(SECURITY_CAMERA);
@@ -1198,7 +1215,7 @@ public class SCContent {
 		LASER_BLOCK_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("laser_block"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.LaserBlockBlockEntity::new, LASER_BLOCK).build());
 		//every reinforced block carries this block entity purely to remember its owner, so they all have to be
 		//listed as valid for the type; REINFORCED_BLOCKS is already fully populated by this point in init()
-		java.util.List<Block> abstractBeBlocks = new ArrayList<>(java.util.List.of(LASER_FIELD, STONE_MINE, DEEPSLATE_MINE, COBBLED_DEEPSLATE_MINE, DIRT_MINE, COBBLESTONE_MINE, SAND_MINE, GRAVEL_MINE, NETHERRACK_MINE, END_STONE_MINE, COAL_MINE, DEEPSLATE_COAL_MINE, IRON_MINE, DEEPSLATE_IRON_MINE, GOLD_MINE, DEEPSLATE_GOLD_MINE, COPPER_MINE, DEEPSLATE_COPPER_MINE, REDSTONE_MINE, DEEPSLATE_REDSTONE_MINE, EMERALD_MINE, DEEPSLATE_EMERALD_MINE, LAPIS_MINE, DEEPSLATE_LAPIS_MINE, DIAMOND_MINE, DEEPSLATE_DIAMOND_MINE, NETHER_GOLD_MINE, QUARTZ_MINE, ANCIENT_DEBRIS_MINE, GILDED_BLACKSTONE_MINE, FURNACE_MINE, SMOKER_MINE, BLAST_FURNACE_MINE));
+		java.util.List<Block> abstractBeBlocks = new ArrayList<>(java.util.List.of(LASER_FIELD, HORIZONTAL_REINFORCED_IRON_BARS, STONE_MINE, DEEPSLATE_MINE, COBBLED_DEEPSLATE_MINE, DIRT_MINE, COBBLESTONE_MINE, SAND_MINE, GRAVEL_MINE, NETHERRACK_MINE, END_STONE_MINE, COAL_MINE, DEEPSLATE_COAL_MINE, IRON_MINE, DEEPSLATE_IRON_MINE, GOLD_MINE, DEEPSLATE_GOLD_MINE, COPPER_MINE, DEEPSLATE_COPPER_MINE, REDSTONE_MINE, DEEPSLATE_REDSTONE_MINE, EMERALD_MINE, DEEPSLATE_EMERALD_MINE, LAPIS_MINE, DEEPSLATE_LAPIS_MINE, DIAMOND_MINE, DEEPSLATE_DIAMOND_MINE, NETHER_GOLD_MINE, QUARTZ_MINE, ANCIENT_DEBRIS_MINE, GILDED_BLACKSTONE_MINE, FURNACE_MINE, SMOKER_MINE, BLAST_FURNACE_MINE));
 
 		abstractBeBlocks.addAll(REINFORCED_BLOCKS);
 		//the door has its own block entity type now; it stays listed here so doors placed by an older build,
@@ -1257,6 +1274,10 @@ public class SCContent {
 		SENTRY_ENTITY = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("sentry"), EntityType.Builder.<net.geforcemods.securitycraft.entity.sentry.Sentry>of(net.geforcemods.securitycraft.entity.sentry.Sentry::new, MobCategory.MISC).sized(1.0F, 1.01F).eyeHeight(1.6F).clientTrackingRange(256).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id("sentry"))));
 		BULLET_ENTITY = Registry.register(BuiltInRegistries.ENTITY_TYPE, id("bullet"), EntityType.Builder.<net.geforcemods.securitycraft.entity.sentry.Bullet>of(net.geforcemods.securitycraft.entity.sentry.Bullet::new, MobCategory.MISC).sized(0.15F, 0.1F).clientTrackingRange(256).updateInterval(1).build(ResourceKey.create(Registries.ENTITY_TYPE, id("bullet"))));
 		DISGUISABLE_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("disguisable"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.DisguisableBlockEntity::new, SENTRY_DISGUISE).build());
+		CAGE_TRAP_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("cage_trap"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.CageTrapBlockEntity::new, CAGE_TRAP).build());
+		FLOOR_TRAP_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("floor_trap"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.FloorTrapBlockEntity::new, FLOOR_TRAP).build());
+		PROTECTO_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("protecto"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ProtectoBlockEntity::new, PROTECTO).build());
+		REINFORCED_IRON_BARS_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_iron_bars"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedIronBarsBlockEntity::new, REINFORCED_IRON_BARS).build());
 		CUSTOMIZE_BLOCK_MENU = Registry.register(BuiltInRegistries.MENU, id("customize_block"), new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.CustomizeBlockMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 		SINGLE_LENS_MENU = Registry.register(BuiltInRegistries.MENU, id("single_lens"), new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.SingleLensMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 		net.geforcemods.securitycraft.misc.SCSounds.register();
@@ -1312,7 +1333,7 @@ public class SCContent {
 		Block block = switch (category) {
 			case "pillar" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPillarBlock(props);
 			case "glass" -> new BaseReinforcedBlock(glassProps().setId(blockKey));
-			case "pane" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPaneBlock((name.contains("glass") ? glassProps() : paneProps()).setId(blockKey));
+			case "pane" -> name.equals("reinforced_iron_bars") ? (REINFORCED_IRON_BARS = new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock(paneProps().setId(blockKey))) : new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPaneBlock((name.contains("glass") ? glassProps() : paneProps()).setId(blockKey));
 			case "fence" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceBlock(props);
 			case "fence_gate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceGateBlock(props, WoodType.OAK);
 			case "wall" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedWallBlock(props);
@@ -1515,6 +1536,9 @@ public class SCContent {
 					output.accept(RIFT_STABILIZER_ITEM);
 					output.accept(SENTRY);
 					output.accept(REMOTE_ACCESS_SENTRY);
+					output.accept(PROTECTO);
+					output.accept(FLOOR_TRAP);
+					output.accept(CAGE_TRAP);
 					output.accept(MINE_REMOTE_ACCESS_TOOL);
 					output.accept(WIRE_CUTTERS);
 					output.accept(CAMERA_MONITOR);
