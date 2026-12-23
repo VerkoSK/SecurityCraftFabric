@@ -514,7 +514,7 @@ public final class NetworkHandler {
 		ServerLevel level = player.serverLevel();
 
 		if (!player.isSpectator() && inReach(player, payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.TrophySystemBlockEntity be && be.isOwnedBy(player)) {
-			net.minecraft.world.entity.EntityType<?> projectileType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(payload.projectileType());
+			net.minecraft.world.entity.EntityType<?> projectileType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(payload.projectileType());
 
 			be.setFilter(projectileType, payload.allowed());
 			level.sendBlockUpdated(payload.pos(), be.getBlockState(), be.getBlockState(), 2);

@@ -6,7 +6,7 @@
     "compatibilityLevel": "JAVA_21",
     "mixins": [
         "BlockItemMixin",
-        "ChorusFruitItemMixin",
+        "TeleportRandomlyConsumeEffectMixin",
         "EnderManMixin",
         "EntityMixin",
         "HopperBlockEntityMixin",
