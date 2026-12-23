@@ -14,7 +14,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(Entity.class)
@@ -27,8 +27,8 @@ public class EntityMixin {
 			ci.cancel();
 	}
 
-	@Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z", at = @At("HEAD"), cancellable = true)
-	private void securitycraft$onEntityTeleportToLevel(ServerLevel level, double x, double y, double z, Set<RelativeMovement> relativeMovements, float yRot, float xRot, CallbackInfoReturnable<Boolean> cir) {
+	@Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z", at = @At("HEAD"), cancellable = true)
+	private void securitycraft$onEntityTeleportToLevel(ServerLevel level, double x, double y, double z, Set<Relative> relativeMovements, float yRot, float xRot, boolean setCamera, CallbackInfoReturnable<Boolean> cir) {
 		Entity self = (Entity) (Object) this;
 
 		if (RiftStabilizerBlockEntity.onPotentialModdedTeleport(self, level, new Vec3(x, y, z)))
