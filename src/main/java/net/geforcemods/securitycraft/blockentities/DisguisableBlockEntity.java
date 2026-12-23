@@ -1,6 +1,7 @@
 package net.geforcemods.securitycraft.blockentities;
 
 import net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity;
+import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.CustomizableBlockEntity;
 import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.misc.ModuleType;
@@ -12,8 +13,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-public abstract class DisguisableBlockEntity extends CustomizableBlockEntity implements RenderDataBlockEntity {
-	protected DisguisableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+public class DisguisableBlockEntity extends CustomizableBlockEntity implements RenderDataBlockEntity {
+	public DisguisableBlockEntity(BlockPos pos, BlockState state) {
+		this(SCContent.DISGUISABLE_BLOCK_ENTITY, pos, state);
+	}
+
+	public DisguisableBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
 	}
 
@@ -60,6 +65,18 @@ public abstract class DisguisableBlockEntity extends CustomizableBlockEntity imp
 	@Override
 	public Object getRenderData() {
 		return IDisguisable.getDisguisedBlockState(this).orElse(null);
+	}
+
+	@Override
+	public ModuleType[] acceptedModules() {
+		return new ModuleType[] {
+				ModuleType.DISGUISE
+		};
+	}
+
+	@Override
+	public net.geforcemods.securitycraft.api.Option<?>[] customOptions() {
+		return null;
 	}
 
 	private void refreshModel() {
