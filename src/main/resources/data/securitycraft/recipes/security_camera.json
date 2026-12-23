@@ -6,13 +6,13 @@
       "item": "securitycraft:reinforced_glass"
     },
     "I": {
-      "tag": "forge:ingots/iron"
+      "tag": "c:iron_ingots"
     },
     "R": {
       "item": "securitycraft:reinforced_redstone_block"
     },
     "S": {
-      "tag": "forge:rods/wooden"
+      "item": "minecraft:stick"
     }
   },
   "pattern": [
