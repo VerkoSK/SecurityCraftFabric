@@ -34,6 +34,20 @@
 		],
 		"subtitle": "securitycraft.subtitle.lock"
 	},
+	"ping": {
+		"category": "block",
+		"sounds": [
+			"securitycraft:ping"
+		],
+		"subtitle": "securitycraft.subtitle.ping"
+	},
+	"get_item": {
+		"category": "block",
+		"sounds": [
+			"securitycraft:get_item"
+		],
+		"subtitle": "securitycraft.subtitle.get_item"
+	},
 	"taserfire": {
 		"category": "player",
 		"sounds": [
