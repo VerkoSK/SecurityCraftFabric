@@ -42,6 +42,7 @@ public final class DoorActivatorUtils {
 					SCContent.REINFORCED_BY_NAME.get("reinforced_lever"),
 					SCContent.REINFORCED_BY_NAME.get("reinforced_observer"),
 					SCContent.RETINAL_SCANNER,
+					SCContent.RIFT_STABILIZER,
 					SCContent.SECURE_TRADING_STATION,
 					SCContent.SECURITY_CAMERA);
 		}
