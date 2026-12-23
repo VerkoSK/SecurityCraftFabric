@@ -57,6 +57,8 @@ public final class NetworkHandler {
 		PayloadTypeRegistry.playS2C().register(SyncLockedContainersPayload.TYPE, SyncLockedContainersPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(SyncFramePayload.TYPE, SyncFramePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(InteractWithFramePayload.TYPE, InteractWithFramePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(OpenRiftStabilizerScreenPayload.TYPE, OpenRiftStabilizerScreenPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SyncRiftStabilizerPayload.TYPE, SyncRiftStabilizerPayload.CODEC);
 	}
 
 	/** Registers the server-side handlers for the client -> server passcode packets. */
@@ -235,6 +237,13 @@ public final class NetworkHandler {
 
 			if (server != null)
 				server.execute(() -> payload.handle(player));
+		});
+		ServerPlayNetworking.registerGlobalReceiver(SyncRiftStabilizerPayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			MinecraftServer server = player.getServer();
+
+			if (server != null)
+				server.execute(() -> handleSyncRiftStabilizer(player, payload));
 		});
 	}
 
@@ -455,6 +464,19 @@ public final class NetworkHandler {
 
 		if (level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.blockentities.UsernameLoggerBlockEntity be) {
 			ServerPlayNetworking.send(player, new OpenUsernameLoggerScreenPayload(pos));
+		}
+	}
+
+	public static void openRiftStabilizerScreen(ServerPlayer player, BlockPos pos) {
+		ServerPlayNetworking.send(player, new OpenRiftStabilizerScreenPayload(pos));
+	}
+
+	private static void handleSyncRiftStabilizer(ServerPlayer player, SyncRiftStabilizerPayload payload) {
+		ServerLevel level = player.serverLevel();
+
+		if (!player.isSpectator() && inReach(player, payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity be && be.isOwnedBy(player)) {
+			be.setFilter(payload.teleportationType(), payload.allowed());
+			level.sendBlockUpdated(payload.pos(), be.getBlockState(), be.getBlockState(), 2);
 		}
 	}
 

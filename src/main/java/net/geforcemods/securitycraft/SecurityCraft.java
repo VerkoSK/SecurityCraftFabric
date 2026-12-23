@@ -1,15 +1,34 @@
 package net.geforcemods.securitycraft;
 
+import java.util.List;
+import java.util.function.Function;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedSlottedStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage;
 import net.fabricmc.loader.api.FabricLoader;
+import net.geforcemods.securitycraft.api.IOwnable;
+import net.geforcemods.securitycraft.blockentities.KeypadChestBlockEntity;
 import net.geforcemods.securitycraft.commands.SCCommand;
+import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.network.NetworkHandler;
+import net.geforcemods.securitycraft.util.BlockUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoubleBlockCombiner;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /** Common entrypoint. Registers content, networking and the command on both client and server. */
 public class SecurityCraft implements ModInitializer {
@@ -26,6 +45,14 @@ public class SecurityCraft implements ModInitializer {
 		return "v" + VERSION;
 	}
 
+	public static ResourceLocation resLoc(String name) {
+		return ResourceLocation.fromNamespaceAndPath(MODID, name);
+	}
+
+	public static ResourceLocation mcResLoc(String name) {
+		return ResourceLocation.withDefaultNamespace(name);
+	}
+
 	@Override
 	public void onInitialize() {
 		ConfigHandler.load();
@@ -40,6 +67,7 @@ public class SecurityCraft implements ModInitializer {
 			}
 		});
 		SCContent.init();
+		registerItemStorages();
 		NetworkHandler.registerPayloads();
 		NetworkHandler.registerServerReceivers();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> SCCommand.register(dispatcher));
@@ -58,6 +86,22 @@ public class SecurityCraft implements ModInitializer {
 			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new net.geforcemods.securitycraft.network.SyncLockedContainersPayload(true, data.getAllLockedPositions(), java.util.List.of()));
 		});
 		net.geforcemods.securitycraft.items.UniversalBlockModifierItem.registerUseCallback();
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, damageSource, amount) -> {
+			if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+				net.minecraft.world.level.Level level = player.level();
+
+				if (!player.isCreative() && damageSource.equals(level.damageSources().inWall()) && !player.isInvulnerableTo(damageSource) && BlockUtils.isInsideUnownedReinforcedBlocks(level, player, player.getEyePosition(), player.getBbWidth())) {
+					int reinforcedSuffocationDamage = ConfigHandler.reinforcedSuffocationDamage;
+
+					if (reinforcedSuffocationDamage != -1) {
+						player.hurt(net.geforcemods.securitycraft.misc.CustomDamageSources.inReinforcedWall(level.registryAccess()), reinforcedSuffocationDamage);
+						return false;
+					}
+				}
+			}
+
+			return true;
+		});
 		net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (!level.isClientSide())
 				net.geforcemods.securitycraft.misc.BlockEntityTracker.BLOCK_CHANGE_DETECTOR.getBlockEntitiesInRange(level, pos).forEach(detector -> detector.log(player, net.geforcemods.securitycraft.blockentities.BlockChangeDetectorBlockEntity.DetectionMode.BREAK, pos, state));
@@ -77,5 +121,57 @@ public class SecurityCraft implements ModInitializer {
 		LOGGER.info(" Repository: {}", PORT_REPO);
 		LOGGER.info(" Original Forge mod by Geforce, bl4ckscor3, Redstone_Dubstep, ChainmailPickaxe");
 		LOGGER.info("==================================================================");
+	}
+
+	private static void registerItemStorages() {
+		// Lens holders (insert-only unless an allowed Reinforced Hopper / owner IMS extracts)
+		registerProtectedContainerStorage(SCContent.CLAYMORE_BLOCK_ENTITY, be -> be.getLensContainer());
+		registerProtectedContainerStorage(SCContent.LASER_BLOCK_BLOCK_ENTITY, be -> be.getLensContainer());
+		registerProtectedContainerStorage(SCContent.SECURITY_CAMERA_BLOCK_ENTITY, be -> be.getLensContainer());
+
+		// Keypad & reinforced containers (full access for owner/allowlist extractors, insert-only otherwise)
+		ItemStorage.SIDED.registerForBlockEntity((be, side) -> {
+			KeypadChestBlockEntity other = be.findOther();
+			Storage<ItemVariant> storage;
+
+			if (other != null) {
+				boolean isFirst = ChestBlock.getBlockType(be.getBlockState()) == DoubleBlockCombiner.BlockType.FIRST;
+				InventoryStorage first = InventoryStorage.of(isFirst ? be : other, side);
+				InventoryStorage second = InventoryStorage.of(isFirst ? other : be, side);
+
+				storage = new CombinedSlottedStorage<>(List.of(first, second));
+			}
+			else
+				storage = InventoryStorage.of(be, side);
+
+			return BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? storage : FilteringStorage.insertOnlyOf(storage);
+		}, SCContent.KEYPAD_CHEST_BLOCK_ENTITY);
+
+		registerProtectedContainerStorage(SCContent.KEYPAD_BARREL_BLOCK_ENTITY, be -> be);
+		registerProtectedContainerStorage(SCContent.KEYPAD_FURNACE_BLOCK_ENTITY, be -> be);
+		registerProtectedContainerStorage(SCContent.KEYPAD_SMOKER_BLOCK_ENTITY, be -> be);
+		registerProtectedContainerStorage(SCContent.KEYPAD_BLAST_FURNACE_BLOCK_ENTITY, be -> be);
+		registerProtectedContainerStorage(SCContent.REINFORCED_CHISELED_BOOKSHELF_BLOCK_ENTITY, be -> be);
+		registerProtectedContainerStorage(SCContent.REINFORCED_DISPENSER_BLOCK_ENTITY, be -> be);
+		registerProtectedContainerStorage(SCContent.REINFORCED_DROPPER_BLOCK_ENTITY, be -> be);
+		registerProtectedContainerStorage(SCContent.REINFORCED_HOPPER_BLOCK_ENTITY, be -> be);
+
+		// Secure Trading Station: only exposed when Storage Module is installed
+		ItemStorage.SIDED.registerForBlockEntity((be, side) -> {
+			if (!be.isModuleEnabled(ModuleType.STORAGE))
+				return null;
+
+			Storage<ItemVariant> storage = InventoryStorage.of(be, side);
+
+			return BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? storage : FilteringStorage.insertOnlyOf(storage);
+		}, SCContent.SECURE_TRADING_STATION_BLOCK_ENTITY);
+	}
+
+	private static <T extends BlockEntity & IOwnable> void registerProtectedContainerStorage(BlockEntityType<T> type, Function<T, Container> containerGetter) {
+		ItemStorage.SIDED.registerForBlockEntity((be, side) -> {
+			Storage<ItemVariant> storage = InventoryStorage.of(containerGetter.apply(be), side);
+
+			return BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? storage : FilteringStorage.insertOnlyOf(storage);
+		}, type);
 	}
 }
