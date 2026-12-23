@@ -1,13 +1,13 @@
 {
-	"type": "minecraft:crafting_shapeless",
-	"category": "misc",
-	"ingredients": [
-		{
-			"item": "securitycraft:keycard_lv1"
-		}
-	],
-	"result": {
-		"count": 1,
-		"item": "securitycraft:keycard_lv1"
-	}
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "securitycraft:keycard_lv1"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "securitycraft:keycard_lv1"
+  }
 }

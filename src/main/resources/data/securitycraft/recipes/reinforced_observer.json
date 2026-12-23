@@ -18,7 +18,7 @@
     "CCC"
   ],
   "result": {
-    "item": "securitycraft:reinforced_observer"
+    "id": "securitycraft:reinforced_observer"
   },
   "show_notification": true
 }

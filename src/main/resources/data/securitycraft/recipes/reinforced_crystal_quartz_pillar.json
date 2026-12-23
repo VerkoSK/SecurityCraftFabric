@@ -12,7 +12,7 @@
   ],
   "result": {
     "count": 2,
-    "item": "securitycraft:reinforced_crystal_quartz_pillar"
+    "id": "securitycraft:reinforced_crystal_quartz_pillar"
   },
   "show_notification": true
 }

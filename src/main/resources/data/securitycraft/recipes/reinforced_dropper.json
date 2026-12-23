@@ -15,7 +15,7 @@
     "CRC"
   ],
   "result": {
-    "item": "securitycraft:reinforced_dropper"
+    "id": "securitycraft:reinforced_dropper"
   },
   "show_notification": true
 }

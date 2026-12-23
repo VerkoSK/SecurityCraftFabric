@@ -15,7 +15,7 @@
     " R "
   ],
   "result": {
-    "item": "securitycraft:reinforced_redstone_lamp"
+    "id": "securitycraft:reinforced_redstone_lamp"
   },
   "show_notification": true
 }

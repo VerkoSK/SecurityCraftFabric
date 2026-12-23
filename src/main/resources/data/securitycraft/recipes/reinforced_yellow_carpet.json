@@ -12,7 +12,7 @@
   ],
   "result": {
     "count": 3,
-    "item": "securitycraft:reinforced_yellow_carpet"
+    "id": "securitycraft:reinforced_yellow_carpet"
   },
   "show_notification": true
 }
