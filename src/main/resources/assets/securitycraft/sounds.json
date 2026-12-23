@@ -33,5 +33,12 @@
 			"securitycraft:lock"
 		],
 		"subtitle": "securitycraft.subtitle.lock"
+	},
+	"taserfire": {
+		"category": "player",
+		"sounds": [
+			"securitycraft:taserfire"
+		],
+		"subtitle": "securitycraft.subtitle.taserfire"
 	}
 }
