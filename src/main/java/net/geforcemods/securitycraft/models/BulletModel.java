@@ -28,8 +28,8 @@ public class BulletModel extends EntityModel<Bullet> {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack pose, VertexConsumer builder, int packedLight, int packedOverlay, int packedARGB) {
-		bullet.render(pose, builder, packedLight, packedOverlay, packedARGB);
+	public void renderToBuffer(PoseStack pose, VertexConsumer builder, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+		bullet.render(pose, builder, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 
 	@Override

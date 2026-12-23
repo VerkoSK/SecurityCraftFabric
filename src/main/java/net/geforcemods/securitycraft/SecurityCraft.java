@@ -46,11 +46,11 @@ public class SecurityCraft implements ModInitializer {
 	}
 
 	public static ResourceLocation resLoc(String name) {
-		return ResourceLocation.fromNamespaceAndPath(MODID, name);
+		return new ResourceLocation(MODID, name);
 	}
 
 	public static ResourceLocation mcResLoc(String name) {
-		return ResourceLocation.withDefaultNamespace(name);
+		return new ResourceLocation("minecraft", name);
 	}
 
 	@Override

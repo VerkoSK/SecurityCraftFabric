@@ -66,7 +66,7 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 		registration.registerBlockComponent(this, Block.class);
 
 		// Suppress Jade tooltips when viewing through a security camera
-		registration.addBeforeRenderCallback((tooltip, rect, guiGraphics, accessor, color) -> SecurityCraftClient.isPlayerMountedOnCamera());
+		registration.addBeforeRenderCallback((tooltip, rect, guiGraphics, accessor) -> SecurityCraftClient.isPlayerMountedOnCamera());
 		registration.addRayTraceCallback((hit, accessor, original) -> {
 			if (SecurityCraftClient.isPlayerMountedOnCamera())
 				return null;

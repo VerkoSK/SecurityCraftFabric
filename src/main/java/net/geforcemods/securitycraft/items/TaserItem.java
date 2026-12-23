@@ -131,7 +131,7 @@ public class TaserItem extends Item implements FabricItem {
 		try {
 			String[] split = configValue.split("\\|");
 
-			return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(split[0]))
+			return BuiltInRegistries.MOB_EFFECT.getHolder(new ResourceLocation(split[0]))
 					.map(holder -> new MobEffectInstance(holder, Integer.parseInt(split[2]), Integer.parseInt(split[1]) - 1))
 					.orElse(null);
 		}

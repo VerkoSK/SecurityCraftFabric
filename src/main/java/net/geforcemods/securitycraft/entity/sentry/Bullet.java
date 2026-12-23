@@ -14,7 +14,6 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerEntity;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -36,7 +35,7 @@ public class Bullet extends AbstractArrow {
 	}
 
 	public Bullet(Level level, Sentry shooter) {
-		super(SCContent.BULLET_ENTITY, shooter, level, new ItemStack(Items.STICK), null);
+		super(SCContent.BULLET_ENTITY, shooter, level, new ItemStack(Items.STICK));
 		entityData.set(OWNER, shooter.getOwner());
 		potionEffects.addAll(shooter.getActiveEffects());
 		pickup = Pickup.DISALLOWED;
@@ -117,7 +116,7 @@ public class Bullet extends AbstractArrow {
 	}
 
 	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
-		return new ClientboundAddEntityPacket(this, serverEntity);
+	public Packet<ClientGamePacketListener> getAddEntityPacket() {
+		return new ClientboundAddEntityPacket(this);
 	}
 }
