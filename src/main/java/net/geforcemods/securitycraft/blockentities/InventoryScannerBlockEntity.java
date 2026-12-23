@@ -383,7 +383,7 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 
 	@Override
 	public boolean shouldDropModules() {
-		return InventoryScannerBlock.getConnectedInventoryScanner(level, worldPosition) == null;
+		return InventoryScannerBlock.getConnectedInventoryScanner(level, worldPosition, getBlockState(), null) == null;
 	}
 
 	@Override
