@@ -41,6 +41,10 @@ public class PlayerUtils {
 		return null;
 	}
 
+	public static boolean isPlayerOnline(String name) {
+		return getPlayerFromName(name) != null;
+	}
+
 	/**
 	 * @param owner The owner whose player to look up
 	 * @return A collection containing the owner's player if they are online, an empty collection otherwise

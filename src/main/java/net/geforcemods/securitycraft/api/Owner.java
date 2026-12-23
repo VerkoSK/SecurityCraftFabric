@@ -1,5 +1,11 @@
 package net.geforcemods.securitycraft.api;
 
+import net.geforcemods.securitycraft.SCContent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -9,6 +15,10 @@ import net.minecraft.world.level.storage.ValueOutput;
  * original SecurityCraft {@code api.Owner}, trimmed to what the Fabric core slice needs.
  */
 public class Owner {
+	public static final StreamCodec<RegistryFriendlyByteBuf, Owner> STREAM_CODEC = StreamCodec.composite(
+			ByteBufCodecs.STRING_UTF8, Owner::getName,
+			ByteBufCodecs.STRING_UTF8, Owner::getUUID,
+			Owner::new);
 	public static final String DEFAULT_OWNER_NAME = "owner";
 	public static final String DEFAULT_OWNER_UUID = "ownerUUID";
 
@@ -28,6 +38,13 @@ public class Owner {
 	public Owner(String name, String uuid, boolean validated) {
 		set(name, uuid);
 		this.validated = validated;
+	}
+
+	public Owner(Entity entity) {
+		if (entity instanceof Player player)
+			set(player.getName().getString(), player.getGameProfile().id().toString());
+		else if (entity != null)
+			set(entity.getName().getString(), entity.getStringUUID());
 	}
 
 	public Owner(Player player) {
@@ -146,6 +163,10 @@ public class Owner {
 		owner.uuid = input.getStringOr(DEFAULT_OWNER_UUID, DEFAULT_OWNER_UUID);
 		owner.validated = input.getBooleanOr("ownerValidated", true);
 		return owner;
+	}
+
+	public static EntityDataSerializer<Owner> getSerializer() {
+		return SCContent.OWNER_SERIALIZER;
 	}
 
 	@Override
