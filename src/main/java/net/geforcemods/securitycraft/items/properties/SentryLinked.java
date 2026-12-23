@@ -40,4 +40,9 @@ public record SentryLinked() implements SelectItemModelProperty<String> {
 	public Type<? extends SelectItemModelProperty<String>, String> type() {
 		return TYPE;
 	}
+
+	@Override
+	public Codec<String> valueCodec() {
+		return Codec.STRING;
+	}
 }

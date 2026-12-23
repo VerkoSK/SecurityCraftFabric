@@ -109,9 +109,9 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 		super.loadAdditional(tag, lookupProvider);
 
 		ContainerHelper.loadAllItems(tag, inventoryContents, lookupProvider);
-		signalCooldown = tag.getInt("cooldown");
-		providePower = tag.getBoolean("is_providing_power");
-		lens.fromTag(tag.getList("lens", Tag.TAG_COMPOUND), lookupProvider);
+		signalCooldown = tag.getIntOr("cooldown", 0);
+		providePower = tag.getBooleanOr("is_providing_power", false);
+		lens.fromTag(tag.getListOrEmpty("lens"), lookupProvider);
 		lens.setChanged();
 	}
 
@@ -123,6 +123,25 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 		tag.putInt("cooldown", signalCooldown);
 		tag.putBoolean("is_providing_power", providePower);
 		tag.put("lens", lens.createTag(lookupProvider));
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null) {
+			//first 10 slots (0-9) are the prohibited slots
+			for (int i = 10; i < getContainerSize(); i++) {
+				Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), getContents().get(i));
+				getContents().set(i, ItemStack.EMPTY);
+			}
+
+			Containers.dropContents(level, pos, getLensContainer());
+			getLensContainer().clearContent();
+
+			if (shouldDropModules())
+				dropAllModules();
+		}
+
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	@Override
