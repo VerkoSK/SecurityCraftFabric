@@ -29,7 +29,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -71,6 +70,8 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -436,13 +437,13 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 	}
 
 	@Override
-	public void addAdditionalSaveData(CompoundTag tag) {
+	public void addAdditionalSaveData(ValueOutput tag) {
 		ItemStack allowlistModule = getAllowlistModule();
 
-		tag.put("TileEntityData", getOwnerTag());
+		entityData.get(OWNER).save(tag.child("TileEntityData"), needsValidation());
 
 		if (!allowlistModule.isEmpty())
-			tag.put("InstalledWhitelist", allowlistModule.save(level().registryAccess()));
+			tag.store("InstalledWhitelist", ItemStack.CODEC, allowlistModule);
 
 		tag.putBoolean("HasSpeedModule", hasSpeedModule());
 		tag.putInt("SentryMode", entityData.get(MODE));
@@ -452,33 +453,22 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 		super.addAdditionalSaveData(tag);
 	}
 
-	private CompoundTag getOwnerTag() {
-		CompoundTag tag = new CompoundTag();
-		Owner owner = entityData.get(OWNER);
-
-		owner.save(tag, needsValidation());
-		return tag;
-	}
-
 	@Override
-	public void readAdditionalSaveData(CompoundTag tag) {
-		CompoundTag teTag = tag.getCompoundOrEmpty("TileEntityData");
-		Owner owner = Owner.fromCompound(teTag);
+	public void readAdditionalSaveData(ValueInput tag) {
+		Owner owner = Owner.load(tag.childOrEmpty("TileEntityData"));
 		float savedHeadRotation = tag.getFloatOr("HeadRotation", 0.0F);
 
 		entityData.set(OWNER, owner);
 		getSentryDisguiseBlockEntity().ifPresent(be -> {
 			//put the old module, if it exists, into the new disguise block
-			if (tag.contains("InstalledModule")) {
-				ItemStack module = Utils.parseOptional(level().registryAccess(), tag.getCompoundOrEmpty("InstalledModule"));
+			ItemStack module = tag.read("InstalledModule", ItemStack.CODEC).orElse(ItemStack.EMPTY);
 
-				if (!module.isEmpty() && module.getItem() instanceof ModuleItem && ModuleItem.getBlockAddon(module) != null) {
-					be.insertModule(module, false);
-					level().setBlockAndUpdate(blockPosition(), level().getBlockState(blockPosition()).setValue(SometimesVisibleBlock.INVISIBLE, false));
-				}
+			if (!module.isEmpty() && module.getItem() instanceof ModuleItem && ModuleItem.getBlockAddon(module) != null) {
+				be.insertModule(module, false);
+				level().setBlockAndUpdate(blockPosition(), level().getBlockState(blockPosition()).setValue(SometimesVisibleBlock.INVISIBLE, false));
 			}
 		});
-		entityData.set(ALLOWLIST, Utils.parseOptional(level().registryAccess(), tag.getCompoundOrEmpty("InstalledWhitelist")));
+		entityData.set(ALLOWLIST, tag.read("InstalledWhitelist", ItemStack.CODEC).orElse(ItemStack.EMPTY));
 		entityData.set(HAS_SPEED_MODULE, tag.getBooleanOr("HasSpeedModule", false));
 		entityData.set(MODE, tag.getIntOr("SentryMode", 0));
 		entityData.set(HAS_TARGET, tag.getBooleanOr("HasTarget", false));
