@@ -58,6 +58,9 @@ public final class NetworkHandler {
 		PayloadTypeRegistry.clientboundPlay().register(SyncLockedContainersPayload.TYPE, SyncLockedContainersPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenRiftStabilizerScreenPayload.TYPE, OpenRiftStabilizerScreenPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SyncRiftStabilizerPayload.TYPE, SyncRiftStabilizerPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(OpenSRATScreenPayload.TYPE, OpenSRATScreenPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(RemoveSentryFromSRATPayload.TYPE, RemoveSentryFromSRATPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SetSentryModePayload.TYPE, SetSentryModePayload.CODEC);
 	}
 
 	/** Registers the server-side handlers for the client -> server passcode packets. */
@@ -243,6 +246,20 @@ public final class NetworkHandler {
 
 			if (server != null)
 				server.execute(() -> handleSyncRiftStabilizer(player, payload));
+		});
+		ServerPlayNetworking.registerGlobalReceiver(RemoveSentryFromSRATPayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			MinecraftServer server = player.level().getServer();
+
+			if (server != null)
+				server.execute(() -> handleRemoveSentryFromSRAT(player, payload));
+		});
+		ServerPlayNetworking.registerGlobalReceiver(SetSentryModePayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			MinecraftServer server = player.level().getServer();
+
+			if (server != null)
+				server.execute(() -> handleSetSentryMode(player, payload));
 		});
 	}
 
@@ -478,6 +495,37 @@ public final class NetworkHandler {
 
 	public static void openRiftStabilizerScreen(ServerPlayer player, BlockPos pos) {
 		ServerPlayNetworking.send(player, new OpenRiftStabilizerScreenPayload(pos));
+	}
+
+	public static void openSRATScreen(ServerPlayer player) {
+		ServerPlayNetworking.send(player, new OpenSRATScreenPayload());
+	}
+
+	private static void handleRemoveSentryFromSRAT(ServerPlayer player, RemoveSentryFromSRATPayload payload) {
+		ItemStack stack = net.geforcemods.securitycraft.util.PlayerUtils.getItemStackFromAnyHand(player, SCContent.REMOTE_ACCESS_SENTRY);
+
+		if (!player.isSpectator() && !stack.isEmpty()) {
+			net.geforcemods.securitycraft.components.NamedPositions sentries = stack.get(SCContent.BOUND_SENTRIES);
+
+			if (sentries != null)
+				sentries.remove(SCContent.BOUND_SENTRIES, stack, payload.pos());
+		}
+	}
+
+	private static void handleSetSentryMode(ServerPlayer player, SetSentryModePayload payload) {
+		if (player.isSpectator())
+			return;
+
+		ServerLevel level = (ServerLevel) player.level();
+
+		for (SetSentryModePayload.Info info : payload.sentries()) {
+			if (level.isLoaded(info.pos())) {
+				java.util.List<net.geforcemods.securitycraft.entity.sentry.Sentry> sentries = level.getEntitiesOfClass(net.geforcemods.securitycraft.entity.sentry.Sentry.class, new net.minecraft.world.phys.AABB(info.pos()));
+
+				if (!sentries.isEmpty() && sentries.get(0).isOwnedBy(player))
+					sentries.get(0).toggleMode(player, info.mode(), false);
+			}
+		}
 	}
 
 	private static void handleSyncRiftStabilizer(ServerPlayer player, SyncRiftStabilizerPayload payload) {
