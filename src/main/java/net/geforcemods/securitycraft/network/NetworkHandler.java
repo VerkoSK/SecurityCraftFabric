@@ -61,6 +61,8 @@ public final class NetworkHandler {
 		PayloadTypeRegistry.playS2C().register(OpenSRATScreenPayload.TYPE, OpenSRATScreenPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(RemoveSentryFromSRATPayload.TYPE, RemoveSentryFromSRATPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(SetSentryModePayload.TYPE, SetSentryModePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(SetTrophySystemTargetPayload.TYPE, SetTrophySystemTargetPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SyncTrophySystemPayload.TYPE, SyncTrophySystemPayload.CODEC);
 	}
 
 	/** Registers the server-side handlers for the client -> server passcode packets. */
@@ -254,6 +256,13 @@ public final class NetworkHandler {
 
 			if (server != null)
 				server.execute(() -> handleSetSentryMode(player, payload));
+		});
+		ServerPlayNetworking.registerGlobalReceiver(SyncTrophySystemPayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			MinecraftServer server = player.level().getServer();
+
+			if (server != null)
+				server.execute(() -> handleSyncTrophySystem(player, payload));
 		});
 	}
 
@@ -489,6 +498,23 @@ public final class NetworkHandler {
 
 	public static void openRiftStabilizerScreen(ServerPlayer player, BlockPos pos) {
 		ServerPlayNetworking.send(player, new OpenRiftStabilizerScreenPayload(pos));
+	}
+
+	public static void sendToTracking(ServerLevel level, BlockPos pos, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+		for (ServerPlayer player : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(level, pos)) {
+			ServerPlayNetworking.send(player, payload);
+		}
+	}
+
+	private static void handleSyncTrophySystem(ServerPlayer player, SyncTrophySystemPayload payload) {
+		ServerLevel level = (ServerLevel) player.level();
+
+		if (!player.isSpectator() && inReach(player, payload.pos()) && level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.TrophySystemBlockEntity be && be.isOwnedBy(player)) {
+			net.minecraft.world.entity.EntityType<?> projectileType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(payload.projectileType());
+
+			be.setFilter(projectileType, payload.allowed());
+			level.sendBlockUpdated(payload.pos(), be.getBlockState(), be.getBlockState(), 2);
+		}
 	}
 
 	public static void openSRATScreen(ServerPlayer player) {
