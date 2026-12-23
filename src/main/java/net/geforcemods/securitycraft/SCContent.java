@@ -346,6 +346,8 @@ public class SCContent {
 	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.DisguisableBlockEntity> DISGUISABLE_BLOCK_ENTITY;
 	public static Item SENTRY;
 	public static Item REMOTE_ACCESS_SENTRY;
+	public static Item TASER;
+	public static Item TASER_POWERED;
 	public static EntityType<net.geforcemods.securitycraft.entity.sentry.Sentry> SENTRY_ENTITY;
 	public static EntityType<net.geforcemods.securitycraft.entity.sentry.Bullet> BULLET_ENTITY;
 
@@ -1164,6 +1166,9 @@ public class SCContent {
 		REMOTE_ACCESS_SENTRY = registerItem("remote_access_sentry", new net.geforcemods.securitycraft.items.SentryRemoteAccessToolItem(new Item.Properties().stacksTo(1).component(BOUND_SENTRIES, net.geforcemods.securitycraft.items.SentryRemoteAccessToolItem.DEFAULT_NAMED_POSITIONS).setId(ResourceKey.create(Registries.ITEM, id("remote_access_sentry")))));
 		TAB_ITEMS.add(SENTRY);
 		TAB_ITEMS.add(REMOTE_ACCESS_SENTRY);
+		TASER = registerItem("taser", new net.geforcemods.securitycraft.items.TaserItem(new Item.Properties().durability(151).setId(ResourceKey.create(Registries.ITEM, id("taser"))), false));
+		TASER_POWERED = registerItem("taser_powered", new net.geforcemods.securitycraft.items.TaserItem(new Item.Properties().durability(151).setId(ResourceKey.create(Registries.ITEM, id("taser_powered"))), true));
+		TAB_ITEMS.add(TASER);
 		COPY_MINE_REMOTE_ACCESS_TOOL_RECIPE_SERIALIZER = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("copy_mine_remote_access_tool_recipe"), new net.minecraft.world.item.crafting.CustomRecipe.Serializer<>(net.geforcemods.securitycraft.recipe.CopyPositionComponentItemRecipe::mineRemoteAccessTool));
 		COPY_CAMERA_MONITOR_RECIPE_SERIALIZER = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("copy_camera_monitor_recipe"), new net.minecraft.world.item.crafting.CustomRecipe.Serializer<>(net.geforcemods.securitycraft.recipe.CopyPositionComponentItemRecipe::cameraMonitor));
 		COPY_SENTRY_REMOTE_ACCESS_TOOL_RECIPE_SERIALIZER = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("copy_sentry_remote_access_tool_recipe"), new net.minecraft.world.item.crafting.CustomRecipe.Serializer<>(net.geforcemods.securitycraft.recipe.CopyPositionComponentItemRecipe::sentryRemoteAccessTool));
@@ -1545,6 +1550,7 @@ public class SCContent {
 					output.accept(UNIVERSAL_BLOCK_REINFORCER_LVL2);
 					output.accept(UNIVERSAL_BLOCK_REINFORCER_LVL3);
 					output.accept(UNIVERSAL_BLOCK_REMOVER);
+					output.accept(TASER);
 					output.accept(FAKE_WATER_BUCKET);
 					output.accept(FAKE_LAVA_BUCKET);
 				})
