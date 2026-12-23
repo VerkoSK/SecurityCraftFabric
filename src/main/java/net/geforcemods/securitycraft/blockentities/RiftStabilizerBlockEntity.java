@@ -167,6 +167,16 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	@Override
+	public void dropAllModules() {
+		RiftStabilizerBlockEntity connectedBe = RiftStabilizerBlock.getConnectedBlockEntity(level, worldPosition);
+
+		super.dropAllModules();
+
+		if (connectedBe != null)
+			connectedBe.getInventory().clear();
+	}
+
+	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		if (state.hasProperty(RiftStabilizerBlock.HALF) && state.getValue(RiftStabilizerBlock.HALF) == DoubleBlockHalf.LOWER)
 			dropAllModules();
