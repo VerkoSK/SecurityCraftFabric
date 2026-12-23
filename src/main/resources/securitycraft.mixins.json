@@ -6,6 +6,13 @@
     "compatibilityLevel": "JAVA_21",
     "mixins": [
         "BlockItemMixin",
+        "ChorusFruitItemMixin",
+        "EnderManMixin",
+        "EntityMixin",
+        "HopperBlockEntityMixin",
+        "LivingEntityMixin",
+        "ShulkerMixin",
+        "ThrownEnderpearlMixin",
         "camera.ChunkMapMixin",
         "camera.PlayerListMixin",
         "camera.ServerPlayerMixin",
