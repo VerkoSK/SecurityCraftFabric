@@ -180,7 +180,7 @@ public class InventoryScannerBlock extends DisguisableBlock {
 
 		for (int i = 0; i <= ConfigHandler.SERVER.inventoryScannerRange.get(); i++) {
 			BlockPos offsetPos = pos.relative(facing, i);
-			BlockState state = level.getBlockState(offsetPos);
+			BlockState state = i == 0 ? stateAtPos : level.getBlockState(offsetPos);
 			Block block = state.getBlock();
 			boolean isField = block == SCContent.INVENTORY_SCANNER_FIELD;
 
