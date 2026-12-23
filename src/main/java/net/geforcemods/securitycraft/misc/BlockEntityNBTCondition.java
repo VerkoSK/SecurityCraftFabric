@@ -43,7 +43,7 @@ public record BlockEntityNBTCondition(String key, boolean value) implements Loot
 		if (be != null) {
 			CompoundTag nbt = be.saveWithFullMetadata(lootContext.getLevel().registryAccess());
 
-			return nbt.contains(key) && nbt.getBoolean(key) == value;
+			return nbt.getBoolean(key).map(b -> b == value).orElse(false);
 		}
 
 		return false;

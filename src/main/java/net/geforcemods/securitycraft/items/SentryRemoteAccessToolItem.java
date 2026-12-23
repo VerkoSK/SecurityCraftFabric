@@ -2,6 +2,7 @@ package net.geforcemods.securitycraft.items;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.components.NamedPositions;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -88,7 +90,7 @@ public class SentryRemoteAccessToolItem extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
+	public void appendHoverText(ItemStack stack, TooltipContext ctx, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
 		NamedPositions positions = stack.get(SCContent.BOUND_SENTRIES);
 
 		if (positions != null && !positions.isEmpty()) {
@@ -98,7 +100,7 @@ public class SentryRemoteAccessToolItem extends Item {
 				NamedPositions.Entry entry = entries.get(i);
 
 				if (entry == null)
-					tooltip.add(Component.literal(ChatFormatting.GRAY + "---"));
+					tooltip.accept(Component.literal(ChatFormatting.GRAY + "---"));
 				else {
 					BlockPos pos = entry.globalPos().pos();
 					String nameToShow = null;
@@ -116,7 +118,7 @@ public class SentryRemoteAccessToolItem extends Item {
 					else
 						nameToShow = Utils.localize("tooltip.securitycraft:sentry", i + 1).getString();
 
-					tooltip.add(Component.literal(ChatFormatting.GRAY + nameToShow + ": " + Utils.getFormattedCoordinates(pos).getString()));
+					tooltip.accept(Component.literal(ChatFormatting.GRAY + nameToShow + ": " + Utils.getFormattedCoordinates(pos).getString()));
 				}
 			}
 		}

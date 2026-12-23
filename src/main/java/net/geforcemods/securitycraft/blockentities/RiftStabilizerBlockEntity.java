@@ -150,20 +150,32 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
 		super.loadAdditional(tag, lookupProvider);
 
-		if (tag.contains("teleportationTypes", Tag.TAG_COMPOUND)) {
-			CompoundTag teleportationNBT = tag.getCompound("teleportationTypes");
+		if (tag.contains("teleportationTypes")) {
+			CompoundTag teleportationNBT = tag.getCompoundOrEmpty("teleportationTypes");
 			int i = 0;
 
 			for (TeleportationType teleportationType : teleportationFilter.keySet()) {
-				teleportationFilter.put(teleportationType, teleportationNBT.getBoolean("teleportationType" + i));
+				teleportationFilter.put(teleportationType, teleportationNBT.getBooleanOr("teleportationType" + i, teleportationFilter.get(teleportationType)));
 				i++;
 			}
 		}
 
-		lastTeleportDistance = tag.getDouble("lastTeleportDistance");
+		lastTeleportDistance = tag.getDoubleOr("lastTeleportDistance", 0.0D);
 
-		if (tag.contains("lastTeleportationType"))
-			lastTeleportationType = TeleportationType.values()[tag.getInt("lastTeleportationType")];
+		if (tag.contains("lastTeleportationType")) {
+			int idx = tag.getIntOr("lastTeleportationType", -1);
+
+			if (idx >= 0 && idx < TeleportationType.values().length)
+				lastTeleportationType = TeleportationType.values()[idx];
+		}
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (state.hasProperty(RiftStabilizerBlock.HALF) && state.getValue(RiftStabilizerBlock.HALF) == DoubleBlockHalf.LOWER)
+			dropAllModules();
+
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	@Override
