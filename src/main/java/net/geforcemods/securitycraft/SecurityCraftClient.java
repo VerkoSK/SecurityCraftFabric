@@ -848,7 +848,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.FLOOR_TRAP, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
 
 		ColorProviderRegistry.BLOCK.register(SecurityCraftClient::laserFieldColor, SCContent.LASER_FIELD);
-		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.INVENTORY_SCANNER_FIELD, RenderType.translucent());
+		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.INVENTORY_SCANNER_FIELD, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
 		ColorProviderRegistry.BLOCK.register(SecurityCraftClient::inventoryScannerFieldColor, SCContent.INVENTORY_SCANNER_FIELD);
 
 
