@@ -89,7 +89,7 @@ public class DisguisableBlockEntity extends CustomizableBlockEntity implements R
 
 	@Override
 	public net.geforcemods.securitycraft.api.Option<?>[] customOptions() {
-		return null;
+		return new net.geforcemods.securitycraft.api.Option[0];
 	}
 
 	private void refreshModel() {
