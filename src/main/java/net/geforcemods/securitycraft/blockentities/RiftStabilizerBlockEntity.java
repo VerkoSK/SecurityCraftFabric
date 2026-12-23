@@ -29,9 +29,6 @@ import net.geforcemods.securitycraft.util.IToggleableEntries;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -47,6 +44,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -128,10 +127,10 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	@Override
-	public void saveAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-		super.saveAdditional(tag, lookupProvider);
+	public void saveAdditional(ValueOutput tag) {
+		super.saveAdditional(tag);
 
-		CompoundTag teleportationNBT = new CompoundTag();
+		ValueOutput teleportationNBT = tag.child("teleportationTypes");
 		int i = 0;
 
 		for (boolean b : teleportationFilter.values()) {
@@ -139,7 +138,6 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 			i++;
 		}
 
-		tag.put("teleportationTypes", teleportationNBT);
 		tag.putDouble("lastTeleportDistance", lastTeleportDistance);
 
 		if (lastTeleportationType != null)
@@ -147,22 +145,20 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	@Override
-	public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-		super.loadAdditional(tag, lookupProvider);
+	public void loadAdditional(ValueInput tag) {
+		super.loadAdditional(tag);
 
-		if (tag.contains("teleportationTypes")) {
-			CompoundTag teleportationNBT = tag.getCompoundOrEmpty("teleportationTypes");
-			int i = 0;
+		ValueInput teleportationNBT = tag.childOrEmpty("teleportationTypes");
+		int i = 0;
 
-			for (TeleportationType teleportationType : teleportationFilter.keySet()) {
-				teleportationFilter.put(teleportationType, teleportationNBT.getBooleanOr("teleportationType" + i, teleportationFilter.get(teleportationType)));
-				i++;
-			}
+		for (TeleportationType teleportationType : teleportationFilter.keySet()) {
+			teleportationFilter.put(teleportationType, teleportationNBT.getBooleanOr("teleportationType" + i, teleportationFilter.get(teleportationType)));
+			i++;
 		}
 
 		lastTeleportDistance = tag.getDoubleOr("lastTeleportDistance", 0.0D);
 
-		if (tag.contains("lastTeleportationType")) {
+		if (tag.getInt("lastTeleportationType").isPresent()) {
 			int idx = tag.getIntOr("lastTeleportationType", -1);
 
 			if (idx >= 0 && idx < TeleportationType.values().length)
