@@ -146,6 +146,7 @@ public class SecurityCraft implements ModInitializer {
 		registerProtectedContainerStorage(SCContent.CLAYMORE_BLOCK_ENTITY, be -> be.getLensContainer());
 		registerProtectedContainerStorage(SCContent.LASER_BLOCK_BLOCK_ENTITY, be -> be.getLensContainer());
 		registerProtectedContainerStorage(SCContent.SECURITY_CAMERA_BLOCK_ENTITY, be -> be.getLensContainer());
+		registerProtectedContainerStorage(SCContent.TROPHY_SYSTEM_BLOCK_ENTITY, be -> be.getLensContainer());
 
 		// Keypad & reinforced containers (full access for owner/allowlist extractors, insert-only otherwise)
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> {
