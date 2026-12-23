@@ -74,7 +74,7 @@ public class HorizontalReinforcedIronBars extends OwnableBlock implements Simple
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
 		return new ItemStack(SCContent.REINFORCED_IRON_BARS);
 	}
 }
