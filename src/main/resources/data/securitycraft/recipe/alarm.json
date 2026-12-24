@@ -4,7 +4,7 @@
   "key": {
     "G": "securitycraft:reinforced_glass",
     "N": "minecraft:note_block",
-    "R": "minecraft:redstone"
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     "GGG",
@@ -12,8 +12,6 @@
     "GRG"
   ],
   "result": {
-    "count": 1,
     "id": "securitycraft:alarm"
-  },
-  "show_notification": true
+  }
 }
