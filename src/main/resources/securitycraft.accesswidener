@@ -94,4 +94,4 @@ accessible	field	net/minecraft/core/dispenser/ProjectileDispenseBehavior	project
 accessible	method	net/minecraft/core/dispenser/DefaultDispenseItemBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
 accessible	method	net/minecraft/core/dispenser/ProjectileDispenseBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
 accessible	class	net/minecraft/client/renderer/ItemInHandRenderer$HandRenderSelection
-accessible	field	net/minecraft/world/entity/animal/horse/AbstractHorse	inventory	Lnet/minecraft/world/SimpleContainer;
+accessible	field	net/minecraft/world/entity/animal/equine/AbstractHorse	inventory	Lnet/minecraft/world/SimpleContainer;

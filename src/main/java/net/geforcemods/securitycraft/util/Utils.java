@@ -6,7 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -34,15 +34,15 @@ public class Utils {
 		return Component.translatable("messages.securitycraft:formattedCoordinates", pos.getX(), pos.getY(), pos.getZ());
 	}
 
-	public static ResourceLocation getRegistryName(Block block) {
+	public static Identifier getRegistryName(Block block) {
 		return BuiltInRegistries.BLOCK.getKey(block);
 	}
 
-	public static ResourceLocation getRegistryName(Item item) {
+	public static Identifier getRegistryName(Item item) {
 		return BuiltInRegistries.ITEM.getKey(item);
 	}
 
-	public static ResourceLocation getRegistryName(EntityType<?> entityType) {
+	public static Identifier getRegistryName(EntityType<?> entityType) {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
 	}
 
