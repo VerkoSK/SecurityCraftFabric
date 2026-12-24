@@ -34,7 +34,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -511,8 +511,8 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	public enum TeleportationType {
 		CHORUS_FRUIT(Items.CHORUS_FRUIT.getDescriptionId()),
 		ENDER_PEARL(Items.ENDER_PEARL.getDescriptionId()),
-		ENDERMAN(EntityType.ENDERMAN.getDescriptionId()),
-		SHULKER(EntityType.SHULKER.getDescriptionId()),
+		ENDERMAN(EntityTypes.ENDERMAN.getDescriptionId()),
+		SHULKER(EntityTypes.SHULKER.getDescriptionId()),
 		MODDED("gui.securitycraft:rift_stabilizer.modded");
 
 		public final String label;
