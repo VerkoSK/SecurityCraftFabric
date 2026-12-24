@@ -98,6 +98,10 @@ public class SecurityCraft implements ModInitializer {
 			if (player.isCreative() && !level.getEntitiesOfClass(net.geforcemods.securitycraft.entity.sentry.Sentry.class, new net.minecraft.world.phys.AABB(pos)).isEmpty())
 				return false;
 
+			//the block is still in place here, so paired blocks can tell whether their other half keeps the modules
+			if (blockEntity instanceof net.geforcemods.securitycraft.api.IModuleInventory inv && inv.shouldDropModules())
+				inv.dropAllModules();
+
 			return true;
 		});
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, damageSource, amount) -> {
