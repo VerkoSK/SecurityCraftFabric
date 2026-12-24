@@ -2,7 +2,9 @@
 	"values": [
 		"#securitycraft:reinforced/stairs",
 		"securitycraft:crystal_quartz_stairs",
-		"securitycraft:smooth_crystal_quartz_stairs"
+		"securitycraft:smooth_crystal_quartz_stairs",
+		"securitycraft:reinforced_polished_tuff_stairs",
+		"securitycraft:reinforced_tuff_brick_stairs"
 	],
 	"replace": false
 }
