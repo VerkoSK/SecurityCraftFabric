@@ -1,6 +1,7 @@
 {
 	"values": [
-		"#securitycraft:all_secret_signs"
+		"#securitycraft:all_secret_signs",
+		"securitycraft:secret_oak_hanging_sign"
 	],
 	"replace": false
 }
