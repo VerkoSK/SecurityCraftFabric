@@ -11,7 +11,7 @@ import net.geforcemods.securitycraft.misc.CustomDamageSources;
 import net.geforcemods.securitycraft.misc.SCSounds;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -136,7 +136,7 @@ public class TaserItem extends Item implements FabricItem {
 		try {
 			String[] split = configValue.split("\\|");
 
-			return BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(split[0]))
+			return BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(split[0]))
 					.map(holder -> new MobEffectInstance(holder, Integer.parseInt(split[2]), Integer.parseInt(split[1]) - 1))
 					.orElse(null);
 		}

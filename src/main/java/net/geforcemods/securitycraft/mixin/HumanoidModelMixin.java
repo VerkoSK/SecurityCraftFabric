@@ -21,7 +21,7 @@ public class HumanoidModelMixin<T extends HumanoidRenderState> {
 	@Final
 	public ModelPart rightArm;
 
-	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/HumanoidModel;setupAttackAnimation(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;F)V"))
+	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/HumanoidModel;setupAttackAnimation(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V"))
 	private void securitycraft$poseArmsForTaser(T renderState, CallbackInfo ci) {
 		if (renderState instanceof TaserRenderStateExtension taserState && taserState.securitycraft$isHoldingTaser()) {
 			leftArm.yRot = 0.5F;
