@@ -14,6 +14,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -67,6 +68,16 @@ public class ReinforcedDispenserBlockEntity extends DispenserBlockEntity impleme
 		owner.save(tag, needsValidation());
 		writeModuleInventory(tag, registries);
 		writeModuleStates(tag);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
+		return saveWithoutMetadata(lookupProvider);
+	}
+
+	@Override
+	public ClientboundBlockEntityDataPacket getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
 	@Override

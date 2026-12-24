@@ -895,7 +895,7 @@ public class SCContent {
 		KEY_PANEL = (net.geforcemods.securitycraft.blocks.KeyPanelBlock) registerBlockNoItem("key_panel", new net.geforcemods.securitycraft.blocks.KeyPanelBlock(alwaysDrop(BlockBehaviour.Properties.of().strength(3.5F).sound(SoundType.METAL).noOcclusion())));
 		KEY_PANEL_ITEM = registerItem("keypad_item", new net.geforcemods.securitycraft.items.KeyPanelItem(new Item.Properties()));
 		FRAME = (net.geforcemods.securitycraft.blocks.FrameBlock) register("keypad_frame", new net.geforcemods.securitycraft.blocks.FrameBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F).sound(SoundType.METAL).noOcclusion())));
-		REINFORCED_DOOR = register("reinforced_iron_door", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDoorBlock(BlockSetType.IRON, alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, 12000.0F).sound(SoundType.METAL).noOcclusion())));
+		REINFORCED_DOOR = register("reinforced_iron_door", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDoorBlock(BlockSetType.IRON, alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK))));
 		//listing the door here is what lets the Universal Block Reinforcer turn a vanilla iron door into it, and
 		//the Remover turn it back; both look the counterpart up by the reinforced_<vanilla> name
 		//deliberately NOT added to REINFORCED_BLOCKS: that list drives the grey tint, and the door has its own
@@ -1209,7 +1209,7 @@ public class SCContent {
 		ABSTRACT_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("abstract"), FabricBlockEntityTypeBuilder.create((pos, state) -> {
 			//reinforced buttons, levers and pressure plates got Allowlist Module support after they shipped, and keep
 			//this block entity type so ones placed earlier, saved as "abstract", load into the new block entity
-			if (state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLeverBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock)
+			if (state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLeverBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceGateBlock)
 				return new net.geforcemods.securitycraft.blockentities.AllowlistOnlyBlockEntity(pos, state);
 			else if (state.is(PANIC_BUTTON))
 				return new net.geforcemods.securitycraft.blockentities.PanicButtonBlockEntity(pos, state);
@@ -1343,18 +1343,20 @@ public class SCContent {
 	private static void registerReinforced(String name, String category) {
 		//every shape uses its own reinforced subclass so the block carries an owner; see OwnershipUtils for why
 		//this port keeps the vanilla class as the superclass instead of reimplementing it the way upstream does
-		BlockBehaviour.Properties props = reinforcedProps(name, category);
+		BlockBehaviour.Properties props = reinforcedProps(name, category);
+		if (name.equals("reinforced_moss_block"))
+			props.pushReaction(PushReaction.NORMAL);
 		Block block = switch (category) {
 			case "pillar" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPillarBlock(props);
 			case "glass" -> new BaseReinforcedBlock(props);
 			case "pane" -> name.equals("reinforced_iron_bars") ? (REINFORCED_IRON_BARS = new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock(props)) : new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPaneBlock(props);
 			case "fence" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceBlock(props);
-			case "fence_gate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceGateBlock(WoodType.OAK, props);
+			case "fence_gate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceGateBlock(woodTypeFor(name), props);
 			case "wall" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedWallBlock(props);
 			case "slab" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSlabBlock(props);
 			case "stairs" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedStairBlock(Blocks.STONE.defaultBlockState(), props);
-			case "button" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock(props, BlockSetType.STONE, 20);
-			case "pressure_plate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock(props, BlockSetType.STONE);
+			case "button" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn(), blockSetTypeFor(name), isStoneButton(name) ? 20 : 30);
+			case "pressure_plate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn(), blockSetTypeFor(name));
 			case "trapdoor" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedTrapdoorBlock(BlockSetType.IRON, props);
 			default -> new BaseReinforcedBlock(props);
 		};
@@ -1398,10 +1400,10 @@ public class SCContent {
 			default -> new BaseReinforcedBlock(props);
 		};
 
-		//the scaffolding needs vanilla's own block item, which is what lets it be stacked downwards while held
+		//the scaffolding needs its own block item to enforce ownership and use ReinforcedScaffoldingBlock#getDistance
 		if (category.equals("scaffolding")) {
 			registerBlockNoItem(name, block);
-			Registry.register(BuiltInRegistries.ITEM, id(name), new net.minecraft.world.item.ScaffoldingBlockItem(block, new Item.Properties()));
+			Registry.register(BuiltInRegistries.ITEM, id(name), new net.geforcemods.securitycraft.items.ReinforcedScaffoldingBlockItem(block, new Item.Properties()));
 		}
 		else
 			register(name, block);
@@ -1432,8 +1434,64 @@ public class SCContent {
 	 * <p>Upstream copies through Forge's {@code ofFullCopy}, which also carries the four state predicates vanilla's
 	 * own {@code Properties#copy} leaves behind; those matter for glass, so they are re-applied here.
 	 */
+	private static boolean isStoneButton(String name) {
+		return name.contains("stone");
+	}
+
+	private static BlockSetType blockSetTypeFor(String name) {
+		if (name.contains("polished_blackstone"))
+			return BlockSetType.POLISHED_BLACKSTONE;
+		if (name.contains("stone"))
+			return BlockSetType.STONE;
+		if (name.contains("spruce"))
+			return BlockSetType.SPRUCE;
+		if (name.contains("birch"))
+			return BlockSetType.BIRCH;
+		if (name.contains("acacia"))
+			return BlockSetType.ACACIA;
+		if (name.contains("cherry"))
+			return BlockSetType.CHERRY;
+		if (name.contains("jungle"))
+			return BlockSetType.JUNGLE;
+		if (name.contains("dark_oak"))
+			return BlockSetType.DARK_OAK;
+		if (name.contains("crimson"))
+			return BlockSetType.CRIMSON;
+		if (name.contains("warped"))
+			return BlockSetType.WARPED;
+		if (name.contains("mangrove"))
+			return BlockSetType.MANGROVE;
+		if (name.contains("bamboo"))
+			return BlockSetType.BAMBOO;
+		return BlockSetType.OAK;
+	}
+
+	private static WoodType woodTypeFor(String name) {
+		if (name.contains("spruce"))
+			return WoodType.SPRUCE;
+		if (name.contains("birch"))
+			return WoodType.BIRCH;
+		if (name.contains("acacia"))
+			return WoodType.ACACIA;
+		if (name.contains("cherry"))
+			return WoodType.CHERRY;
+		if (name.contains("jungle"))
+			return WoodType.JUNGLE;
+		if (name.contains("dark_oak"))
+			return WoodType.DARK_OAK;
+		if (name.contains("crimson"))
+			return WoodType.CRIMSON;
+		if (name.contains("warped"))
+			return WoodType.WARPED;
+		if (name.contains("mangrove"))
+			return WoodType.MANGROVE;
+		if (name.contains("bamboo"))
+			return WoodType.BAMBOO;
+		return WoodType.OAK;
+	}
+
 	private static BlockBehaviour.Properties reinforcedProps(String name, String category) {
-		Block vanilla = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("minecraft", name.substring("reinforced_".length())));
+		Block vanilla = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("minecraft", COUNTERPART_EXCEPTIONS.getOrDefault(name, name.substring("reinforced_".length()))));
 
 		if (vanilla == Blocks.AIR)
 			return isGlass(name, category) ? glassProps() : category.equals("pane") ? paneProps() : shapeProps(name);

@@ -100,7 +100,14 @@ public class KeycardLockBlockEntity extends KeycardReaderBlockEntity {
 	@Override
 	public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.loadAdditional(tag, registries);
-		setUp = tag.getBoolean("set_up");
+		if (tag.contains("set_up"))
+			setUp = tag.getBoolean("set_up");
+		else {
+			//locks saved before the setup state was stored: set up if anything differs from the defaults
+			boolean[] levels = getAcceptedLevels();
+
+			setUp = getSignature() != 0 || !levels[0] || levels[1] || levels[2] || levels[3] || levels[4];
+		}
 	}
 
 	@Override

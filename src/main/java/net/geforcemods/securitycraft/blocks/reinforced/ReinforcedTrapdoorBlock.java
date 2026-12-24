@@ -6,6 +6,7 @@ import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.DoorActivatorUtils;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** Reinforced iron trapdoor: opens only when a powered {@link IDoorActivator} is adjacent — NOT by regular redstone. */
 public class ReinforcedTrapdoorBlock extends TrapDoorBlock implements IReinforcedBlock, EntityBlock {
@@ -30,6 +32,21 @@ public class ReinforcedTrapdoorBlock extends TrapDoorBlock implements IReinforce
 		super(type, OwnableBlock.withReinforcedDestroyTime(properties));
 		blockSetType = type;
 		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		return InteractionResult.FAIL;
+	}
+
+	@Override
+	public BlockState convertToReinforced(BlockState vanillaState) {
+		return IReinforcedBlock.super.convertToReinforced(vanillaState).setValue(OPEN, false).setValue(POWERED, false);
+	}
+
+	@Override
+	public BlockState convertToVanilla(BlockState reinforcedState) {
+		return IReinforcedBlock.super.convertToVanilla(reinforcedState).setValue(OPEN, false).setValue(POWERED, false);
 	}
 
 	@Override

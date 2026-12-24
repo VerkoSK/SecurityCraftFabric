@@ -67,7 +67,15 @@ public class SecurityCraft implements ModInitializer {
 			}
 		});
 		SCContent.init();
+		net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCauldronBlock.IReinforcedCauldronInteraction.bootStrap();
+		net.minecraft.world.level.block.Block reinforcedLightningRod = SCContent.REINFORCED_BY_NAME.get("reinforced_lightning_rod");
+		if (reinforcedLightningRod != null)
+			net.geforcemods.securitycraft.mixin.PoiTypesAccessor.securitycraft$registerBlockStates(net.minecraft.core.registries.BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(net.minecraft.world.entity.ai.village.poi.PoiTypes.LIGHTNING_ROD), java.util.Set.copyOf(reinforcedLightningRod.getStateDefinition().getPossibleStates()));
 		net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.remove(SCContent.ELECTRIFIED_IRON_FENCE_GATE);
+		for (net.minecraft.world.level.block.Block block : SCContent.REINFORCED_BLOCKS) {
+			if (block instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCarpetBlock)
+				net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.remove(block);
+		}
 		registerItemStorages();
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SCContent.SENTRY_ENTITY, net.minecraft.world.entity.Mob.createMobAttributes());
 		NetworkHandler.registerPayloads();

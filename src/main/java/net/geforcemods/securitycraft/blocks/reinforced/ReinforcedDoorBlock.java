@@ -6,6 +6,8 @@ import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.DoorActivatorUtils;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +22,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 /**
  * Reinforced iron door: opens only when a powered {@link IDoorActivator} (Keypad, Retinal Scanner, Keycard Reader
@@ -55,15 +59,78 @@ public class ReinforcedDoorBlock extends DoorBlock implements IReinforcedBlock, 
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
-		boolean active = hasActiveDoorActivatorNextTo(level, pos, state);
+	public void neighborChanged(BlockState state, Level level, BlockPos firstDoorPos, Block neighborBlock, BlockPos fromPos, boolean movedByPiston) {
+		BlockState firstDoorState = level.getBlockState(firstDoorPos);
 
-		if (active != state.getValue(BlockStateProperties.OPEN)) {
-			level.setBlock(pos, state.setValue(BlockStateProperties.OPEN, active).setValue(BlockStateProperties.POWERED, active), 2);
-			//setBlock alone is silent; vanilla doors play this from setOpen, which the keypad path bypasses
-			level.playSound(null, pos, active ? type().doorOpen() : type().doorClose(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
-			level.gameEvent(null, active ? net.minecraft.world.level.gameevent.GameEvent.BLOCK_OPEN : net.minecraft.world.level.gameevent.GameEvent.BLOCK_CLOSE, pos);
+		if (firstDoorState.getBlock() != this)
+			return;
+
+		if (firstDoorState.getValue(HALF) == DoubleBlockHalf.UPPER) {
+			BlockPos blockBelow = firstDoorPos.below();
+			BlockState stateBelow = level.getBlockState(blockBelow);
+
+			if (stateBelow.getBlock() != this)
+				level.destroyBlock(firstDoorPos, false);
+			else if (neighborBlock != this)
+				neighborChanged(stateBelow, level, blockBelow, neighborBlock, fromPos, movedByPiston);
 		}
+		else {
+			boolean drop = false;
+			BlockPos blockAbove = firstDoorPos.above();
+			BlockState stateAbove = level.getBlockState(blockAbove);
+
+			if (stateAbove.getBlock() != this) {
+				level.destroyBlock(firstDoorPos, false);
+				drop = true;
+			}
+
+			if (!level.getBlockState(firstDoorPos.below()).isFaceSturdy(level, firstDoorPos.below(), Direction.UP)) {
+				level.destroyBlock(firstDoorPos, false);
+				drop = true;
+
+				if (stateAbove.getBlock() == this)
+					level.destroyBlock(blockAbove, false);
+			}
+
+			if (drop) {
+				if (!level.isClientSide) {
+					level.destroyBlock(firstDoorPos, false);
+					Block.popResource(level, firstDoorPos, new ItemStack(this));
+				}
+			}
+			else if (neighborBlock != this) {
+				boolean hasActiveSCBlock = DoorActivatorUtils.hasActiveSCBlockNextTo(level, firstDoorPos) || DoorActivatorUtils.hasActiveSCBlockNextTo(level, firstDoorPos.above());
+				Direction directionToCheck = firstDoorState.getValue(FACING).getClockWise();
+				BlockPos secondDoorPos = firstDoorPos.relative(directionToCheck);
+				BlockState secondDoorState = level.getBlockState(secondDoorPos);
+
+				if (!(secondDoorState.getBlock() == this && secondDoorState.getValue(HALF) == DoubleBlockHalf.LOWER && secondDoorState.getValue(HINGE) == DoorHingeSide.RIGHT && firstDoorState.getValue(HINGE) != secondDoorState.getValue(HINGE))) {
+					secondDoorPos = firstDoorPos.relative(directionToCheck.getOpposite());
+					secondDoorState = level.getBlockState(secondDoorPos);
+
+					if (!(secondDoorState.getBlock() == this && secondDoorState.getValue(HALF) == DoubleBlockHalf.LOWER && secondDoorState.getValue(HINGE) == DoorHingeSide.LEFT && firstDoorState.getValue(HINGE) != secondDoorState.getValue(HINGE)))
+						secondDoorPos = null;
+				}
+
+				boolean hasSecondDoorActiveSCBlock = secondDoorPos != null && (DoorActivatorUtils.hasActiveSCBlockNextTo(level, secondDoorPos) || DoorActivatorUtils.hasActiveSCBlockNextTo(level, secondDoorPos.above()));
+				boolean shouldBeOpen = hasActiveSCBlock != hasSecondDoorActiveSCBlock || hasActiveSCBlock;
+
+				if (shouldBeOpen != firstDoorState.getValue(OPEN))
+					setDoorState(level, firstDoorPos, firstDoorState, shouldBeOpen);
+
+				if (secondDoorPos != null && shouldBeOpen != secondDoorState.getValue(OPEN))
+					setDoorState(level, secondDoorPos, secondDoorState, shouldBeOpen);
+			}
+		}
+	}
+
+	private void setDoorState(Level level, BlockPos pos, BlockState state, boolean open) {
+		level.setBlock(pos, state.setValue(OPEN, open).setValue(POWERED, open), 10);
+		BlockState aboveState = level.getBlockState(pos.above());
+		if (aboveState.getBlock() == this && aboveState.getValue(HALF) == DoubleBlockHalf.UPPER)
+			level.setBlock(pos.above(), aboveState.setValue(OPEN, open).setValue(POWERED, open), 10);
+		level.playSound(null, pos, open ? type().doorOpen() : type().doorClose(), SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.gameEvent(null, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
 	}
 
 	@Override
