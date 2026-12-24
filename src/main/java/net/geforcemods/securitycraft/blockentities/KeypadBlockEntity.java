@@ -71,14 +71,7 @@ public class KeypadBlockEntity extends CustomizableBlockEntity implements Passco
 
 	/** The block state this keypad is disguised as (from an enabled disguise module), or null. */
 	public BlockState getDisguisedState() {
-		if (isModuleEnabled(ModuleType.DISGUISE)) {
-			net.minecraft.world.level.block.Block addon = net.geforcemods.securitycraft.items.ModuleItem.getBlockAddon(getModule(ModuleType.DISGUISE));
-
-			if (addon != null && addon != SCContent.KEYPAD)
-				return addon.defaultBlockState();
-		}
-
-		return null;
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
 	}
 
 	@Override
