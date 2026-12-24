@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "minecraft:prismarine_shard",
-    "Q": "minecraft:quartz"
+    "C": "#c:gems/prismarine",
+    "Q": "#c:gems/quartz"
   },
   "pattern": [
     "CQC",
@@ -13,6 +13,5 @@
   "result": {
     "count": 9,
     "id": "securitycraft:crystal_quartz_item"
-  },
-  "show_notification": true
+  }
 }

@@ -1,17 +1,17 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "misc",
-	"group": "securitycraft:keycards",
-	"pattern": [
-		"III",
-		"SSS"
-	],
-	"key": {
-		"I": "minecraft:iron_ingot",
-		"S": "minecraft:purple_dye"
-	},
-	"result": {
-		"id": "securitycraft:keycard_lv5",
-		"count": 1
-	}
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "securitycraft:keycards",
+  "key": {
+    "I": "#c:ingots/iron",
+    "S": "#c:dyes/purple"
+  },
+  "pattern": [
+    "III",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "securitycraft:keycard_lv5"
+  }
 }
