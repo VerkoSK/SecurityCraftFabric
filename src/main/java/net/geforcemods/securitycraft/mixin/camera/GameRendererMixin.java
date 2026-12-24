@@ -9,11 +9,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 
+import net.geforcemods.securitycraft.blockentities.SecurityCameraBlockEntity;
 import net.geforcemods.securitycraft.entity.camera.FrameFeedHandler;
+import net.geforcemods.securitycraft.entity.camera.SecurityCamera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
 
 @Mixin(value = GameRenderer.class, priority = 1100)
 public class GameRendererMixin {
@@ -39,5 +45,22 @@ public class GameRendererMixin {
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;tryTakeScreenshotIfNeeded()V"))
 	private void securitycraft$afterLevelRendering(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
 		FrameFeedHandler.captureFrameFeeds(deltaTracker);
+	}
+
+	/**
+	 * Renders the camera tint if a lens is installed. This cannot be done in a standard overlay, as the tint needs to exist even
+	 * when the GUI is hidden with F1
+	 */
+	@Inject(method = "extractGui", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
+	private void securitycraft$renderCameraTint(DeltaTracker deltaTracker, boolean shouldRenderLevel, boolean resourcesLoaded, CallbackInfo ci, @Local GuiGraphicsExtractor guiGraphics) {
+		if (minecraft.getCameraEntity() instanceof SecurityCamera) {
+			if (!(minecraft.level.getBlockEntity(minecraft.getCameraEntity().blockPosition()) instanceof SecurityCameraBlockEntity be))
+				return;
+
+			ItemStack lens = be.getLensContainer().getItem(0);
+
+			if (lens.has(DataComponents.DYED_COLOR))
+				guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), lens.get(DataComponents.DYED_COLOR).rgb() + (be.getOpacity() << 24));
+		}
 	}
 }
