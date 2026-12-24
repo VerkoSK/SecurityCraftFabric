@@ -37,12 +37,12 @@ public class SentryRenderer extends EntityRenderer<Sentry, SentryRenderState> {
 		pose.scale(scale, scale, scale);
 		pose.translate(0.0D, 1.5D, 0.0D);
 		pose.scale(-1, -1, 1); //rotate model rightside up
-		collector.submitModelPart(model.base, pose, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, -1, null, state.outlineColor);
+		collector.submitModelPart(model.base, pose, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null, -1, null, state.outlineColor);
 		pose.mulPose(Axis.YP.rotationDegrees(state.headRotation));
 		pose.translate(0.0F, state.headY, 0.0F);
 
 		for (ModelPart part : model.headPartList) {
-			collector.submitModelPart(part, pose, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, -1, null, state.outlineColor);
+			collector.submitModelPart(part, pose, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null, -1, null, state.outlineColor);
 		}
 
 		pose.popPose();

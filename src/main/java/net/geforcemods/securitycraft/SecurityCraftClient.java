@@ -386,7 +386,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.OpenRiftStabilizerScreenPayload.TYPE, (payload, context) -> context.client().execute(() -> {
 			Minecraft mc = context.client();
 			if (mc.level != null && mc.level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity be)
-				mc.setScreen(new net.geforcemods.securitycraft.screen.RiftStabilizerScreen(be));
+				mc.setScreenAndShow(new net.geforcemods.securitycraft.screen.RiftStabilizerScreen(be));
 		}));
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.OpenSRATScreenPayload.TYPE, (payload, context) -> context.client().execute(() -> {
 			Minecraft mc = context.client();
@@ -395,7 +395,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 				net.minecraft.world.item.ItemStack stack = net.geforcemods.securitycraft.util.PlayerUtils.getItemStackFromAnyHand(mc.player, SCContent.REMOTE_ACCESS_SENTRY);
 
 				if (!stack.isEmpty())
-					mc.setScreen(new net.geforcemods.securitycraft.screen.SentryRemoteAccessToolScreen(stack));
+					mc.setScreenAndShow(new net.geforcemods.securitycraft.screen.SentryRemoteAccessToolScreen(stack));
 			}
 		}));
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.SetTrophySystemTargetPayload.TYPE, (payload, context) -> context.client().execute(() -> {
