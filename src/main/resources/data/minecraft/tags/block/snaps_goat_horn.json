@@ -13,7 +13,8 @@
 		"securitycraft:iron_mine",
 		"securitycraft:coal_mine",
 		"securitycraft:copper_mine",
-		"securitycraft:emerald_mine"
+		"securitycraft:emerald_mine",
+		"securitycraft:reinforced_pale_oak_log"
 	],
 	"replace": false
 }
