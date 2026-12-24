@@ -3,14 +3,14 @@
   "category": "redstone",
   "key": {
     "C": "#securitycraft:reinforced/cobblestone",
-    "S": "minecraft:stick"
+    "S": "#c:rods/wooden"
   },
   "pattern": [
     "S",
     "C"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_lever"
-  },
-  "show_notification": true
+  }
 }

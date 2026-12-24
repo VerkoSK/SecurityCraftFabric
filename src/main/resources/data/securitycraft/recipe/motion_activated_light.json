@@ -4,7 +4,7 @@
   "key": {
     "L": "minecraft:redstone_lamp",
     "R": "securitycraft:portable_radar",
-    "S": "minecraft:stick"
+    "S": "#c:rods/wooden"
   },
   "pattern": [
     "L",
@@ -12,7 +12,7 @@
     "S"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:motion_activated_light"
-  },
-  "show_notification": true
+  }
 }

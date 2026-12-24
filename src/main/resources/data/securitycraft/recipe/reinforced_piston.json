@@ -3,9 +3,9 @@
   "category": "redstone",
   "key": {
     "C": "securitycraft:reinforced_cobblestone",
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/iron",
     "P": "#securitycraft:reinforced/planks",
-    "R": "minecraft:redstone"
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     "PPP",
@@ -13,7 +13,7 @@
     "CRC"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_piston"
-  },
-  "show_notification": true
+  }
 }

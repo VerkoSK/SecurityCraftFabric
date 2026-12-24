@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "G": "securitycraft:reinforced_glowstone",
-    "R": "minecraft:redstone"
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     " R ",
@@ -11,7 +11,7 @@
     " R "
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_redstone_lamp"
-  },
-  "show_notification": true
+  }
 }
