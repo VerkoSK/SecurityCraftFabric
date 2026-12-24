@@ -31,6 +31,25 @@ public class SecurityCraftClient implements ClientModInitializer {
 	public static final net.minecraft.client.model.geom.ModelLayerLocation SECURITY_CAMERA_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("security_camera"), "main");
 	public static final net.minecraft.client.model.geom.ModelLayerLocation BULLET_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("bullet"), "main");
 	public static final net.minecraft.client.model.geom.ModelLayerLocation SENTRY_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("sentry"), "main");
+	public static final net.geforcemods.securitycraft.util.BlockEntityRenderDelegate DISGUISED_BLOCK_RENDER_DELEGATE = new net.geforcemods.securitycraft.util.BlockEntityRenderDelegate();
+	public static final net.geforcemods.securitycraft.util.BlockEntityRenderDelegate PROJECTOR_RENDER_DELEGATE = new net.geforcemods.securitycraft.util.BlockEntityRenderDelegate();
+
+	public static void putDisguisedRenderDelegate(net.minecraft.world.level.block.entity.BlockEntity be, net.minecraft.world.level.block.state.BlockState state) {
+		DISGUISED_BLOCK_RENDER_DELEGATE.putDelegateFor(be, state);
+	}
+
+	public static void removeDisguisedRenderDelegate(net.minecraft.world.level.block.entity.BlockEntity be) {
+		DISGUISED_BLOCK_RENDER_DELEGATE.removeDelegateOf(be);
+	}
+
+	public static void putProjectorRenderDelegate(net.minecraft.world.level.block.entity.BlockEntity be, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.item.ItemStack stack) {
+		PROJECTOR_RENDER_DELEGATE.putDelegateFor(be, state, stack);
+	}
+
+	public static void removeProjectorRenderDelegate(net.minecraft.world.level.block.entity.BlockEntity be) {
+		PROJECTOR_RENDER_DELEGATE.removeDelegateOf(be);
+	}
+
 	public static final net.minecraft.client.model.geom.ModelLayerLocation IMS_BOMB_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("ims_bomb"), "main");
 
 	private static final Component REDSTONE_NOTE = Component.translatable("gui.securitycraft:camera.toggleRedstoneNote");
