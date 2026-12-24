@@ -1,13 +1,18 @@
 package net.geforcemods.securitycraft.compat.jade;
 
+import java.util.Optional;
+
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.geforcemods.securitycraft.SecurityCraftClient;
+import net.geforcemods.securitycraft.util.IBlockMine;
+import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.blocks.FakeLavaBlock;
 import net.geforcemods.securitycraft.blocks.FakeWaterBlock;
 import net.geforcemods.securitycraft.compat.IOverlayDisplay;
+import net.geforcemods.securitycraft.entity.sentry.Sentry;
 import net.geforcemods.securitycraft.misc.ContainerLockData;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.util.PlayerUtils;
@@ -20,13 +25,18 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.IWailaClientRegistration;
@@ -64,6 +74,7 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 		registration.addConfig(SHOW_MODULES, true);
 		registration.addConfig(SHOW_CUSTOM_NAME, true);
 		registration.registerBlockComponent(this, Block.class);
+		registration.registerEntityComponent(EntityInfo.INSTANCE, Sentry.class);
 
 		// Suppress Jade tooltips when viewing through a security camera
 		registration.addBeforeRenderCallback((tooltip, rect, guiGraphics, accessor) -> SecurityCraftClient.isPlayerMountedOnCamera());
@@ -73,6 +84,10 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 
 			if (accessor instanceof BlockAccessor blockAccessor) {
 				Block block = blockAccessor.getBlock();
+				Optional<BlockState> disguisedBlockState = IDisguisable.getShownState(blockAccessor.getBlockEntity());
+
+				if (disguisedBlockState.isPresent())
+					return registration.blockAccessor().from(blockAccessor).fakeBlock(new ItemStack(disguisedBlockState.get().getBlock())).build();
 
 				if (block instanceof IOverlayDisplay overlayDisplay) {
 					Level level = blockAccessor.getLevel();
@@ -121,15 +136,40 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 		}
 
 		BlockEntity be = accessor.getBlockEntity();
+		Block block = accessor.getBlock();
 
 		if (be == null)
 			return;
 
-		if (be instanceof IOwnable ownable && config.get(SHOW_OWNER))
+		//a disguised block must not give itself away, so it only shows what the block it is disguised as would show
+		Optional<BlockState> disguisedBlockState = IDisguisable.getShownState(be);
+
+		if (disguisedBlockState.isPresent()) {
+			BlockState disguisedState = disguisedBlockState.get();
+
+			block = disguisedState.getBlock();
+
+			if (block instanceof EntityBlock entityBlock && !(block instanceof IDisguisable) && entityBlock.newBlockEntity(accessor.getPosition(), disguisedState) instanceof IOwnable)
+				addOwnerInfo(tooltip, be, config);
+
+			if (!(block instanceof IOverlayDisplay display) || !display.shouldShowSCInfo(accessor.getLevel(), accessor.getBlockState(), accessor.getPosition()))
+				return;
+		}
+
+		if (!(block instanceof IBlockMine))
+			addOwnerModuleNameInfo(tooltip, be, accessor.getPlayer(), config);
+	}
+
+	private static void addOwnerInfo(ITooltip tooltip, Object obj, IPluginConfig config) {
+		if (obj instanceof IOwnable ownable && config.get(SHOW_OWNER))
 			tooltip.add(Utils.localize("waila.securitycraft:owner", PlayerUtils.getOwnerComponent(ownable.getOwner())).withStyle(ChatFormatting.GRAY));
+	}
+
+	private static void addOwnerModuleNameInfo(ITooltip tooltip, Object obj, Player player, IPluginConfig config) {
+		addOwnerInfo(tooltip, obj, config);
 
 		//an ownable block only lists its modules to its owner, everything else always lists them
-		if (be instanceof IModuleInventory inv && config.get(SHOW_MODULES) && !inv.getInsertedModules().isEmpty() && (!(be instanceof IOwnable ownable) || ownable.isOwnedBy(accessor.getPlayer()))) {
+		if (obj instanceof IModuleInventory inv && config.get(SHOW_MODULES) && !inv.getInsertedModules().isEmpty() && (!(obj instanceof IOwnable ownable) || ownable.isOwnedBy(player))) {
 			tooltip.add(Utils.localize("waila.securitycraft:equipped").withStyle(ChatFormatting.GRAY));
 
 			for (ModuleType module : inv.getInsertedModules()) {
@@ -144,7 +184,7 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 			}
 		}
 
-		if (config.get(SHOW_CUSTOM_NAME) && be instanceof Nameable nameable && nameable.hasCustomName()) {
+		if (config.get(SHOW_CUSTOM_NAME) && obj instanceof Nameable nameable && nameable.hasCustomName()) {
 			Component name = nameable.getCustomName();
 
 			tooltip.add(Utils.localize("waila.securitycraft:customName", name == null ? Component.empty() : name).withStyle(ChatFormatting.GRAY));
@@ -154,5 +194,50 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 	@Override
 	public ResourceLocation getUid() {
 		return ID;
+	}
+
+	/** Shows the owner, the modules (to the owner only) and the mode of a Sentry. */
+	public static final class EntityInfo implements IEntityComponentProvider {
+		public static final EntityInfo INSTANCE = new EntityInfo();
+		private static final ResourceLocation ENTITY_ID = ResourceLocation.fromNamespaceAndPath(SecurityCraft.MODID, "entity_info");
+
+		@Override
+		public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
+			if (!(accessor.getEntity() instanceof Sentry sentry))
+				return;
+
+			Sentry.SentryMode mode = sentry.getMode();
+
+			addOwnerInfo(tooltip, sentry, config);
+
+			if (config.get(SHOW_MODULES) && sentry.isOwnedBy(accessor.getPlayer()) && (!sentry.getAllowlistModule().isEmpty() || !sentry.getDisguiseModule().isEmpty() || sentry.hasSpeedModule())) {
+				tooltip.add(Utils.localize("waila.securitycraft:equipped").withStyle(ChatFormatting.GRAY));
+
+				if (!sentry.getAllowlistModule().isEmpty())
+					addModule(tooltip, ModuleType.ALLOWLIST);
+
+				if (!sentry.getDisguiseModule().isEmpty())
+					addModule(tooltip, ModuleType.DISGUISE);
+
+				if (sentry.hasSpeedModule())
+					addModule(tooltip, ModuleType.SPEED);
+			}
+
+			MutableComponent modeDescription = Utils.localize(mode.getModeKey());
+
+			if (mode != Sentry.SentryMode.IDLE)
+				modeDescription.append("- ").append(Utils.localize(mode.getTargetKey()));
+
+			tooltip.add(modeDescription.withStyle(ChatFormatting.GRAY));
+		}
+
+		private static void addModule(ITooltip tooltip, ModuleType module) {
+			tooltip.add(Component.literal("- ").append(Component.translatable(module.getTranslationKey())).withStyle(ChatFormatting.GRAY));
+		}
+
+		@Override
+		public ResourceLocation getUid() {
+			return ENTITY_ID;
+		}
 	}
 }
