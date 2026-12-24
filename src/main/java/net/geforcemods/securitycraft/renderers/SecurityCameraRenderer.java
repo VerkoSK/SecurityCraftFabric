@@ -49,14 +49,16 @@ public class SecurityCameraRenderer implements BlockEntityRenderer<SecurityCamer
 	@Override
 	public void extractRenderState(SecurityCameraBlockEntity be, SecurityCameraRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
 		BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPos, crumblingOverlay);
-		if (FrameFeedHandler.amIBeingCaptured(be) || (PlayerUtils.isPlayerMountedOnCamera(Minecraft.getInstance().player) && Minecraft.getInstance().getCameraEntity().blockPosition().equals(be.getBlockPos())) || be.isDown()) {
+		state.disguiseRenderState = SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.tryExtractFromDelegate(be, partialTicks, cameraPos, crumblingOverlay);
+		if (FrameFeedHandler.amIBeingCaptured(be) || (PlayerUtils.isPlayerMountedOnCamera(Minecraft.getInstance().player) && Minecraft.getInstance().getCameraEntity().blockPosition().equals(be.getBlockPos()))) {
 			state.shouldSkip = true;
 			return;
 		}
 
 		state.shouldSkip = false;
+		state.isDown = be.isDown();
 		state.isDisguised = be.isModuleEnabled(ModuleType.DISGUISE);
-		if (!state.isDisguised) {
+		if (!state.isDown && !state.isDisguised) {
 			BlockState blockState = be.getBlockState();
 			if (blockState.getBlock() == SCContent.SECURITY_CAMERA)
 				state.facing = blockState.getValue(SecurityCameraBlock.FACING);
@@ -79,7 +81,12 @@ public class SecurityCameraRenderer implements BlockEntityRenderer<SecurityCamer
 
 	@Override
 	public void submit(SecurityCameraRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-		if (state.shouldSkip || state.isDisguised)
+		if (state.shouldSkip)
+			return;
+
+		SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.trySubmitDelegate(state.disguiseRenderState, pose, collector, camera);
+
+		if (state.isDown || state.isDisguised)
 			return;
 
 		pose.pushPose();

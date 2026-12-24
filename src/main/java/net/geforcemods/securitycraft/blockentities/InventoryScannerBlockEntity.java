@@ -369,15 +369,19 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 	private void onInsertDisguiseModule(BlockEntity be, ItemStack stack) {
 		if (!be.getLevel().isClientSide())
 			be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
-		else
+		else {
+			net.geforcemods.securitycraft.SecurityCraftClient.putDisguisedRenderDelegate(be, net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockStateFromStack(stack).orElse(null));
 			ClientUtils.recompileChunk(be.getBlockPos());
+		}
 	}
 
 	private void onRemoveDisguiseModule(BlockEntity be) {
 		if (!be.getLevel().isClientSide())
 			be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
-		else
+		else {
+			net.geforcemods.securitycraft.SecurityCraftClient.removeDisguisedRenderDelegate(be);
 			ClientUtils.recompileChunk(be.getBlockPos());
+		}
 	}
 
 	@Override
