@@ -25,7 +25,7 @@ public class GameRendererMixin {
 	/**
 	 * Makes sure distortion effects are not rendered in camera feeds
 	 */
-	@WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;lerp(FFF)F", ordinal = 2))
+	@WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;lerp(FFF)F"))
 	private float securitycraft$disableFeedDistortion(float delta, float start, float end, Operation<Float> original) {
 		if (FrameFeedHandler.isCapturingCamera())
 			return 0.0F;
@@ -36,7 +36,7 @@ public class GameRendererMixin {
 	/**
 	 * Sets the correct fog distance for rendering a frame feed
 	 */
-	@ModifyArg(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;setupFog(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lnet/minecraft/client/renderer/fog/FogData;"), index = 1)
+	@ModifyArg(method = "extractCamera", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;setupFog(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lnet/minecraft/client/renderer/fog/FogData;"), index = 1)
 	private int securitycraft$modifyFogRenderDistance(int renderDistanceChunks) {
 		if (FrameFeedHandler.isCapturingCamera())
 			return FrameFeedHandler.getFrameFeedViewDistance(null);

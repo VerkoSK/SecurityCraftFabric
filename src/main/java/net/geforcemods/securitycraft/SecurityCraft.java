@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -160,13 +160,13 @@ public class SecurityCraft implements ModInitializer {
 
 			if (other != null) {
 				boolean isFirst = ChestBlock.getBlockType(be.getBlockState()) == DoubleBlockCombiner.BlockType.FIRST;
-				InventoryStorage first = InventoryStorage.of(isFirst ? be : other, side);
-				InventoryStorage second = InventoryStorage.of(isFirst ? other : be, side);
+				ContainerStorage first = ContainerStorage.of(isFirst ? be : other, side);
+				ContainerStorage second = ContainerStorage.of(isFirst ? other : be, side);
 
 				storage = new CombinedSlottedStorage<>(List.of(first, second));
 			}
 			else
-				storage = InventoryStorage.of(be, side);
+				storage = ContainerStorage.of(be, side);
 
 			return BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? storage : FilteringStorage.insertOnlyOf(storage);
 		}, SCContent.KEYPAD_CHEST_BLOCK_ENTITY);
@@ -181,14 +181,14 @@ public class SecurityCraft implements ModInitializer {
 		registerProtectedContainerStorage(SCContent.REINFORCED_HOPPER_BLOCK_ENTITY, be -> be);
 
 		// Inventory Scanner: extract-only from storage slots (10+) if allowed, empty otherwise
-		ItemStorage.SIDED.registerForBlockEntity((be, side) -> BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? FilteringStorage.extractOnlyOf(InventoryStorage.of(be, side)) : Storage.empty(), SCContent.INVENTORY_SCANNER_BLOCK_ENTITY);
+		ItemStorage.SIDED.registerForBlockEntity((be, side) -> BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? FilteringStorage.extractOnlyOf(ContainerStorage.of(be, side)) : Storage.empty(), SCContent.INVENTORY_SCANNER_BLOCK_ENTITY);
 
 		// Secure Trading Station: only exposed when Storage Module is installed
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> {
 			if (!be.isModuleEnabled(ModuleType.STORAGE))
 				return null;
 
-			Storage<ItemVariant> storage = InventoryStorage.of(be, side);
+			Storage<ItemVariant> storage = ContainerStorage.of(be, side);
 
 			return BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? storage : FilteringStorage.insertOnlyOf(storage);
 		}, SCContent.SECURE_TRADING_STATION_BLOCK_ENTITY);
@@ -196,7 +196,7 @@ public class SecurityCraft implements ModInitializer {
 
 	private static <T extends BlockEntity & IOwnable> void registerProtectedContainerStorage(BlockEntityType<T> type, Function<T, Container> containerGetter) {
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> {
-			Storage<ItemVariant> storage = InventoryStorage.of(containerGetter.apply(be), side);
+			Storage<ItemVariant> storage = ContainerStorage.of(containerGetter.apply(be), side);
 
 			return BlockUtils.isAllowedToExtractFromProtectedObject(side, be) ? storage : FilteringStorage.insertOnlyOf(storage);
 		}, type);

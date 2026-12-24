@@ -5,14 +5,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.mojang.blaze3d.vertex.Tesselator;
-
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.geforcemods.securitycraft.util.IToggleableEntries;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -81,13 +79,13 @@ public class ToggleScrollList<T> extends ScrollPanel {
 	}
 
 	@Override
-	protected void drawBackground(GuiGraphics guiGraphics, Tesselator tess, float partialTick) {
-		guiGraphics.fillGradient(left, top, right, bottom, 0xC0101010, 0xD0101010);
+	protected void drawBackground(GuiGraphicsExtractor extractor, float partialTick) {
+		extractor.fillGradient(left, top, right, bottom, 0xC0101010, 0xD0101010);
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-		super.render(guiGraphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
 
 		int baseY = top + border - (int) scrollDistance;
 		int mouseListY = (int) (mouseY - top + scrollDistance - (border / 2));
@@ -98,12 +96,12 @@ public class ToggleScrollList<T> extends ScrollPanel {
 			int comparatorOutput = be.getComparatorOutputFunction().applyAsInt(orderedFilterList.get(slotIndex));
 
 			if (comparatorOutput > 0)
-				guiGraphics.setTooltipForNextFrame(mc.font, Component.translatable("gui.securitycraft:toggleList.comparatorOutput", comparatorOutput), right - 8, slotBottom);
+				extractor.setTooltipForNextFrame(mc.font, Component.translatable("gui.securitycraft:toggleList.comparatorOutput", comparatorOutput), right - 8, slotBottom);
 		}
 	}
 
 	@Override
-	protected void drawPanel(GuiGraphics guiGraphics, int entryRight, int relativeY, Tesselator tesselator, int mouseX, int mouseY) {
+	protected void drawPanel(GuiGraphicsExtractor extractor, int entryRight, int relativeY, int mouseX, int mouseY) {
 		Font font = Minecraft.getInstance().font;
 		int baseY = top + border - (int) scrollDistance;
 		int slotBuffer = SLOT_HEIGHT - 4;
@@ -116,8 +114,8 @@ public class ToggleScrollList<T> extends ScrollPanel {
 			int max = entryRight - 6; //6 is the width of the scrollbar
 			int slotTop = baseY + slotIndex * SLOT_HEIGHT;
 
-			guiGraphics.fill(min, slotTop - 2, max, slotTop + slotBuffer + 2, 0xFF808080);
-			guiGraphics.fill(min + 1, slotTop - 1, max - 1, slotTop + slotBuffer + 1, 0xFF000000);
+			extractor.fill(min, slotTop - 2, max, slotTop + slotBuffer + 2, 0xFF808080);
+			extractor.fill(min + 1, slotTop - 1, max - 1, slotTop + slotBuffer + 1, 0xFF000000);
 		}
 
 		int i = 0;
@@ -127,8 +125,8 @@ public class ToggleScrollList<T> extends ScrollPanel {
 			Component name = typeNames.computeIfAbsent(type, t -> Utils.localize(t == be.getDefaultType() ? be.getDefaultTypeName() : t.toString()));
 			int yStart = relativeY + (SLOT_HEIGHT * i);
 
-			guiGraphics.drawString(font, name, left + width / 2 - font.width(name) / 2, yStart, 0xFFC6C6C6, false);
-			guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, be.getFilter(type) ? CONFIRM_SPRITE : CANCEL_SPRITE, left + 1, yStart - 3, 12, 12);
+			extractor.text(font, name, left + width / 2 - font.width(name) / 2, yStart, 0xFFC6C6C6, false);
+			extractor.blitSprite(RenderPipelines.GUI_TEXTURED, be.getFilter(type) ? CONFIRM_SPRITE : CANCEL_SPRITE, left + 1, yStart - 3, 12, 12);
 			i++;
 		}
 	}

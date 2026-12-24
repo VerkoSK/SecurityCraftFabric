@@ -48,6 +48,11 @@ public class ClientUtils {
 		Minecraft.getInstance().levelRenderer.allChanged();
 	}
 
+	/** Forces a single block's chunk section to rebuild. */
+	public static void recompileChunk(net.minecraft.core.BlockPos pos) {
+		Minecraft.getInstance().levelRenderer.setBlocksDirty(pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ());
+	}
+
 	public static void closePlayerScreen() {
 		if (Minecraft.getInstance().player != null)
 			Minecraft.getInstance().player.closeContainer();
