@@ -6,6 +6,8 @@ import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -24,17 +27,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The reinforced counterpart of vanilla's dispenser. {@code dispenseFrom} is inherited unchanged from
- * {@link DispenserBlock} - it reads the block entity through {@code BlockSourceImpl#getEntity()}, which
- * resolves generically, so it keeps dispensing correctly once that block entity is a
- * {@link ReinforcedDispenserBlockEntity}. Upstream reimplements it only to route through Forge's
- * {@code VanillaInventoryCodeHooks}, which doesn't exist on Fabric; without it, vanilla's own method already
- * does exactly what upstream's override did.
+ * The reinforced counterpart of vanilla's dispenser. Vanilla's own {@code dispenseFrom} only accepts a block entity of
+ * vanilla's dispenser type, so it is reimplemented here for the {@link ReinforcedDispenserBlockEntity}, like upstream does.
  *
  * <p>The waterlogging support here (the {@code WATERLOGGED} property, {@link SimpleWaterloggedBlock}) is
  * genuinely upstream's own addition to the reinforced dispenser (vanilla's dispenser can't be waterlogged),
@@ -85,6 +85,25 @@ public class ReinforcedDispenserBlock extends DispenserBlock implements IReinfor
 		}
 
 		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+	}
+
+	@Override
+	protected void dispenseFrom(ServerLevel level, BlockState state, BlockPos pos) {
+		if (level.getBlockEntity(pos) instanceof ReinforcedDispenserBlockEntity be) {
+			int randomSlot = be.getRandomSlot(level.getRandom());
+
+			if (randomSlot < 0) {
+				level.levelEvent(LevelEvent.SOUND_DISPENSER_FAIL, pos, 0);
+				level.gameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Context.of(be.getBlockState()));
+			}
+			else {
+				ItemStack dispenseStack = be.getItem(randomSlot);
+				DispenseItemBehavior dispenseBehavior = getDispenseMethod(level, dispenseStack);
+
+				if (dispenseBehavior != DispenseItemBehavior.NOOP)
+					be.setItem(randomSlot, dispenseBehavior.dispense(new BlockSource(level, pos, state, be), dispenseStack));
+			}
+		}
 	}
 
 	@Override
