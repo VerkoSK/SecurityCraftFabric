@@ -19,10 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The reinforced counterpart of vanilla's dropper. Just a thin subclass of {@link ReinforcedDispenserBlock},
- * matching upstream and vanilla's own {@code DropperBlock}/{@code DispenserBlock} relationship - the drop
- * behaviour (inserting into a facing container instead of a raw item toss) is inherited unchanged from
- * vanilla's {@code DropperBlock#dispenseFrom}, for the same reason {@code dispenseFrom} isn't overridden on
- * {@link ReinforcedDispenserBlock}: it already resolves the block entity generically.
+ * matching upstream and vanilla's own {@code DropperBlock}/{@code DispenserBlock} relationship.
  */
 public class ReinforcedDropperBlock extends ReinforcedDispenserBlock {
 	public ReinforcedDropperBlock(BlockBehaviour.Properties properties) {

@@ -34,12 +34,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * The reinforced counterpart of vanilla's dispenser. {@code dispenseFrom} is inherited unchanged from
- * {@link DispenserBlock} - it reads the block entity through {@code BlockSourceImpl#getEntity()}, which
- * resolves generically, so it keeps dispensing correctly once that block entity is a
- * {@link ReinforcedDispenserBlockEntity}. Upstream reimplements it only to route through Forge's
- * {@code VanillaInventoryCodeHooks}, which doesn't exist on Fabric; without it, vanilla's own method already
- * does exactly what upstream's override did.
+ * The reinforced counterpart of vanilla's dispenser. Vanilla looks the block entity up by its exact type, so
+ * {@link #getBlockEntityType()} has to name this block's own one.
  *
  * <p>The waterlogging support here (the {@code WATERLOGGED} property, {@link SimpleWaterloggedBlock}) is
  * genuinely upstream's own addition to the reinforced dispenser (vanilla's dispenser can't be waterlogged),
