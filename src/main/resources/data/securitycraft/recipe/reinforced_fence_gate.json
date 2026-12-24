@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "G": "#securitycraft:reinforced/wooden_fence_gates",
-    "I": "minecraft:iron_ingot"
+    "I": "#c:ingots/iron"
   },
   "pattern": [
     " I ",
@@ -11,7 +11,7 @@
     " I "
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_fence_gate"
-  },
-  "show_notification": true
+  }
 }
