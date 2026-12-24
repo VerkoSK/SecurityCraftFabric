@@ -1,0 +1,7 @@
+{
+	"replace": false,
+	"values": [
+		"securitycraft:keypad_door",
+		"securitycraft:scanner_door"
+	]
+}
