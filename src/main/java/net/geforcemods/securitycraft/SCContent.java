@@ -1221,6 +1221,7 @@ public class SCContent {
 		COPY_SENTRY_REMOTE_ACCESS_TOOL_RECIPE_SERIALIZER = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("copy_sentry_remote_access_tool_recipe"), net.geforcemods.securitycraft.recipe.SimpleCraftingRecipeSerializer.create(net.geforcemods.securitycraft.recipe.CopyPositionComponentItemRecipe::sentryRemoteAccessTool));
 		WIRE_CUTTERS = registerItem("wire_cutters", new net.geforcemods.securitycraft.items.WireCuttersItem(new Item.Properties().durability(476).setId(ResourceKey.create(Registries.ITEM, id("wire_cutters")))));
 
+		Registry.register(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, id("reinforce_item"), net.geforcemods.securitycraft.misc.ReinforceBlockDispenseBehavior.MAP_CODEC);
 		UNIVERSAL_BLOCK_REINFORCER_LVL1 = registerConverterItem("universal_block_reinforcer_lvl1", 300, true);
 		UNIVERSAL_BLOCK_REINFORCER_LVL2 = registerConverterItem("universal_block_reinforcer_lvl2", 2700, true);
 		UNIVERSAL_BLOCK_REINFORCER_LVL3 = registerConverterItem("universal_block_reinforcer_lvl3", 0, true);
@@ -1832,6 +1833,9 @@ public class SCContent {
 
 		if (durability > 0)
 			props.durability(durability);
+
+		if (reinforcing)
+			props.dispensed(ResourceKey.create(Registries.DISPENSE_BEHAVIOR, id("block_reinforcer")));
 
 		Item item = new BlockReinforcerItem(props, reinforcing);
 		Registry.register(BuiltInRegistries.ITEM, key, item);
