@@ -1,19 +1,17 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "misc",
-	"group": "securitycraft:modules",
-	"pattern": [
-		"III",
-		"IPI",
-		"ISI"
-	],
-	"key": {
-		"I": "minecraft:iron_ingot",
-		"P": "minecraft:paper",
-		"S": "minecraft:paper"
-	},
-	"result": {
-		"id": "securitycraft:whitelist_module",
-		"count": 1
-	}
+  "type": "minecraft:crafting_shaped",
+  "group": "securitycraft:modules",
+  "key": {
+    "I": "#c:ingots/iron",
+    "P": "minecraft:paper",
+    "S": "minecraft:paper"
+  },
+  "pattern": [
+    "III",
+    "IPI",
+    "ISI"
+  ],
+  "result": {
+    "id": "securitycraft:whitelist_module"
+  }
 }

@@ -1,9 +1,11 @@
 {
-	"values": [
-		"securitycraft:universal_block_modifier",
-		"securitycraft:universal_block_remover",
-		"securitycraft:universal_owner_changer",
-		"#securitycraft:modules"
-	],
-	"replace": false
+  "values": [
+    "securitycraft:universal_block_modifier",
+    "securitycraft:universal_block_remover",
+    "securitycraft:universal_owner_changer",
+    "#securitycraft:modules",
+    "securitycraft:codebreaker",
+    "securitycraft:universal_key_changer"
+  ],
+  "replace": false
 }

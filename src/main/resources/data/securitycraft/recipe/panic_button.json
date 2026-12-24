@@ -3,8 +3,8 @@
   "category": "redstone",
   "key": {
     "B": "securitycraft:reinforced_stone_button",
-    "I": "minecraft:iron_ingot",
-    "R": "minecraft:redstone"
+    "I": "#c:ingots/iron",
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     " I ",
@@ -12,8 +12,6 @@
     " R "
   ],
   "result": {
-    "count": 1,
     "id": "securitycraft:panic_button"
-  },
-  "show_notification": true
+  }
 }

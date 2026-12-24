@@ -1,16 +1,20 @@
 {
-	"replace": false,
-	"values": [
-		"securitycraft:reinforced_coarse_dirt",
-		"securitycraft:reinforced_crimson_nylium",
-		"securitycraft:reinforced_dirt",
-		"securitycraft:reinforced_grass_block",
-		"securitycraft:reinforced_moss_block",
-		"securitycraft:reinforced_mud",
-		"securitycraft:reinforced_mycelium",
-		"securitycraft:reinforced_pale_moss_block",
-		"securitycraft:reinforced_podzol",
-		"securitycraft:reinforced_rooted_dirt",
-		"securitycraft:reinforced_warped_nylium"
-	]
+  "replace": false,
+  "values": [
+    "securitycraft:reinforced_coarse_dirt",
+    "securitycraft:reinforced_crimson_nylium",
+    "securitycraft:reinforced_dirt",
+    "securitycraft:reinforced_grass_block",
+    "securitycraft:reinforced_moss_block",
+    "securitycraft:reinforced_mud",
+    "securitycraft:reinforced_mycelium",
+    "securitycraft:reinforced_pale_moss_block",
+    "securitycraft:reinforced_podzol",
+    "securitycraft:reinforced_rooted_dirt",
+    "securitycraft:reinforced_warped_nylium",
+    "#securitycraft:reinforced/dirt",
+    "#securitycraft:reinforced/mud",
+    "#securitycraft:reinforced/moss_blocks",
+    "#securitycraft:reinforced/grass_blocks"
+  ]
 }
