@@ -6,13 +6,13 @@
       "item": "securitycraft:reinforced_iron_bars"
     },
     "G": {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:gold_ingots"
     },
     "I": {
       "item": "securitycraft:reinforced_iron_block"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:redstone_dusts"
     }
   },
   "pattern": [

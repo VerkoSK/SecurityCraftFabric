@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:redstone"
-            ]
+            "tag": "c:redstone_dusts"
           }
         ]
       },
@@ -26,10 +24,10 @@
       "has_the_recipe"
     ]
   ],
+  "sends_telemetry_event": false,
   "rewards": {
     "recipes": [
       "securitycraft:portable_radar"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }

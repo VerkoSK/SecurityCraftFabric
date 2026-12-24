@@ -1,11 +1,21 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "misc",
-	"group": "securitycraft:keycards",
-	"pattern": ["III", "SSS"],
-	"key": {
-		"I": { "item": "minecraft:iron_ingot" },
-		"S": { "item": "minecraft:gold_ingot" }
-	},
-	"result": { "item": "securitycraft:keycard_lv1", "count": 1 }
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "securitycraft:keycards",
+  "key": {
+    "I": {
+      "tag": "c:iron_ingots"
+    },
+    "S": {
+      "tag": "c:gold_ingots"
+    }
+  },
+  "pattern": [
+    "III",
+    "SSS"
+  ],
+  "result": {
+    "item": "securitycraft:keycard_lv1"
+  },
+  "show_notification": true
 }

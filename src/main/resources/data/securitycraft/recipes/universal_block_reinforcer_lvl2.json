@@ -1,14 +1,31 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "equipment",
-	"group": "securitycraft:universal_block_reinforcer",
-	"pattern": [" DG", "RLD", "SR "],
-	"key": {
-		"D": { "item": "securitycraft:reinforced_diamond_block" },
-		"G": { "item": "securitycraft:reinforced_black_stained_glass" },
-		"R": { "item": "minecraft:redstone" },
-		"L": { "item": "securitycraft:laser_block" },
-		"S": { "item": "minecraft:stick" }
-	},
-	"result": { "item": "securitycraft:universal_block_reinforcer_lvl2", "count": 1 }
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "securitycraft:universal_block_reinforcer",
+  "key": {
+    "D": {
+      "item": "securitycraft:reinforced_diamond_block"
+    },
+    "G": {
+      "item": "securitycraft:reinforced_black_stained_glass"
+    },
+    "L": {
+      "item": "securitycraft:laser_block"
+    },
+    "R": {
+      "tag": "c:redstone_dusts"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    " DG",
+    "RLD",
+    "SR "
+  ],
+  "result": {
+    "item": "securitycraft:universal_block_reinforcer_lvl2"
+  },
+  "show_notification": true
 }

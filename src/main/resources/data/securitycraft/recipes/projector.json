@@ -6,7 +6,7 @@
       "item": "securitycraft:reinforced_iron_block"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
     },
     "L": {
       "item": "securitycraft:reinforced_redstone_lamp"

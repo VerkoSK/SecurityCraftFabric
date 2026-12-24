@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
     },
     "L": {
       "item": "securitycraft:username_logger"

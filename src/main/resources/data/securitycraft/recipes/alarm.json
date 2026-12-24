@@ -9,7 +9,7 @@
       "item": "minecraft:note_block"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:redstone_dusts"
     }
   },
   "pattern": [

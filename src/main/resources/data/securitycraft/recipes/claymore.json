@@ -12,7 +12,7 @@
       "item": "minecraft:tripwire_hook"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:redstone_dusts"
     },
     "S": {
       "item": "minecraft:string"

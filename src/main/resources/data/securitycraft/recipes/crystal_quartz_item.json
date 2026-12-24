@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "minecraft:prismarine_shard"
+      "item": "minecraft:prismarine_crystals"
     },
     "Q": {
-      "item": "minecraft:quartz"
+      "tag": "c:quartz"
     }
   },
   "pattern": [

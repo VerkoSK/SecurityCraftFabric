@@ -3,24 +3,25 @@
   "category": "misc",
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
     },
-    "O": {
-      "item": "securitycraft:reinforced_obsidian"
+    "L": {
+      "tag": "securitycraft:reinforced/stone_pressure_plates"
     },
     "P": {
-      "item": "minecraft:ender_pearl"
+      "item": "securitycraft:reinforced_piston"
     },
     "R": {
-      "item": "minecraft:redstone_block"
+      "tag": "c:redstone_dusts"
     }
   },
   "pattern": [
-    "III",
-    "RPR",
-    "OOO"
+    "ILI",
+    "R R",
+    "IPI"
   ],
   "result": {
+    "count": 2,
     "item": "securitycraft:floor_trap"
   },
   "show_notification": true

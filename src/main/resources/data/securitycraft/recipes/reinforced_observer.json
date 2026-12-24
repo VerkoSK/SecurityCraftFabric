@@ -6,10 +6,10 @@
       "item": "securitycraft:reinforced_cobblestone"
     },
     "Q": {
-      "item": "minecraft:quartz"
+      "tag": "c:quartz"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:redstone_dusts"
     }
   },
   "pattern": [

@@ -2,23 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "C": {
+      "item": "minecraft:chorus_fruit"
+    },
+    "D": {
+      "item": "securitycraft:reinforced_diamond_block"
+    },
     "E": {
       "item": "minecraft:ender_eye"
     },
-    "O": {
-      "item": "securitycraft:reinforced_obsidian"
+    "G": {
+      "tag": "c:gold_ingots"
     },
-    "P": {
-      "tag": "securitycraft:reinforced/stone_pressure_plates"
-    },
-    "S": {
-      "tag": "securitycraft:reinforced/stone_crafting_materials"
+    "I": {
+      "item": "securitycraft:reinforced_iron_block"
     }
   },
   "pattern": [
-    " P ",
-    "SES",
-    "OOO"
+    "GEG",
+    "CDC",
+    "III"
   ],
   "result": {
     "item": "securitycraft:rift_stabilizer"

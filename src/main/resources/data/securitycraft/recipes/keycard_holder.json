@@ -1,11 +1,23 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "redstone",
-	"pattern": ["IHI", "LIL"],
-	"key": {
-		"I": { "item": "minecraft:iron_ingot" },
-		"H": { "item": "securitycraft:reinforced_hopper" },
-		"L": { "item": "minecraft:leather" }
-	},
-	"result": { "item": "securitycraft:keycard_holder", "count": 1 }
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "H": {
+      "item": "securitycraft:reinforced_hopper"
+    },
+    "I": {
+      "tag": "c:iron_ingots"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    "IHI",
+    "LIL"
+  ],
+  "result": {
+    "item": "securitycraft:keycard_holder"
+  },
+  "show_notification": true
 }

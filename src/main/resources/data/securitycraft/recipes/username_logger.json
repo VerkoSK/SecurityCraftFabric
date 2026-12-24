@@ -6,7 +6,7 @@
       "item": "securitycraft:portable_radar"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:redstone_dusts"
     },
     "S": {
       "tag": "securitycraft:reinforced/stone_crafting_materials"

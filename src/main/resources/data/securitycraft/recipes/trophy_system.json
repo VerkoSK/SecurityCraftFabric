@@ -5,17 +5,17 @@
     "B": {
       "item": "securitycraft:reinforced_iron_block"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
     "S": {
+      "item": "minecraft:stick"
+    },
+    "T": {
       "item": "securitycraft:sentry"
     }
   },
   "pattern": [
-    " S ",
+    " T ",
     " B ",
-    "III"
+    "S S"
   ],
   "result": {
     "item": "securitycraft:trophy_system"

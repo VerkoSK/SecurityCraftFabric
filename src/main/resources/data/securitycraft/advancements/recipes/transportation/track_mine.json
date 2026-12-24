@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:iron_ingot"
-            ]
+            "tag": "c:iron_ingots"
           }
         ]
       },
@@ -26,10 +24,10 @@
       "has_the_recipe"
     ]
   ],
+  "sends_telemetry_event": false,
   "rewards": {
     "recipes": [
       "securitycraft:track_mine"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }

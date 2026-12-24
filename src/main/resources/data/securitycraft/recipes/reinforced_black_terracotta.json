@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "securitycraft:reinforced_terracotta",
+  "key": {
+    "D": {
+      "tag": "c:black_dyes"
+    },
+    "T": {
+      "item": "securitycraft:reinforced_hardened_clay"
+    }
+  },
+  "pattern": [
+    "TTT",
+    "TDT",
+    "TTT"
+  ],
+  "result": {
+    "count": 8,
+    "item": "securitycraft:reinforced_black_terracotta"
+  },
+  "show_notification": true
+}

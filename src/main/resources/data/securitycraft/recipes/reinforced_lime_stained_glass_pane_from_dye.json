@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "securitycraft:reinforced_glass_panes",
+  "key": {
+    "D": {
+      "tag": "c:lime_dyes"
+    },
+    "G": {
+      "item": "securitycraft:reinforced_glass_pane"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "GDG",
+    "GGG"
+  ],
+  "result": {
+    "count": 8,
+    "item": "securitycraft:reinforced_lime_stained_glass_pane"
+  },
+  "show_notification": true
+}

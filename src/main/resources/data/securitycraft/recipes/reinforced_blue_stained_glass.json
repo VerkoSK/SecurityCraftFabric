@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "securitycraft:reinforced_glass",
+  "key": {
+    "D": {
+      "tag": "c:blue_dyes"
+    },
+    "G": {
+      "item": "securitycraft:reinforced_glass"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "GDG",
+    "GGG"
+  ],
+  "result": {
+    "count": 8,
+    "item": "securitycraft:reinforced_blue_stained_glass"
+  },
+  "show_notification": true
+}

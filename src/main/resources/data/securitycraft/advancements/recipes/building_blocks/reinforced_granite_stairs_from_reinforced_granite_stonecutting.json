@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_reinforced_granite": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "securitycraft:reinforced_granite"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "securitycraft:reinforced_granite_stairs_from_reinforced_granite_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_reinforced_granite",
+      "has_the_recipe"
+    ]
+  ],
+  "sends_telemetry_event": false,
+  "rewards": {
+    "recipes": [
+      "securitycraft:reinforced_granite_stairs_from_reinforced_granite_stonecutting"
+    ]
+  }
+}

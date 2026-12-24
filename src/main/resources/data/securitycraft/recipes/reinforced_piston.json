@@ -6,13 +6,13 @@
       "item": "securitycraft:reinforced_cobblestone"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
     },
     "P": {
       "tag": "securitycraft:reinforced/planks"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:redstone_dusts"
     }
   },
   "pattern": [

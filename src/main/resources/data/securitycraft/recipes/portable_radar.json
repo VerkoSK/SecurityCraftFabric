@@ -3,10 +3,10 @@
   "category": "redstone",
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:redstone_dusts"
     },
     "T": {
       "item": "minecraft:redstone_torch"

@@ -1,10 +1,21 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "misc",
-	"pattern": ["SSS", "SES", "SSS"],
-	"key": {
-		"S": { "item": "securitycraft:reinforced_stone" },
-		"E": { "item": "minecraft:ender_eye" }
-	},
-	"result": { "item": "securitycraft:retinal_scanner", "count": 1 }
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "S": {
+      "tag": "securitycraft:reinforced/stone_crafting_materials"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "SES",
+    "SSS"
+  ],
+  "result": {
+    "item": "securitycraft:retinal_scanner"
+  },
+  "show_notification": true
 }

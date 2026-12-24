@@ -1,18 +1,33 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "equipment",
-	"pattern": [
-		"DTD",
-		"GSG",
-		"RER"
-	],
-	"key": {
-		"D": { "item": "minecraft:diamond" },
-		"T": { "item": "minecraft:redstone_torch" },
-		"G": { "item": "minecraft:gold_ingot" },
-		"S": { "item": "minecraft:nether_star" },
-		"R": { "item": "minecraft:redstone" },
-		"E": { "item": "minecraft:emerald" }
-	},
-	"result": { "item": "securitycraft:codebreaker", "count": 1 }
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "tag": "c:diamonds"
+    },
+    "E": {
+      "tag": "c:emeralds"
+    },
+    "G": {
+      "tag": "c:gold_ingots"
+    },
+    "R": {
+      "tag": "c:redstone_dusts"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    },
+    "T": {
+      "item": "minecraft:redstone_torch"
+    }
+  },
+  "pattern": [
+    "DTD",
+    "GSG",
+    "RER"
+  ],
+  "result": {
+    "item": "securitycraft:codebreaker"
+  },
+  "show_notification": true
 }

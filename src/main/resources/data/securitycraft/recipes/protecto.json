@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "D": {
-      "item": "securitycraft:portable_radar"
+      "item": "minecraft:daylight_detector"
     },
     "E": {
       "item": "minecraft:ender_eye"
@@ -13,8 +13,8 @@
     }
   },
   "pattern": [
-    "OEO",
     "ODO",
+    "OEO",
     "OOO"
   ],
   "result": {

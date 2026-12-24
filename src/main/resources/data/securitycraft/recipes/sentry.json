@@ -6,21 +6,21 @@
       "item": "securitycraft:reinforced_iron_block"
     },
     "D": {
-      "item": "minecraft:dispenser"
+      "item": "securitycraft:reinforced_dispenser"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
+    },
+    "P": {
+      "item": "securitycraft:portable_radar"
     },
     "R": {
-      "item": "minecraft:redstone"
-    },
-    "S": {
-      "item": "securitycraft:retinal_scanner"
+      "tag": "c:redstone_dusts"
     }
   },
   "pattern": [
     "RDR",
-    "ISI",
+    "IPI",
     "BBB"
   ],
   "result": {

@@ -3,13 +3,13 @@
   "category": "equipment",
   "key": {
     "D": {
-      "item": "minecraft:diamond"
+      "tag": "c:diamonds"
     },
     "G": {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:gold_ingots"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
     },
     "T": {
       "item": "minecraft:redstone_torch"

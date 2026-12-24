@@ -6,7 +6,7 @@
       "item": "securitycraft:reinforced_cobblestone"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:redstone_dusts"
     }
   },
   "pattern": [
