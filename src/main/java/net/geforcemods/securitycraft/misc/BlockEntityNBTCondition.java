@@ -29,10 +29,10 @@ public record BlockEntityNBTCondition(String key, boolean value) implements Loot
 
 	@Override
 	public boolean test(LootContext lootContext) {
-		BlockEntity be = lootContext.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+		BlockEntity be = lootContext.getOptional(LootContextParams.BLOCK_ENTITY);
 
 		if (be == null) {
-			Vec3 origin = lootContext.getOptionalParameter(LootContextParams.ORIGIN);
+			Vec3 origin = lootContext.getOptional(LootContextParams.ORIGIN);
 
 			if (origin != null)
 				be = lootContext.getLevel().getBlockEntity(BlockPos.containing(origin));

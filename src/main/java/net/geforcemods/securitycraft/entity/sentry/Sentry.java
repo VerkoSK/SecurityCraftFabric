@@ -56,6 +56,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Explosion;
@@ -261,7 +262,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 			else
 				toggleMode(player);
 
-			player.swing(InteractionHand.MAIN_HAND);
+			player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 			return InteractionResult.SUCCESS;
 		}
 		else if (!isOwnedBy(player) && hand == InteractionHand.MAIN_HAND && player.isCreative() && (player.isCrouching() || player.getMainHandItem().getItem() == SCContent.UNIVERSAL_BLOCK_REMOVER))
@@ -717,7 +718,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 
 	@Override
 	public PushReaction getPistonPushReaction() {
-		return PushReaction.IGNORE;
+		return PushReaction.IGNORE_ENTITY;
 	}
 
 	@Override
