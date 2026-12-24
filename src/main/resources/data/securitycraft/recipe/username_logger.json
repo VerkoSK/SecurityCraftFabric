@@ -1,9 +1,8 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "P": "securitycraft:portable_radar",
-    "R": "minecraft:redstone",
+    "R": "#c:dusts/redstone",
     "S": "#securitycraft:reinforced/stone_crafting_materials"
   },
   "pattern": [
@@ -12,8 +11,6 @@
     "SSS"
   ],
   "result": {
-    "count": 1,
     "id": "securitycraft:username_logger"
-  },
-  "show_notification": true
+  }
 }
