@@ -63,7 +63,7 @@ public class TaserItem extends Item implements FabricItem {
 					return InteractionResult.SUCCESS_SERVER;
 				}
 				else if (player.getInventory().contains(oneRedstone)) {
-					int redstoneSlot = player.getInventory().findSlotMatchingCraftingIngredient(oneRedstone.getItemHolder(), ItemStack.EMPTY);
+					int redstoneSlot = player.getInventory().findSlotMatchingCraftingIngredient(BuiltInRegistries.ITEM.wrapAsHolder(Items.REDSTONE), ItemStack.EMPTY);
 					ItemStack redstoneStack;
 
 					if (redstoneSlot == -1) {

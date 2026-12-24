@@ -58,7 +58,7 @@ public class InventoryScannerBlock extends DisguisableBlock {
 		if (isFacingAnotherScanner(level, pos)) {
 			if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof InventoryScannerBlockEntity be) {
 				if (be.isDisabled())
-					player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
+					player.sendOverlayMessage(Utils.localize("gui.securitycraft:scManual.disabled"));
 				else
 					serverPlayer.openMenu(be);
 			}
