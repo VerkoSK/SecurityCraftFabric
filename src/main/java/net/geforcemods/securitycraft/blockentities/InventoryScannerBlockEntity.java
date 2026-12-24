@@ -5,9 +5,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.ILockable;
@@ -36,7 +35,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.ContainerListener;
 import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,7 +49,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-public class InventoryScannerBlockEntity extends DisguisableBlockEntity implements WorldlyContainer, ExtendedScreenHandlerFactory<BlockPos>, ITickingBlockEntity, ILockable, ContainerListener {
+public class InventoryScannerBlockEntity extends DisguisableBlockEntity implements WorldlyContainer, ExtendedMenuProvider<BlockPos>, ITickingBlockEntity, ILockable {
 	private static final int[] STORAGE_SLOTS;
 
 	static {
@@ -75,7 +73,7 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 
 	public InventoryScannerBlockEntity(BlockPos pos, BlockState state) {
 		super(SCContent.INVENTORY_SCANNER_BLOCK_ENTITY, pos, state);
-		lens.addListener(this);
+		lens.setChangedListener(this::containerChanged);
 	}
 
 	@Override
@@ -222,7 +220,6 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 		return lens;
 	}
 
-	@Override
 	public void containerChanged(Container container) {
 		if (level == null)
 			return;
@@ -241,7 +238,7 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 			if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
 				UpdateLaserColorsPayload payload = new UpdateLaserColorsPayload(positionsToUpdate);
 
-				for (ServerPlayer player : PlayerLookup.world(serverLevel)) {
+				for (ServerPlayer player : serverLevel.players()) {
 					ServerPlayNetworking.send(player, payload);
 				}
 
