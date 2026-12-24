@@ -5,7 +5,7 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.geforcemods.securitycraft.blockentities.TrophySystemBlockEntity;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -70,11 +70,11 @@ public class TrophySystemRenderer implements BlockEntityRenderer<TrophySystemBlo
 			return;
 
 		//draws a line between the trophy system and the projectile that it's targeting
-		collector.submitCustomGeometry(pose, RenderType.lines(), (poseEntry, builder) -> {
+		collector.submitCustomGeometry(pose, RenderTypes.lines(), (poseEntry, builder) -> {
 			Matrix4f positionMatrix = poseEntry.pose();
 
-			builder.addVertex(positionMatrix, 0.5F, 0.75F, 0.5F).setColor(state.r, state.g, state.b, 255).setNormal(1.0F, 1.0F, 1.0F);
-			builder.addVertex(positionMatrix, state.targetX, state.targetY, state.targetZ).setColor(state.r, state.g, state.b, 255).setNormal(1.0F, 1.0F, 1.0F);
+			builder.addVertex(positionMatrix, 0.5F, 0.75F, 0.5F).setColor(state.r, state.g, state.b, 255).setNormal(1.0F, 1.0F, 1.0F).setLineWidth(2.0F);
+			builder.addVertex(positionMatrix, state.targetX, state.targetY, state.targetZ).setColor(state.r, state.g, state.b, 255).setNormal(1.0F, 1.0F, 1.0F).setLineWidth(2.0F);
 		});
 	}
 

@@ -22,7 +22,7 @@ import net.geforcemods.securitycraft.commands.SCCommand;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.network.NetworkHandler;
 import net.geforcemods.securitycraft.util.BlockUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.block.ChestBlock;
@@ -45,12 +45,12 @@ public class SecurityCraft implements ModInitializer {
 		return "v" + VERSION;
 	}
 
-	public static ResourceLocation resLoc(String name) {
-		return ResourceLocation.fromNamespaceAndPath(MODID, name);
+	public static Identifier resLoc(String name) {
+		return Identifier.fromNamespaceAndPath(MODID, name);
 	}
 
-	public static ResourceLocation mcResLoc(String name) {
-		return ResourceLocation.withDefaultNamespace(name);
+	public static Identifier mcResLoc(String name) {
+		return Identifier.withDefaultNamespace(name);
 	}
 
 	@Override
