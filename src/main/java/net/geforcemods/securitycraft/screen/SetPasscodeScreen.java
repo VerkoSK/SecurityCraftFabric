@@ -7,7 +7,7 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.network.SetPasscodePayload;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -60,8 +60,8 @@ public class SetPasscodeScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		super.extractRenderState(extractor);
 		extractor.text(font, "CODE:", width / 2 - 67, height / 2 - 47 + 2, 0xFF404040, false);
 
 		if (font.width(combined) < imageWidth - 10)
@@ -73,9 +73,9 @@ public class SetPasscodeScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTick);
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 	}
 
 	@Override

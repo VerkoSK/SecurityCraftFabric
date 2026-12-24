@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -26,7 +27,7 @@ public class BlockChangeDetectorMenu extends AbstractContainerMenu {
 		be = level.getBlockEntity(pos);
 
 		if (be instanceof IOwnable ownable && ownable.isOwnedBy(inventory.player)) {
-			addSlot(new Slot(new BlockEntityInventoryWrapper<>((BlockChangeDetectorBlockEntity) be, this), 36, 175, 44) {
+			addSlot(new Slot(new BlockEntityInventoryWrapper<>((BlockChangeDetectorBlockEntity) be, this), 36, 175, 44, Section.INPUT) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
 					return ((BlockChangeDetectorBlockEntity) be).isModuleEnabled(ModuleType.SMART) && stack.getItem() instanceof BlockItem;
@@ -41,12 +42,12 @@ public class BlockChangeDetectorMenu extends AbstractContainerMenu {
 
 		for (int y = 0; y < 3; y++) {
 			for (int x = 0; x < 9; ++x) {
-				addSlot(new Slot(inventory, x + y * 9 + 9, 8 + x * 18, 84 + y * 18 + 90));
+				addSlot(new Slot(inventory, x + y * 9 + 9, 8 + x * 18, 84 + y * 18 + 90, Section.INVENTORY));
 			}
 		}
 
 		for (int x = 0; x < 9; x++) {
-			addSlot(new Slot(inventory, x, 8 + x * 18, 142 + 90));
+			addSlot(new Slot(inventory, x, 8 + x * 18, 142 + 90, Section.HOTBAR));
 		}
 	}
 

@@ -29,7 +29,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -224,9 +224,9 @@ public class CustomizeBlockScreen extends AbstractContainerScreen<CustomizeBlock
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		extractor.blit(GuiPipeline.TEXTURED, texture, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+		super.extractRenderState(extractor);
 
 		//the green tick / red cross above every filled module slot, matching upstream's beacon confirm/cancel sprites
 		for (int i = 36; i < menu.getMaxSlots(); i++) {
@@ -236,13 +236,13 @@ public class CustomizeBlockScreen extends AbstractContainerScreen<CustomizeBlock
 				ModuleType type = moduleItem.getModuleType();
 
 				if (indicators.containsKey(type))
-					extractor.blitSprite(RenderPipelines.GUI_TEXTURED, indicators.get(type) ? CONFIRM_SPRITE : CANCEL_SPRITE, leftPos + slot.x, topPos + slot.y + 16, 18, 18);
+					extractor.blitSprite(GuiPipeline.TEXTURED, indicators.get(type) ? CONFIRM_SPRITE : CANCEL_SPRITE, leftPos + slot.x, topPos + slot.y + 16, 18, 18);
 			}
 		}
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor extractor) {
 		extractor.text(font, title, (imageWidth - font.width(title)) / 2, 6, 0xFF404040, false);
 		extractor.text(font, playerInventoryTitle, 8, imageHeight - 96 + 2, 0xFF404040, false);
 	}

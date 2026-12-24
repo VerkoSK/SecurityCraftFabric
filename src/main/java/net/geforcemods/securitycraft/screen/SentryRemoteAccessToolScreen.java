@@ -24,7 +24,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -185,8 +185,10 @@ public class SentryRemoteAccessToolScreen extends Screen implements StillValid {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
+		super.extractRenderState(extractor);
 
 		extractor.text(font, title, leftPos + xSize / 2 - font.width(title) / 2, topPos + 6, 0xFF404040, false);
 
@@ -205,9 +207,9 @@ public class SentryRemoteAccessToolScreen extends Screen implements StillValid {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTick);
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, xSize, ySize, 512, 256);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, xSize, ySize, 512, 256);
 	}
 
 	/**

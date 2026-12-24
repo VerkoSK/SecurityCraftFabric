@@ -11,8 +11,9 @@ import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -65,11 +66,11 @@ public class ToggleScrollList<T> extends ScrollPanel {
 			int slotIndex = (int) (mouseY + (border / 2)) / SLOT_HEIGHT;
 
 			if (slotIndex >= 0 && slotIndex < listLength) {
-				double relativeMouseY = mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getScreenHeight();
+				double relativeMouseY = mouseY + top - (int) scrollDistance + border; //mouseY is relative to the content of the list
 
 				if (relativeMouseY >= top && relativeMouseY <= bottom) {
 					be.toggleFilter(orderedFilterList.get(slotIndex));
-					Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+					Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 					return true;
 				}
 			}
@@ -84,9 +85,11 @@ public class ToggleScrollList<T> extends ScrollPanel {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		super.extractRenderState(extractor);
 
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
 		int baseY = top + border - (int) scrollDistance;
 		int mouseListY = (int) (mouseY - top + scrollDistance - (border / 2));
 		int slotIndex = mouseListY / SLOT_HEIGHT;
@@ -126,13 +129,13 @@ public class ToggleScrollList<T> extends ScrollPanel {
 			int yStart = relativeY + (SLOT_HEIGHT * i);
 
 			extractor.text(font, name, left + width / 2 - font.width(name) / 2, yStart, 0xFFC6C6C6, false);
-			extractor.blitSprite(RenderPipelines.GUI_TEXTURED, be.getFilter(type) ? CONFIRM_SPRITE : CANCEL_SPRITE, left + 1, yStart - 3, 12, 12);
+			extractor.blitSprite(GuiPipeline.TEXTURED, be.getFilter(type) ? CONFIRM_SPRITE : CANCEL_SPRITE, left + 1, yStart - 3, 12, 12);
 			i++;
 		}
 	}
 
 	@Override
-	public NarrationPriority narrationPriority() {
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.NONE;
 	}
 

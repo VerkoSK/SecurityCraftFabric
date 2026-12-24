@@ -117,8 +117,8 @@ public class EditModuleScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTick);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
 		extractor.fill(leftPos, topPos, leftPos + X_SIZE, topPos + Y_SIZE, 0xF01A1A1A);
 		extractor.centeredText(font, title, leftPos + X_SIZE / 2, topPos + 6, 0xFFFFFF);
 

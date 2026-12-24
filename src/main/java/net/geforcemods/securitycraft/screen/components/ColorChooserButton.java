@@ -24,7 +24,7 @@ public class ColorChooserButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor extractor) {
 		int color = colorChooser.getARGBColor();
 
 		extractDefaultSprite(extractor);

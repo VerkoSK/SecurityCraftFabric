@@ -130,7 +130,6 @@ public class FrameFeedHandler {
 					feed.applyVisibleSections(mc.levelRenderer.visibleSections());
 					profiler.push("securitycraft:discover_frame_sections");
 					feed.discoverVisibleSections(cameraPos, newFrameFeedViewDistance);
-					mc.levelRenderer.skyRenderer().renderTarget = newRenderTarget; //Fixes the sky renderer caching and rendering to the original render target instead of the frame's one
 					camera.attributeProbe = feed.attributeProbe(); //Prevents writing the frame feed's position to the main attribute probe, so the main renderer doesn't consider the frame environment attributes when interpolating
 					camera.update(DeltaTracker.ONE); //Updates the camera position to be at the current camera entity
 					camera.attributeProbe().tick(level, camera.position()); //Notifies the camera's attribute probe with the new camera entity position, so the correct sky and fog color is used
@@ -193,7 +192,6 @@ public class FrameFeedHandler {
 		camera.attributeProbe = oldAttributeProbe;
 		mc.levelRenderer.visibleSections().clear();
 		mc.levelRenderer.visibleSections().addAll(oldVisibleSections);
-		mc.levelRenderer.skyRenderer().renderTarget = oldMainRenderTarget; //Allows the sky renderer to render to the previous main target again
 		window.setWidth(oldWidth);
 		window.setHeight(oldHeight);
 		mc.gameRenderer.mainRenderTarget = oldMainRenderTarget;
@@ -261,7 +259,7 @@ public class FrameFeedHandler {
 
 	private static CameraFeed createFeedForCamera(GlobalPos cameraPos) {
 		SectionPos cameraSectionPos = SectionPos.of(cameraPos.pos());
-		RenderSection startingSection = CameraViewAreaExtension.rawFetch(cameraSectionPos.x(), Mth.clamp(cameraSectionPos.y(), CameraViewAreaExtension.minSectionY(), CameraViewAreaExtension.maxSectionY() - 1), cameraSectionPos.z(), true);
+		RenderSection startingSection = CameraViewAreaExtension.rawFetch(cameraSectionPos.x(), Math.clamp(cameraSectionPos.y(), CameraViewAreaExtension.minSectionY(), CameraViewAreaExtension.maxSectionY() - 1), cameraSectionPos.z(), true);
 
 		return new CameraFeed(cameraPos, startingSection);
 	}

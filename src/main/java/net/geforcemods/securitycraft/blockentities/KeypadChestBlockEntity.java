@@ -119,7 +119,7 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
 		CompoundTag tag = saveWithoutMetadata(registries);
 
 		tag.remove("passcodeHash");

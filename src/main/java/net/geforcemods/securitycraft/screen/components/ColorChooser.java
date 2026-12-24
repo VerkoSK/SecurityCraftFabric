@@ -10,7 +10,7 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.util.ClientUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -128,9 +128,11 @@ public class ColorChooser extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
-		extractor.blitSprite(RenderPipelines.GUI_TEXTURED, colorFieldHoverChecker.checkHover(mouseX, mouseY) ? FIELD_SELECTOR_HIGHLIGHTED_SPRITE : FIELD_SELECTOR_SPRITE, (int) selectionX - 1, (int) selectionY - 1, 3, 3);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
+		super.extractRenderState(extractor);
+		extractor.blitSprite(GuiPipeline.TEXTURED, colorFieldHoverChecker.checkHover(mouseX, mouseY) ? FIELD_SELECTOR_HIGHLIGHTED_SPRITE : FIELD_SELECTOR_SPRITE, (int) selectionX - 1, (int) selectionY - 1, 3, 3);
 		extractor.text(font, rText, colorFieldRight + 5, colorFieldTop + 1, 0xFF404040, false);
 		extractor.text(font, gText, colorFieldRight + 5, colorFieldTop + 16, 0xFF404040, false);
 		extractor.text(font, bText, colorFieldRight + 5, colorFieldTop + 31, 0xFF404040, false);
@@ -138,8 +140,8 @@ public class ColorChooser extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart, 0.0F, 0.0F, 145, 109, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, xStart, yStart, 0.0F, 0.0F, 145, 109, 256, 256);
 		ClientUtils.fillHorizontalGradient(extractor, 0, colorFieldLeft, colorFieldTop, colorFieldRight + 1, colorFieldBottom + 1, 0xFFFFFFFF, ClientUtils.HSBtoRGB(h, 1.0F, 1.0F) | 0xFF000000);
 		extractor.fillGradient(colorFieldLeft, colorFieldTop, colorFieldRight + 1, colorFieldBottom + 1, 0x00000000, 0xFF000000);
 	}
@@ -208,8 +210,8 @@ public class ColorChooser extends Screen {
 	}
 
 	private void setSelection(double mouseX, double mouseY) {
-		selectionX = (int) Mth.clamp(mouseX, colorFieldLeft, colorFieldRight);
-		selectionY = (int) Mth.clamp(mouseY, colorFieldTop, colorFieldBottom);
+		selectionX = (int) Math.clamp(mouseX, colorFieldLeft, colorFieldRight);
+		selectionY = (int) Math.clamp(mouseY, colorFieldTop, colorFieldBottom);
 		s = (selectionX - colorFieldLeft) / COLOR_FIELD_SIZE;
 		b = 1.0F - (selectionY - colorFieldTop) / COLOR_FIELD_SIZE;
 		updateTextFields(null);
@@ -281,8 +283,8 @@ public class ColorChooser extends Screen {
 		}
 
 		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-			extractor.blitSprite(RenderPipelines.GUI_TEXTURED, isHoveredOrFocused() ? HUE_SLIDER_HIGHLIGHTED_SPRITE : HUE_SLIDER_SPRITE, getX() + (int) (value * (width - 8)), getY(), 6, height);
+		public void extractWidgetRenderState(GuiGraphicsExtractor extractor) {
+			extractor.blitSprite(GuiPipeline.TEXTURED, isHighlighted() ? HUE_SLIDER_HIGHLIGHTED_SPRITE : HUE_SLIDER_SPRITE, getX() + (int) (value * (width - 8)), getY(), 6, height);
 		}
 	}
 }

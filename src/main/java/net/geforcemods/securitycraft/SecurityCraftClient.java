@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.geforcemods.securitycraft.misc.TintMode;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -165,13 +165,13 @@ public class SecurityCraftClient implements ClientModInitializer {
 			}
 		}
 
-		extractor.blit(RenderPipelines.GUI_TEXTURED, CAMERA_DASHBOARD, 5, 0, 0.0F, 0.0F, 90, 20, 256, 256);
-		extractor.blit(RenderPipelines.GUI_TEXTURED, CAMERA_DASHBOARD, scaledWidth - 70, 5, 190.0F, 0.0F, 65, 30, 256, 256);
+		extractor.blit(GuiPipeline.TEXTURED, CAMERA_DASHBOARD, 5, 0, 0.0F, 0.0F, 90, 20, 256, 256);
+		extractor.blit(GuiPipeline.TEXTURED, CAMERA_DASHBOARD, scaledWidth - 70, 5, 190.0F, 0.0F, 65, 30, 256, 256);
 
 		if (mc.player != null && !mc.player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION))
-			extractor.blit(RenderPipelines.GUI_TEXTURED, CAMERA_DASHBOARD, 28, 4, 90.0F, 12.0F, 16, 11, 256, 256);
+			extractor.blit(GuiPipeline.TEXTURED, CAMERA_DASHBOARD, 28, 4, 90.0F, 12.0F, 16, 11, 256, 256);
 		else
-			extractor.blit(RenderPipelines.GUI_TEXTURED, NIGHT_VISION, 27, -1, 0.0F, 0.0F, 18, 18, 18, 18);
+			extractor.blit(GuiPipeline.TEXTURED, NIGHT_VISION, 27, -1, 0.0F, 0.0F, 18, 18, 18, 18);
 
 		if (state.hasProperty(net.geforcemods.securitycraft.blocks.SecurityCameraBlock.FACING) && state.getSignal(level, pos, state.getValue(net.geforcemods.securitycraft.blocks.SecurityCameraBlock.FACING)) == 0) {
 			if (!be.isModuleEnabled(net.geforcemods.securitycraft.misc.ModuleType.REDSTONE))
@@ -258,18 +258,25 @@ public class SecurityCraftClient implements ClientModInitializer {
 		return 0xFFFFFFFF;
 	}
 
-	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType<?> type, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register((net.minecraft.world.level.block.entity.BlockEntityType) type, (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) provider);
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+	}
+
+	private static <T extends net.minecraft.world.entity.Entity> void registerEntityRenderer(net.minecraft.world.entity.EntityType<? extends T> type, net.minecraft.client.renderer.entity.EntityRendererProvider<T> provider) {
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
+	}
+
+	private static <M extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>> void registerMenuScreen(net.minecraft.world.inventory.MenuType<? extends M> type, net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U> factory) {
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN, net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), factory);
 	}
 
 	@Override
 	public void onInitializeClient() {
 		net.geforcemods.securitycraft.items.properties.HitCheck.bootstrap();
-		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("block_linked"), net.geforcemods.securitycraft.items.properties.BlockLinked.TYPE);
-		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("sentry_linked"), net.geforcemods.securitycraft.items.properties.SentryLinked.TYPE);
-		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("codebreaker_state"), net.geforcemods.securitycraft.items.properties.CodebreakerState.TYPE);
-		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER.put(SCContent.id("keycard_count"), net.geforcemods.securitycraft.items.properties.KeycardCount.MAP_CODEC);
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, SCContent.id("block_linked"), net.geforcemods.securitycraft.items.properties.BlockLinked.TYPE);
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, SCContent.id("sentry_linked"), net.geforcemods.securitycraft.items.properties.SentryLinked.TYPE);
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, SCContent.id("codebreaker_state"), net.geforcemods.securitycraft.items.properties.CodebreakerState.TYPE);
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, SCContent.id("keycard_count"), net.geforcemods.securitycraft.items.properties.KeycardCount.MAP_CODEC);
 
 		SCClientConfig.load();
 		net.geforcemods.securitycraft.misc.UpdateChecker.run();
@@ -288,22 +295,22 @@ public class SecurityCraftClient implements ClientModInitializer {
 			context.client().setScreenAndShow(payload.setup() ? new net.geforcemods.securitycraft.screen.SetPasscodeScreen(payload.pos(), title) : new net.geforcemods.securitycraft.screen.CheckPasscodeScreen(payload.pos(), title));
 		}));
 
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.BLOCK_REINFORCER_MENU, net.geforcemods.securitycraft.screen.BlockReinforcerScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.LASER_BLOCK_MENU, net.geforcemods.securitycraft.screen.LaserBlockScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.DISGUISE_MODULE_MENU, net.geforcemods.securitycraft.screen.DisguiseModuleScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.CUSTOMIZE_BLOCK_MENU, net.geforcemods.securitycraft.screen.CustomizeBlockScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.REINFORCED_LECTERN_MENU, net.geforcemods.securitycraft.screen.ReinforcedLecternScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.KEYPAD_FURNACE_MENU, net.geforcemods.securitycraft.screen.KeypadFurnaceScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.KEYPAD_SMOKER_MENU, net.geforcemods.securitycraft.screen.KeypadSmokerScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.KEYPAD_BLAST_FURNACE_MENU, net.geforcemods.securitycraft.screen.KeypadBlastFurnaceScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.SINGLE_LENS_MENU, net.geforcemods.securitycraft.screen.SingleLensScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.KEYCARD_READER_MENU, net.geforcemods.securitycraft.screen.KeycardReaderScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.KEYCARD_HOLDER_MENU, net.geforcemods.securitycraft.screen.KeycardHolderScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.BLOCK_CHANGE_DETECTOR_MENU, net.geforcemods.securitycraft.screen.BlockChangeDetectorScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.PROJECTOR_MENU, net.geforcemods.securitycraft.screen.ProjectorScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.SECURE_TRADING_STATION_MENU, net.geforcemods.securitycraft.screen.SecureTradingStationScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.TROPHY_SYSTEM_MENU, net.geforcemods.securitycraft.screen.TrophySystemScreen::new);
-		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.INVENTORY_SCANNER_MENU, net.geforcemods.securitycraft.screen.InventoryScannerScreen::new);
+		registerMenuScreen(SCContent.BLOCK_REINFORCER_MENU, net.geforcemods.securitycraft.screen.BlockReinforcerScreen::new);
+		registerMenuScreen(SCContent.LASER_BLOCK_MENU, net.geforcemods.securitycraft.screen.LaserBlockScreen::new);
+		registerMenuScreen(SCContent.DISGUISE_MODULE_MENU, net.geforcemods.securitycraft.screen.DisguiseModuleScreen::new);
+		registerMenuScreen(SCContent.CUSTOMIZE_BLOCK_MENU, net.geforcemods.securitycraft.screen.CustomizeBlockScreen::new);
+		registerMenuScreen(SCContent.REINFORCED_LECTERN_MENU, net.geforcemods.securitycraft.screen.ReinforcedLecternScreen::new);
+		registerMenuScreen(SCContent.KEYPAD_FURNACE_MENU, net.geforcemods.securitycraft.screen.KeypadFurnaceScreen::new);
+		registerMenuScreen(SCContent.KEYPAD_SMOKER_MENU, net.geforcemods.securitycraft.screen.KeypadSmokerScreen::new);
+		registerMenuScreen(SCContent.KEYPAD_BLAST_FURNACE_MENU, net.geforcemods.securitycraft.screen.KeypadBlastFurnaceScreen::new);
+		registerMenuScreen(SCContent.SINGLE_LENS_MENU, net.geforcemods.securitycraft.screen.SingleLensScreen::new);
+		registerMenuScreen(SCContent.KEYCARD_READER_MENU, net.geforcemods.securitycraft.screen.KeycardReaderScreen::new);
+		registerMenuScreen(SCContent.KEYCARD_HOLDER_MENU, net.geforcemods.securitycraft.screen.KeycardHolderScreen::new);
+		registerMenuScreen(SCContent.BLOCK_CHANGE_DETECTOR_MENU, net.geforcemods.securitycraft.screen.BlockChangeDetectorScreen::new);
+		registerMenuScreen(SCContent.PROJECTOR_MENU, net.geforcemods.securitycraft.screen.ProjectorScreen::new);
+		registerMenuScreen(SCContent.SECURE_TRADING_STATION_MENU, net.geforcemods.securitycraft.screen.SecureTradingStationScreen::new);
+		registerMenuScreen(SCContent.TROPHY_SYSTEM_MENU, net.geforcemods.securitycraft.screen.TrophySystemScreen::new);
+		registerMenuScreen(SCContent.INVENTORY_SCANNER_MENU, net.geforcemods.securitycraft.screen.InventoryScannerScreen::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.SyncLockedContainersPayload.TYPE, (payload, context) -> context.client().execute(() -> {
 			net.geforcemods.securitycraft.misc.ClientContainerLocks.handle(payload.clearExisting(), payload.locked(), payload.unlocked());
@@ -311,41 +318,41 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> net.geforcemods.securitycraft.misc.ClientContainerLocks.clear());
 
 		// Entities & Renderers
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(SCContent.BOUNCING_BETTY_ENTITY, net.geforcemods.securitycraft.renderers.BouncingBettyRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(SCContent.IMS_BOMB_ENTITY, net.geforcemods.securitycraft.renderers.IMSBombRenderer::new);
+		registerEntityRenderer(SCContent.BOUNCING_BETTY_ENTITY, net.geforcemods.securitycraft.renderers.BouncingBettyRenderer::new);
+		registerEntityRenderer(SCContent.IMS_BOMB_ENTITY, net.geforcemods.securitycraft.renderers.IMSBombRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(IMS_BOMB_LOCATION, net.geforcemods.securitycraft.models.IMSBombModel::createLayer);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(BULLET_LOCATION, net.geforcemods.securitycraft.models.BulletModel::createLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(SCContent.BULLET_ENTITY, net.geforcemods.securitycraft.renderers.BulletRenderer::new);
+		registerEntityRenderer(SCContent.BULLET_ENTITY, net.geforcemods.securitycraft.renderers.BulletRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(SENTRY_LOCATION, net.geforcemods.securitycraft.models.SentryModel::createLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(SCContent.SENTRY_ENTITY, net.geforcemods.securitycraft.renderers.SentryRenderer::new);
+		registerEntityRenderer(SCContent.SENTRY_ENTITY, net.geforcemods.securitycraft.renderers.SentryRenderer::new);
 
 		registerBlockEntityRenderer(SCContent.SECRET_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretSignRenderer::new);
 		registerBlockEntityRenderer(SCContent.SECRET_HANGING_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretHangingSignRenderer::new);
 		registerBlockEntityRenderer(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.KeypadChestRenderer::new);
 
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FRAME_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CLAYMORE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ClaymoreRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.RETINAL_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.RetinalScannerRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.REINFORCED_MOVING_PISTON_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ReinforcedPistonHeadRenderer::new);
+		registerBlockEntityRenderer(SCContent.FRAME_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.CLAYMORE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ClaymoreRenderer::new);
+		registerBlockEntityRenderer(SCContent.RETINAL_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.RetinalScannerRenderer::new);
+		registerBlockEntityRenderer(SCContent.REINFORCED_MOVING_PISTON_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ReinforcedPistonHeadRenderer::new);
 
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(SCContent.SECURITY_CAMERA_ENTITY, net.minecraft.client.renderer.entity.NoopRenderer::new);
+		registerEntityRenderer(SCContent.SECURITY_CAMERA_ENTITY, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(SECURITY_CAMERA_LOCATION, net.geforcemods.securitycraft.models.SecurityCameraModel::createLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.SECURITY_CAMERA_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecurityCameraRenderer::new);
+		registerBlockEntityRenderer(SCContent.SECURITY_CAMERA_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecurityCameraRenderer::new);
 
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.LASER_BLOCK_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYCARD_READER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.USERNAME_LOGGER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.BLOCK_CHANGE_DETECTOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.RIFT_STABILIZER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CAGE_TRAP_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FLOOR_TRAP_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.PROTECTO_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.INVENTORY_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.DISGUISABLE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.PROJECTOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ProjectorRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.SECURE_TRADING_STATION_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecureTradingStationRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.TROPHY_SYSTEM_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.TrophySystemRenderer::new);
+		registerBlockEntityRenderer(SCContent.KEYPAD_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.LASER_BLOCK_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.KEYCARD_READER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.USERNAME_LOGGER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.BLOCK_CHANGE_DETECTOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.RIFT_STABILIZER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.CAGE_TRAP_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.FLOOR_TRAP_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.PROTECTO_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.INVENTORY_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.DISGUISABLE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		registerBlockEntityRenderer(SCContent.PROJECTOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ProjectorRenderer::new);
+		registerBlockEntityRenderer(SCContent.SECURE_TRADING_STATION_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecureTradingStationRenderer::new);
+		registerBlockEntityRenderer(SCContent.TROPHY_SYSTEM_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.TrophySystemRenderer::new);
 		net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(SCContent.FLOOR_TRAP_CLOUD, net.geforcemods.securitycraft.particle.FloorTrapCloudParticle.Provider::new);
 
 		// Networking payloads
@@ -506,12 +513,12 @@ public class SecurityCraftClient implements ClientModInitializer {
 				return net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(view, pos) | 0xFF000000;
 			}
 		};
-		net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(SCContent.FAKE_WATER, SCContent.FLOWING_FAKE_WATER, new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+		net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(SCContent.FAKE_WATER, new net.minecraft.client.renderer.block.FluidModel.Unbaked(
 				new net.minecraft.client.resources.model.sprite.Material(Identifier.withDefaultNamespace("block/water_still"), true),
 				new net.minecraft.client.resources.model.sprite.Material(Identifier.withDefaultNamespace("block/water_flow"), true),
 				new net.minecraft.client.resources.model.sprite.Material(Identifier.withDefaultNamespace("block/water_overlay"), true),
 				waterTintSource));
-		net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(SCContent.FAKE_LAVA, SCContent.FLOWING_FAKE_LAVA, new net.minecraft.client.renderer.block.FluidModel.Unbaked(
+		net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry.register(SCContent.FAKE_LAVA, new net.minecraft.client.renderer.block.FluidModel.Unbaked(
 				new net.minecraft.client.resources.model.sprite.Material(Identifier.withDefaultNamespace("block/lava_still")),
 				new net.minecraft.client.resources.model.sprite.Material(Identifier.withDefaultNamespace("block/lava_flow")),
 				null,
@@ -548,15 +555,15 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.geforcemods.securitycraft.entity.camera.CameraController.register();
 
 		// HUD element registry for camera overlay
-		HudElementRegistry.addLast(SCContent.id("camera_overlay"), (extractor, deltaTracker) -> {
+		HudElementRegistry.addLast(SCContent.id("camera_overlay"), extractor -> {
 			if (isPlayerMountedOnCamera())
-				cameraOverlay(extractor, deltaTracker);
+				cameraOverlay(extractor, extractor.deltaTracker());
 		});
 
 		// Suppress mob effects on camera view
-		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, original -> (extractor, deltaTracker) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, original -> extractor -> {
 			if (!isPlayerMountedOnCamera())
-				original.extractRenderState(extractor, deltaTracker);
+				original.extractRenderState(extractor);
 		});
 
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {

@@ -11,7 +11,7 @@ import net.geforcemods.securitycraft.network.CheckPasscodePayload;
 import net.geforcemods.securitycraft.screen.components.CallbackCheckbox;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -85,8 +85,8 @@ public class CheckPasscodeScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		super.extractRenderState(extractor);
 		extractor.text(font, title, width / 2 - font.width(title) / 2, topPos + 6, 0xFF404040, false);
 
 		if (isOnCooldown()) {
@@ -104,9 +104,9 @@ public class CheckPasscodeScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTick);
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 	}
 
 	@Override

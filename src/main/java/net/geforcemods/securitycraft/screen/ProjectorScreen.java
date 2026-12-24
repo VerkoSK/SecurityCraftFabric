@@ -3,7 +3,7 @@ package net.geforcemods.securitycraft.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.MouseButtonEvent;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 import java.util.List;
@@ -108,16 +108,18 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
-		super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+		super.extractRenderState(extractor);
 
 		if (slotHoverChecker.checkHover(mouseX, mouseY) && menu.be.isEmpty())
 			extractor.setTooltipForNextFrame(font, slotHoverChecker.getName(), mouseX, mouseY);
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor extractor) {
 		extractor.text(font, title, imageWidth / 2 - font.width(title) / 2, 6, 0xFF404040, false);
 	}
 

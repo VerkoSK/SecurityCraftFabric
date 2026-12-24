@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 
 /** 5 keycard slots backed by a Keycard Holder's data component, plus the player's inventory. Matches upstream's layout. */
@@ -24,17 +25,17 @@ public class KeycardHolderMenu extends AbstractContainerMenu {
 		inventory.setMenu(this);
 
 		for (int i = 0; i < KeycardHolderItem.SLOTS; i++) {
-			addSlot(new Slot(inventory, i, 44 + i * 18, 20));
+			addSlot(new Slot(inventory, i, 44 + i * 18, 20, Section.HOTBAR));
 		}
 
 		for (int i = 0; i < 3; i++) {
 			for (int j = 0; j < 9; j++) {
-				addSlot(new Slot(playerInventory, 9 + j + i * 9, 8 + j * 18, 51 + i * 18));
+				addSlot(new Slot(playerInventory, 9 + j + i * 9, 8 + j * 18, 51 + i * 18, Section.INVENTORY));
 			}
 		}
 
 		for (int i = 0; i < 9; i++) {
-			addSlot(new Slot(playerInventory, i, 8 + i * 18, 109));
+			addSlot(new Slot(playerInventory, i, 8 + i * 18, 109, Section.HOTBAR));
 		}
 	}
 

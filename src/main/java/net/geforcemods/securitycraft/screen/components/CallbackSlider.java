@@ -31,7 +31,7 @@ public class CallbackSlider extends AbstractSliderButton {
 	}
 
 	public CallbackSlider(int x, int y, int width, int height, Component prefix, Component suffix, double min, double max, double current, double step, int precision, boolean drawString, Consumer<CallbackSlider> callback) {
-		super(x, y, width, height, Component.empty(), max > min ? Mth.clamp((current - min) / (max - min), 0.0, 1.0) : 0.0);
+		super(x, y, width, height, Component.empty(), max > min ? Math.clamp((current - min) / (max - min), 0.0, 1.0) : 0.0);
 		this.prefix = prefix;
 		this.suffix = suffix;
 		this.min = min;
@@ -75,7 +75,7 @@ public class CallbackSlider extends AbstractSliderButton {
 		if (step > 0.0)
 			actual = Math.round(actual / step) * step;
 
-		return Mth.clamp(actual, min, max);
+		return Math.clamp(actual, min, max);
 	}
 
 	public int getValueInt() {
@@ -83,12 +83,12 @@ public class CallbackSlider extends AbstractSliderButton {
 	}
 
 	public void setActualValue(double newValue) {
-		double clamped = Mth.clamp(newValue, min, max);
+		double clamped = Math.clamp(newValue, min, max);
 
 		if (step > 0.0)
 			clamped = Math.round(clamped / step) * step;
 
-		value = max > min ? Mth.clamp((clamped - min) / (max - min), 0.0, 1.0) : 0.0;
+		value = max > min ? Math.clamp((clamped - min) / (max - min), 0.0, 1.0) : 0.0;
 		updateMessage();
 	}
 

@@ -82,16 +82,11 @@ accessible	field	net/minecraft/client/renderer/GameRenderer	mainRenderTarget	Lco
 mutable	field	net/minecraft/client/renderer/GameRenderer	mainRenderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
 accessible	field	net/minecraft/client/renderer/GameRenderer	globalSettingsUniform	Lnet/minecraft/client/renderer/GlobalSettingsUniform;
 accessible	method	net/minecraft/client/renderer/GameRenderer	extractWindow	()V
-accessible	field	net/minecraft/client/renderer/SkyRenderer	renderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
-mutable	field	net/minecraft/client/renderer/SkyRenderer	renderTarget	Lcom/mojang/blaze3d/pipeline/RenderTarget;
 accessible	method	net/minecraft/client/SectionUpdateTracker$SectionDirtyState	<init>	(ZZJ)V
 accessible	method	net/minecraft/client/renderer/SectionOcclusionGraph	offsetFrustum	(Lnet/minecraft/client/renderer/culling/Frustum;)Lnet/minecraft/client/renderer/culling/Frustum;
 
 # Sentry reads dispenser projectile behaviors to fire arrows/snowballs/etc. from a container placed underneath it.
-accessible	method	net/minecraft/world/level/block/DispenserBlock	getDispenseMethod	(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/dispenser/DispenseItemBehavior;
-accessible	field	net/minecraft/core/dispenser/ProjectileDispenseBehavior	projectileItem	Lnet/minecraft/world/item/ProjectileItem;
-accessible	method	net/minecraft/core/dispenser/DefaultDispenseItemBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
-accessible	method	net/minecraft/core/dispenser/ProjectileDispenseBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
+accessible	method	net/minecraft/world/level/block/DispenserBlock	getDispenseMethods	(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;
 accessible	field	net/minecraft/world/entity/animal/equine/AbstractHorse	inventory	Lnet/minecraft/world/SimpleContainer;
 
 # BlockEntityRenderDelegate temporarily moves the delegate block entity to the disguised/projected block's position

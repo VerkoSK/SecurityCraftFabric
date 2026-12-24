@@ -12,7 +12,7 @@ import net.geforcemods.securitycraft.screen.components.CallbackCheckbox;
 import net.geforcemods.securitycraft.util.ClientUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
@@ -62,16 +62,16 @@ public class LaserBlockScreen extends AbstractContainerScreen<LaserBlockMenu> {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 
 		for (int i = 0; i < 6; i++) {
 			if (be.getLensContainer().getItem(i).isEmpty())
-				extractor.blitSprite(RenderPipelines.GUI_TEXTURED, LENS_SLOT, leftPos + 15, topPos + i * 22 + 27, 16, 16);
+				extractor.blitSprite(GuiPipeline.TEXTURED, LENS_SLOT, leftPos + 15, topPos + i * 22 + 27, 16, 16);
 		}
 
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
-		ClientUtils.renderModuleInfo(extractor, font, ModuleType.SMART, smartModuleTooltip, hasSmartModule, leftPos + 5, topPos + 5, mouseX, mouseY);
+		super.extractRenderState(extractor);
+		ClientUtils.renderModuleInfo(extractor, font, ModuleType.SMART, smartModuleTooltip, hasSmartModule, leftPos + 5, topPos + 5);
 	}
 
 	@Override

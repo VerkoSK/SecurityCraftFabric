@@ -2,7 +2,7 @@ package net.geforcemods.securitycraft.screen;
 
 import net.minecraft.client.input.KeyEvent;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 // removed GLFW
@@ -74,8 +74,8 @@ public class AlarmOptionsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		super.extractRenderState(extractor);
 		extractor.text(font, title, width / 2 - font.width(title) / 2, topPos + 6, 0xFF404040, false);
 		extractor.text(font, soundLengthText, soundLengthTextXPosition, topPos + 27, 0xFF404040, false);
 
@@ -88,9 +88,9 @@ public class AlarmOptionsScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTick);
-		extractor.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
+		extractor.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 	}
 
 	public void setSoundLength(int newSoundLength) {

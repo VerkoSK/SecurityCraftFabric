@@ -3,8 +3,8 @@ package net.geforcemods.securitycraft.screen.components;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
@@ -49,11 +49,11 @@ public class PictureButton extends Button.Plain {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor extractor) {
 		Minecraft mc = Minecraft.getInstance();
 		Font font = mc.font;
 
-		super.extractContents(extractor, mouseX, mouseY, partialTicks);
+		super.extractContents(extractor);
 
 		if (!blockToRender.isEmpty()) {
 			extractor.item(blockToRender, getX() + 2, getY() + 3);
@@ -64,7 +64,7 @@ public class PictureButton extends Button.Plain {
 			extractor.itemDecorations(font, itemToRender, getX() + 2, getY() + 2, "");
 		}
 		else if (getSpriteLocation() != null)
-			extractor.blitSprite(RenderPipelines.GUI_TEXTURED, getSpriteLocation(), getX() + drawOffsetX, getY() + drawOffsetY, drawWidth, drawHeight);
+			extractor.blitSprite(GuiPipeline.TEXTURED, getSpriteLocation(), getX() + drawOffsetX, getY() + drawOffsetY, drawWidth, drawHeight);
 	}
 
 	public Identifier getSpriteLocation() {

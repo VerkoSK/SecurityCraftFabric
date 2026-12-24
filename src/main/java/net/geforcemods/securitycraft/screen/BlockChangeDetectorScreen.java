@@ -4,7 +4,7 @@ import net.minecraft.client.input.InputWithModifiers;
 
 import net.minecraft.client.input.MouseButtonEvent;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 import java.text.DateFormat;
@@ -41,6 +41,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
@@ -135,14 +136,16 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor extractor) {
 		extractor.text(font, title, imageWidth / 2 - font.width(title) / 2, 6, 0xFF404040, false);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+		super.extractRenderState(extractor);
 
 		if (smartModuleHoverChecker != null && smartModuleHoverChecker.checkHover(mouseX, mouseY) && !be.isModuleEnabled(ModuleType.SMART))
 			extractor.setComponentTooltipForNextFrame(font, smartModuleHoverChecker.getLines(), mouseX, mouseY);
@@ -236,19 +239,19 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+		public void extractRenderState(GuiGraphicsExtractor extractor) {
 			int height = 0;
 
 			for (int i = 0; i < filteredEntries.size(); i++) {
 				ContentSavingCollapsileTextList entry = filteredEntries.get(i);
 
 				entry.setY(top + height - (int) scrollDistance);
-				entry.visible = entry.getY() + entry.getHeight() > top && entry.getY() < bottom;
+				entry.setVisible(entry.getY() + entry.getHeight() > top && entry.getY() < bottom);
 				height += entry.getHeight();
 			}
 
 			applyScrollLimits();
-			super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+			super.extractRenderState(extractor);
 
 			for (int i = 0; i < filteredEntries.size(); i++) {
 				filteredEntries.get(i).extractLongMessageTooltip(extractor, font);
@@ -258,7 +261,7 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 		@Override
 		protected void drawPanel(GuiGraphicsExtractor extractor, int entryRight, int relativeY, int mouseX, int mouseY) {
 			for (int i = 0; i < filteredEntries.size(); i++) {
-				filteredEntries.get(i).extractRenderState(extractor, mouseX, mouseY, 0.0F);
+				filteredEntries.get(i).extractRenderState(extractor);
 			}
 		}
 
@@ -361,7 +364,7 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 		}
 
 		@Override
-		public NarrationPriority narrationPriority() {
+		public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 			return NarrationPriority.NONE;
 		}
 
@@ -382,7 +385,7 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor extractor) {
 			extractDefaultSprite(extractor);
 			extractDefaultLabel(extractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
 

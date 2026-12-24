@@ -10,7 +10,7 @@ import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -57,18 +57,17 @@ public class InventoryScannerScreen extends AbstractContainerScreen<InventorySca
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		super.extractRenderState(extractor);
 
 		extractor.textWithWordWrap(font, infoStringRedstone, leftPos + 28, topPos + 45, 150, 0xFF404040, false);
 		extractor.textWithWordWrap(font, infoStringStorage, leftPos + 28, topPos + 75, 150, 0xFF404040, false);
-		ClientUtils.renderModuleInfo(extractor, font, ModuleType.REDSTONE, redstoneModuleTooltip, hasRedstoneModule, leftPos + 8, topPos + 45, mouseX, mouseY);
-		ClientUtils.renderModuleInfo(extractor, font, ModuleType.STORAGE, storageModuleTooltip, hasStorageModule, leftPos + 8, topPos + 75, mouseX, mouseY);
-		extractTooltip(extractor, mouseX, mouseY);
+		ClientUtils.renderModuleInfo(extractor, font, ModuleType.REDSTONE, redstoneModuleTooltip, hasRedstoneModule, leftPos + 8, topPos + 45);
+		ClientUtils.renderModuleInfo(extractor, font, ModuleType.STORAGE, storageModuleTooltip, hasStorageModule, leftPos + 8, topPos + 75);
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor extractor) {
 		extractor.text(font, prohibitedItems, 8, 6, 0xFF404040, false);
 		extractor.text(font, be.isOwnedBy(minecraft.player) ? adminMode : viewMode, 112, 6, 0xFF404040, false);
 
@@ -79,11 +78,11 @@ public class InventoryScannerScreen extends AbstractContainerScreen<InventorySca
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTicks);
-		extractor.blit(RenderPipelines.GUI_TEXTURED, hasStorageModule && owns ? ENHANCED_INVENTORY : REGULAR_INVENTORY, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight + 30, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
+		extractor.blit(GuiPipeline.TEXTURED, hasStorageModule && owns ? ENHANCED_INVENTORY : REGULAR_INVENTORY, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight + 30, 256, 256);
 
 		if (be.getLensContainer().getItem(0).isEmpty())
-			extractor.blitSprite(RenderPipelines.GUI_TEXTURED, LENS_SLOT, leftPos + 159, topPos + 89, 16, 16);
+			extractor.blitSprite(GuiPipeline.TEXTURED, LENS_SLOT, leftPos + 159, topPos + 89, 16, 16);
 	}
 }

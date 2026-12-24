@@ -15,7 +15,7 @@ import net.geforcemods.securitycraft.blocks.KeypadTrapdoorBlock;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.util.PasscodeUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -135,7 +135,7 @@ public class KeypadTrapdoorBlockEntity extends CustomizableBlockEntity implement
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		CompoundTag tag = super.getUpdateTag(registries);
 
 		tag.remove("passcodeHash");

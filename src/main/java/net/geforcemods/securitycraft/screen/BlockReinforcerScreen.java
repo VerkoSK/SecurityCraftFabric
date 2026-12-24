@@ -15,7 +15,7 @@ import net.geforcemods.securitycraft.screen.components.ToggleComponentButton;
 import net.geforcemods.securitycraft.util.ClientUtils;
 import net.geforcemods.securitycraft.util.IHasExtraAreas;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -129,18 +129,21 @@ public class BlockReinforcerScreen extends AbstractContainerScreen<BlockReinforc
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
+		float partialTick = extractor.partialTicks();
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+		super.extractRenderState(extractor);
 
 		if (!tintColorChooser.disabled) {
-			tintColorChooser.extractBackground(extractor, mouseX, mouseY, partialTick);
-			tintColorChooser.extractRenderState(extractor, mouseX, mouseY, partialTick);
+			tintColorChooser.extractBackground(extractor);
+			tintColorChooser.extractRenderState(extractor);
 		}
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor extractor) {
 		extractor.text(font, title, (imageWidth - font.width(title)) / 2, 5, 0xFF404040, false);
 		extractor.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
 

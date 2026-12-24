@@ -7,6 +7,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -14,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  * the same name; upstream fed it an {@code Ingredient}, but 1.21.6+ made {@code Ingredient} opaque, so this takes a
  * plain stack list instead.
  */
-public class IngredientDisplay implements Renderable {
+public class IngredientDisplay implements Renderable, GuiEventListener, NarratableEntry {
 	private static final int DISPLAY_LENGTH = 20;
 	private final int x;
 	private final int y;
@@ -28,7 +32,7 @@ public class IngredientDisplay implements Renderable {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
 		if (stacks.isEmpty())
 			return;
 
@@ -67,4 +71,20 @@ public class IngredientDisplay implements Renderable {
 	private static boolean hasShiftDown() {
 		return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
 	}
+
+	@Override
+	public void setFocused(boolean focused) {}
+
+	@Override
+	public boolean isFocused() {
+		return false;
+	}
+
+	@Override
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.NONE;
+	}
+
+	@Override
+	public void updateNarration(NarrationElementOutput narrationElementOutput) {}
 }

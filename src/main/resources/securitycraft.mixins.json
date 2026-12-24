@@ -17,7 +17,8 @@
         "camera.ChunkMapMixin",
         "camera.PlayerListMixin",
         "camera.ServerPlayerMixin",
-        "camera.TrackedEntityMixin"
+        "camera.TrackedEntityMixin",
+        "datafix.DataFixersMixin"
     ],
     "client": [
         "ArmedEntityRenderStateMixin",

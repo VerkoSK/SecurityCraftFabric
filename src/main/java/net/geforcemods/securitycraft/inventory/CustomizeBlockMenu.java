@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -35,12 +36,12 @@ public class CustomizeBlockMenu extends AbstractContainerMenu {
 
 		for (int i = 0; i < 3; i++) {
 			for (int j = 0; j < 9; ++j) {
-				addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+				addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Section.INVENTORY));
 			}
 		}
 
 		for (int i = 0; i < 9; i++) {
-			addSlot(new Slot(inventory, i, 8 + i * 18, 142));
+			addSlot(new Slot(inventory, i, 8 + i * 18, 142, Section.HOTBAR));
 		}
 
 		int[] x;
@@ -116,7 +117,7 @@ public class CustomizeBlockMenu extends AbstractContainerMenu {
 		private final int moduleIndex;
 
 		ModuleSlot(int index, int x, int y) {
-			super(new SimpleContainer(0), index, x, y);
+			super(new SimpleContainer(0), index, x, y, Section.CONTAINER);
 			moduleIndex = index;
 		}
 

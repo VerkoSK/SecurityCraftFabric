@@ -20,10 +20,10 @@ public class SmallButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor extractor) {
 		extractDefaultSprite(extractor);
 		Font font = net.minecraft.client.Minecraft.getInstance().font;
-		int color = active ? (isHoveredOrFocused() ? 0xFFFFFFA0 : 0xFFFFFFFF) : 0xFFA0A0A0;
+		int color = active ? (isHighlighted() ? 0xFFFFFFA0 : 0xFFFFFFFF) : 0xFFA0A0A0;
 		extractor.centeredText(font, Language.getInstance().getVisualOrder(getMessage()), getX() + width / 2, getY() + (height - 8) / 2, color);
 	}
 }

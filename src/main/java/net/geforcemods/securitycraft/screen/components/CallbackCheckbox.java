@@ -4,7 +4,7 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -35,7 +35,7 @@ public class CallbackCheckbox extends AbstractButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor extractor) {
 		Minecraft minecraft = Minecraft.getInstance();
 		Identifier sprite;
 
@@ -44,7 +44,7 @@ public class CallbackCheckbox extends AbstractButton {
 		else
 			sprite = isFocused() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
 
-		extractor.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), width, height);
+		extractor.blitSprite(GuiPipeline.TEXTURED, sprite, getX(), getY(), width, height);
 		extractor.text(minecraft.font, getMessage(), getX() + (int) (width * 1.2F), getY() + (height - 8) / 2, 0xFF000000 | textColor, false);
 	}
 

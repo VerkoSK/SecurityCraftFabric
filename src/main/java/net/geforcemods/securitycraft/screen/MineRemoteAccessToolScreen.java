@@ -17,7 +17,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -134,8 +134,8 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		super.extractRenderState(extractor);
 
 		int startX = (width - xSize) / 2;
 		int startY = (height - ySize) / 2;
@@ -148,13 +148,13 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
 
 		int startX = (width - xSize) / 2;
 		int startY = (height - ySize) / 2;
 
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, startX, startY, 0, 0, xSize, ySize, 256, 256);
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, startX, startY, 0, 0, xSize, ySize, 256, 256);
 	}
 
 	private void buttonClicked(int mine, int action) {

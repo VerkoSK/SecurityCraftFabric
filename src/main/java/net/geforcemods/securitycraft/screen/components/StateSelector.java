@@ -50,7 +50,9 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.narration.NarrationTrigger;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -149,18 +151,18 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor extractor) {
 		// No-op: StateSelector is an embedded component of a container screen; the parent screen renders the background.
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart, 0.0F, 0.0F, 193, 150, 256, 256);
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
-		previousPageButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
-		nextPageButton.extractRenderState(extractor, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, xStart, yStart, 0.0F, 0.0F, 193, 150, 256, 256);
+		super.extractRenderState(extractor);
+		previousPageButton.extractRenderState(extractor);
+		nextPageButton.extractRenderState(extractor);
 
-		renderBlockPreview(extractor, partialTick);
+		renderBlockPreview(extractor, extractor.partialTicks());
 
 		for (int i = 0; i < propertyButtons.size(); i++) {
 			String propertyName = propertyButtons.get(i).getProperty().getName();
@@ -224,7 +226,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 		net.minecraft.client.renderer.SubmitNodeStorage storage = new net.minecraft.client.renderer.SubmitNodeStorage();
 		renderBlockModel(state, pose, storage);
 		try (FeatureRenderDispatcher.PreparedFrame frame = minecraft.gameRenderer.featureRenderDispatcher().prepareFrame(storage)) {
-			try (RenderPass renderPass = encoder.createRenderPass(() -> "sc_state_selector_pass", previewTextureView, java.util.Optional.empty(), previewDepthTextureView, java.util.OptionalDouble.empty())) {
+			try (RenderPass renderPass = encoder.createRenderPass(() -> "sc_state_selector_pass", RenderPassLayouts.COLOR_DEPTH, previewTextureView, java.util.Optional.empty(), previewDepthTextureView, java.util.OptionalDouble.empty())) {
 				RenderSystem.bindDefaultUniforms(renderPass);
 				FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
 			}
@@ -237,7 +239,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 		int x1 = x0 + previewSize;
 		int y1 = y0 + previewSize;
 		extractor.guiRenderState.addGuiElement(new BlitRenderState(
-				RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+				GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
 				TextureSetup.singleTexture(previewTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
 				new Matrix3x2f(extractor.pose()),
 				x0, y0, x1, y1,
@@ -512,7 +514,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	public void updateNarration(NarrationElementOutput narrationElementOutput) {}
 
 	@Override
-	public NarrationPriority narrationPriority() {
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 		return NarrationPriority.NONE;
 	}
 

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.BiPredicate;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -67,17 +67,19 @@ public class CollapsibleTextList extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor extractor) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
 		isHovered &= extraHoverCheck.test(mouseX, mouseY);
 
 		Font font = Minecraft.getInstance().font;
 		int heightOffset = (height - 8) / 2;
 
-		extractor.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_SPRITES.get(active, isHoveredOrFocused()), getX(), getY(), getWidth(), getHeight());
+		extractor.blitSprite(GuiPipeline.TEXTURED, BUTTON_SPRITES.get(active, isHighlighted()), getX(), getY(), getWidth(), getHeight());
 		extractor.centeredText(font, getMessage(), getX() + font.width(getMessage()) / 2 + 3, getY() + heightOffset, getFGColor());
 
 		int renderedLines = 0;
-		int interpolatedHeight = (int) Mth.lerp(partialTick, previousHeight, currentHeight);
+		int interpolatedHeight = (int) Mth.lerp(extractor.partialTicks(), previousHeight, currentHeight);
 
 		extractor.fillGradient(getX(), getY() + height, getX() + width, getY() + interpolatedHeight, 0xC0101010, 0xD0101010);
 
@@ -103,7 +105,7 @@ public class CollapsibleTextList extends Button {
 	}
 
 	public void extractLongMessageTooltip(GuiGraphicsExtractor extractor, Font font) {
-		if (isMessageTooLong && isHoveredOrFocused()) {
+		if (isMessageTooLong && isHighlighted()) {
 			Screen currentScreen = Minecraft.getInstance().gui.screen();
 
 			if (currentScreen != null)
@@ -119,7 +121,7 @@ public class CollapsibleTextList extends Button {
 
 		if (stringWidth > cutoff && stringWidth > threeDotsWidth) {
 			isMessageTooLong = true;
-			message = Component.literal(font.substrByWidth(message, cutoff - threeDotsWidth).getString() + "...");
+			message = Component.literal(font.substrByWidth(message, cutoff - threeDotsWidth).getString(Component.STRING_SIZE_LIMIT) + "...");
 		}
 
 		super.setMessage(message);

@@ -32,7 +32,7 @@ public class ToggleComponentButton extends Button implements IToggleableButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor extractor) {
 		extractDefaultSprite(extractor);
 		extractDefaultLabel(extractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
 	}
@@ -41,7 +41,7 @@ public class ToggleComponentButton extends Button implements IToggleableButton {
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		if (isMouseOver(mouseX, mouseY)) {
 			cycleIndex(-(int) Math.signum(scrollY));
-			onPress(new KeyEvent(0, 0, shiftModifier()));
+			onPress(new KeyEvent(0, 0, shiftModifier(), false));
 			return true;
 		}
 

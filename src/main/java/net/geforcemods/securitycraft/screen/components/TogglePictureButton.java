@@ -2,9 +2,9 @@ package net.geforcemods.securitycraft.screen.components;
 
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -91,7 +91,7 @@ public class TogglePictureButton extends Button implements IToggleableButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor extractor) {
 		extractDefaultSprite(extractor);
 		extractDefaultLabel(extractor.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
 
@@ -99,10 +99,10 @@ public class TogglePictureButton extends Button implements IToggleableButton {
 			Identifier sprite = getCurrentSprite();
 
 			if (sprite != null)
-				extractor.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX() + drawOffset, getY() + drawOffset, drawWidth, drawHeight);
+				extractor.blitSprite(GuiPipeline.TEXTURED, sprite, getX() + drawOffset, getY() + drawOffset, drawWidth, drawHeight);
 		}
 		else if (textureLocation != null && u != null && v != null) {
-			extractor.blit(RenderPipelines.GUI_TEXTURED, textureLocation, getX() + drawOffset, getY() + drawOffset, (float) u[currentIndex], (float) v[currentIndex], drawWidth, drawHeight, textureWidth, textureHeight);
+			extractor.blit(GuiPipeline.TEXTURED, textureLocation, getX() + drawOffset, getY() + drawOffset, (float) u[currentIndex], (float) v[currentIndex], drawWidth, drawHeight, textureWidth, textureHeight);
 		}
 	}
 

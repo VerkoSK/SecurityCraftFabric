@@ -1,6 +1,6 @@
 package net.geforcemods.securitycraft.screen;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 import java.util.ArrayList;
@@ -97,7 +97,9 @@ public class SecureTradingStationScreen extends AbstractContainerScreen<SecureTr
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
 		Identifier backgroundTexture;
 
 		if (isOwner)
@@ -105,8 +107,8 @@ public class SecureTradingStationScreen extends AbstractContainerScreen<SecureTr
 		else
 			backgroundTexture = storageVisible ? GUI_TEXTURE_STORAGE : GUI_TEXTURE;
 
-		extractor.blit(RenderPipelines.GUI_TEXTURED, backgroundTexture, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+		extractor.blit(GuiPipeline.TEXTURED, backgroundTexture, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+		super.extractRenderState(extractor);
 
 		if (be.rewardLimitedTransactions < 0) {
 			if (mouseX >= leftPos + 112 && mouseX <= leftPos + 161 && mouseY >= topPos + 43 && mouseY <= topPos + 58) {
@@ -138,8 +140,8 @@ public class SecureTradingStationScreen extends AbstractContainerScreen<SecureTr
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
-		super.extractLabels(extractor, mouseX, mouseY);
+	protected void extractLabels(GuiGraphicsExtractor extractor) {
+		super.extractLabels(extractor);
 		extractor.text(font, paymentText, 12, 24, 0xFF404040, false);
 		extractor.text(font, rewardText, 12, 64, 0xFF404040, false);
 		extractor.text(font, be.getSignalLength() == 0 ? rewardToggleText : rewardActivateText, 12, 76, 0xFF404040, false);

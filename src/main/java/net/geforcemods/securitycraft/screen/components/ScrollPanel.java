@@ -185,13 +185,13 @@ public abstract class ScrollPanel implements Renderable, GuiEventListener, Narra
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		drawBackground(extractor, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		drawBackground(extractor, extractor.partialTicks());
 		extractor.enableScissor(left, top, right, bottom);
 
 		int baseY = top + border - (int) scrollDistance;
 
-		drawPanel(extractor, right, baseY, mouseX, mouseY);
+		drawPanel(extractor, right, baseY, extractor.mouseX(), extractor.mouseY());
 
 		int extraHeight = (getContentHeight() + border) - height;
 

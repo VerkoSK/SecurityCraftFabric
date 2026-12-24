@@ -43,7 +43,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
@@ -138,24 +138,26 @@ public class SCManualScreen extends Screen implements StillValid {
 
 		for (int i = 0; i < 3; i++) {
 			for (int j = 0; j < 3; j++) {
-				displays[(i * 3) + j] = addRenderableOnly(new IngredientDisplay((startX + 101) + (j * 19), 145 + (i * 19)));
+				displays[(i * 3) + j] = addRenderableWidget(new IngredientDisplay((startX + 101) + (j * 19), 145 + (i * 19)));
 			}
 		}
 
-		pageIcon = addRenderableOnly(new IngredientDisplay(startX + 19, 22));
+		pageIcon = addRenderableWidget(new IngredientDisplay(startX + 19, 22));
 		updateRecipeAndIcons();
 		SCManualItem.PAGES.sort((page1, page2) -> page1.title().getString().compareTo(page2.title().getString()));
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTick);
-		extractor.blit(RenderPipelines.GUI_TEXTURED, currentPage < 0 ? TITLE_PAGE : (recipe != null ? PAGE : PAGE_WITH_SCROLL), startX, 5, 0.0F, 0.0F, 256, 250, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
+		extractor.blit(GuiPipeline.TEXTURED, currentPage < 0 ? TITLE_PAGE : (recipe != null ? PAGE : PAGE_WITH_SCROLL), startX, 5, 0.0F, 0.0F, 256, 250, 256, 256);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
+		super.extractRenderState(extractor);
 
 		if (currentPage > -1) {
 			String pageNumberText = (currentPage + 2) + "/" + (SCManualItem.PAGES.size() + 2); //+2 because neither title page is in the list
@@ -171,22 +173,22 @@ public class SCManualScreen extends Screen implements StillValid {
 			extractor.text(font, pageNumberText, startX + 240 - font.width(pageNumberText), 182, 0xFF8E8270, false);
 
 			if (ownable)
-				extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, startX + 29, 118, 1.0F, 1.0F, 16, 16, 256, 256);
+				extractor.blit(GuiPipeline.TEXTURED, ICONS, startX + 29, 118, 1.0F, 1.0F, 16, 16, 256, 256);
 
 			if (passcodeProtected)
-				extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, startX + 55, 118, 18.0F, 1.0F, 17, 16, 256, 256);
+				extractor.blit(GuiPipeline.TEXTURED, ICONS, startX + 55, 118, 18.0F, 1.0F, 17, 16, 256, 256);
 
 			if (explosive)
-				extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, startX + 107, 117, 54.0F, 1.0F, 18, 18, 256, 256);
+				extractor.blit(GuiPipeline.TEXTURED, ICONS, startX + 107, 117, 54.0F, 1.0F, 18, 18, 256, 256);
 
 			if (customizable)
-				extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, startX + 136, 118, 88.0F, 1.0F, 16, 16, 256, 256);
+				extractor.blit(GuiPipeline.TEXTURED, ICONS, startX + 136, 118, 88.0F, 1.0F, 16, 16, 256, 256);
 
 			if (moduleInventory)
-				extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, startX + 163, 118, 105.0F, 1.0F, 16, 16, 256, 256);
+				extractor.blit(GuiPipeline.TEXTURED, ICONS, startX + 163, 118, 105.0F, 1.0F, 16, 16, 256, 256);
 
 			if (customizable || moduleInventory)
-				extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, startX + 213, 118, 72.0F, 1.0F, 16, 16, 256, 256);
+				extractor.blit(GuiPipeline.TEXTURED, ICONS, startX + 213, 118, 72.0F, 1.0F, 16, 16, 256, 256);
 
 			for (int i = 0; i < hoverCheckers.size(); i++) {
 				HoverChecker chc = hoverCheckers.get(i);
@@ -249,8 +251,8 @@ public class SCManualScreen extends Screen implements StillValid {
 	}
 
 	private void hideSubpageButtonsOnMainPage() {
-		nextSubpage.visible = currentPage >= 0 && subpages.size() > 1;
-		previousSubpage.visible = currentPage >= 0 && subpages.size() > 1;
+		nextSubpage.setVisible(currentPage >= 0 && subpages.size() > 1);
+		previousSubpage.setVisible(currentPage >= 0 && subpages.size() > 1);
 	}
 
 	@Override
@@ -342,7 +344,7 @@ public class SCManualScreen extends Screen implements StillValid {
 	private void updateRecipeAndIcons() {
 		currentSubpage = 0;
 		hoverCheckers.clear();
-		patreonLinkButton.visible = currentPage == ORIGINAL_TITLE_PAGE;
+		patreonLinkButton.setVisible(currentPage == ORIGINAL_TITLE_PAGE);
 
 		if (currentPage < 0) {
 			for (IngredientDisplay display : displays) {
@@ -351,8 +353,8 @@ public class SCManualScreen extends Screen implements StillValid {
 
 			pageIcon.setStacks(List.of());
 			recipe = null;
-			nextSubpage.visible = false;
-			previousSubpage.visible = false;
+			nextSubpage.setVisible(false);
+			previousSubpage.setVisible(false);
 
 			if (net.minecraft.locale.Language.getInstance().has("gui.securitycraft:scManual.author"))
 				author = font.split(Utils.localize("gui.securitycraft:scManual.author"), 180);
@@ -477,8 +479,8 @@ public class SCManualScreen extends Screen implements StillValid {
 
 		//set up subpages
 		subpages = font.getSplitter().splitLines(page.helpInfo(), SUBPAGE_LENGTH, Style.EMPTY);
-		nextSubpage.visible = currentPage >= 0 && subpages.size() > 1;
-		previousSubpage.visible = currentPage >= 0 && subpages.size() > 1;
+		nextSubpage.setVisible(currentPage >= 0 && subpages.size() > 1);
+		previousSubpage.setVisible(currentPage >= 0 && subpages.size() > 1);
 	}
 
 	private void resetBlockEntityInfo() {
@@ -530,7 +532,9 @@ public class SCManualScreen extends Screen implements StillValid {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+		protected void extractWidgetRenderState(GuiGraphicsExtractor extractor) {
+			int mouseX = extractor.mouseX();
+			int mouseY = extractor.mouseY();
 			if (currentPage != -1)
 				return;
 
@@ -547,7 +551,7 @@ public class SCManualScreen extends Screen implements StillValid {
 
 				int maxScroll = Math.max(0, patrons.size() * ROW_HEIGHT - height);
 
-				scrollDistance = Mth.clamp(scrollDistance, 0, maxScroll);
+				scrollDistance = Math.clamp(scrollDistance, 0, maxScroll);
 				extractor.enableScissor(getX(), getY(), getX() + width, getY() + height);
 
 				for (int i = 0; i < patrons.size(); i++) {
@@ -635,11 +639,11 @@ public class SCManualScreen extends Screen implements StillValid {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor extractor) {
 			if (visible) {
-				Identifier sprite = isHoveredOrFocused() ? (forward ? FORWARD_HIGHLIGHTED : BACKWARD_HIGHLIGHTED) : (forward ? FORWARD : BACKWARD);
+				Identifier sprite = isHighlighted() ? (forward ? FORWARD_HIGHLIGHTED : BACKWARD_HIGHLIGHTED) : (forward ? FORWARD : BACKWARD);
 
-				extractor.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), 23, 13);
+				extractor.blitSprite(GuiPipeline.TEXTURED, sprite, getX(), getY(), 23, 13);
 			}
 		}
 	}
@@ -650,8 +654,8 @@ public class SCManualScreen extends Screen implements StillValid {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-			extractor.blit(RenderPipelines.GUI_TEXTURED, ICONS, getX(), getY(), isHoveredOrFocused() ? 138.0F : 122.0F, 1.0F, 16, 16, 256, 256);
+		protected void extractContents(GuiGraphicsExtractor extractor) {
+			extractor.blit(GuiPipeline.TEXTURED, ICONS, getX(), getY(), isHighlighted() ? 138.0F : 122.0F, 1.0F, 16, 16, 256, 256);
 		}
 	}
 

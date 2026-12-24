@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,16 +24,16 @@ public class DisguiseModuleMenu extends StateSelectorAccessMenu {
 		super(SCContent.DISGUISE_MODULE_MENU, windowId);
 		inventory = moduleInventory;
 		moduleInventory.setMenu(this);
-		addSlot(new AddonSlot(inventory, 0, 80, 20));
+		addSlot(new AddonSlot(inventory, 0, 80, 20, Section.CONTAINER));
 
 		for (int i = 0; i < 3; i++) {
 			for (int j = 0; j < 9; j++) {
-				addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+				addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Section.INVENTORY));
 			}
 		}
 
 		for (int i = 0; i < 9; i++) {
-			addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+			addSlot(new Slot(playerInventory, i, 8 + i * 18, 142, Section.HOTBAR));
 		}
 	}
 
@@ -108,8 +109,8 @@ public class DisguiseModuleMenu extends StateSelectorAccessMenu {
 	}
 
 	public static class AddonSlot extends Slot {
-		public AddonSlot(ModuleItemContainer inventory, int index, int xPos, int yPos) {
-			super(inventory, index, xPos, yPos);
+		public AddonSlot(ModuleItemContainer inventory, int index, int xPos, int yPos, Slot.Section section) {
+			super(inventory, index, xPos, yPos, section);
 		}
 
 		@Override

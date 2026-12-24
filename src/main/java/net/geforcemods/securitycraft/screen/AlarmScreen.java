@@ -2,7 +2,7 @@ package net.geforcemods.securitycraft.screen;
 
 import net.minecraft.client.input.KeyEvent;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 import java.util.ArrayList;
@@ -33,9 +33,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -91,18 +93,18 @@ public class AlarmScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		super.extractRenderState(extractor);
 		extractor.text(font, title, width / 2 - font.width(title) / 2, topPos + 6, 0xFF404040, false);
 		extractor.text(font, currentlySelectedText, width / 2 - font.width(currentlySelectedText) / 2, topPos + imageHeight - 62, 0xFF404040, false);
 		extractor.text(font, selectedSoundEventText, width / 2 - font.width(selectedSoundEventText) / 2, topPos + imageHeight - 49, 0xFF404040, false);
-		ClientUtils.renderModuleInfo(extractor, font, ModuleType.SMART, smartModuleTooltip, hasSmartModule, leftPos + 5, topPos + 5, mouseX, mouseY);
+		ClientUtils.renderModuleInfo(extractor, font, ModuleType.SMART, smartModuleTooltip, hasSmartModule, leftPos + 5, topPos + 5);
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTick);
-		extractor.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor extractor) {
+		super.extractBackground(extractor);
+		extractor.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 	}
 
 	public void selectSound(Identifier eventId) {
@@ -192,15 +194,14 @@ public class AlarmScreen extends Screen {
 			int slotIndex = (int) (mouseY + (border / 2)) / SLOT_HEIGHT;
 
 			if (slotIndex >= 0 && slotIndex < filteredSoundEvents.size()) {
-				Minecraft mc = Minecraft.getInstance();
-				double relativeMouseY = mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getScreenHeight();
+				double relativeMouseY = mouseY + top - (int) scrollDistance + border; //mouseY is relative to the content of the list
 
 				if (relativeMouseY < top || relativeMouseY > bottom)
 					return false;
 				else if (mouseX >= 0 && mouseX <= TEXT_OFFSET - 2)
 					playSound(filteredSoundEvents.get(slotIndex));
 				else if (hasSmartModule && mouseX > TEXT_OFFSET - 2 && mouseX <= right - 6 && slotIndex != selectedSoundIndex) {
-					Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+					Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 					selectSound(slotIndex);
 				}
 
@@ -211,8 +212,10 @@ public class AlarmScreen extends Screen {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-			super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+		public void extractRenderState(GuiGraphicsExtractor extractor) {
+			int mouseX = extractor.mouseX();
+			int mouseY = extractor.mouseY();
+			super.extractRenderState(extractor);
 
 			int baseY = top + border - (int) scrollDistance;
 			int mouseListY = (int) (mouseY - top + scrollDistance - (border / 2));
@@ -256,7 +259,7 @@ public class AlarmScreen extends Screen {
 				Component name = getSoundEventComponent(soundEvent);
 
 				extractor.text(font, name, left + TEXT_OFFSET, yStart, 0xFFC6C6C6, false);
-				extractor.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, left, yStart - 1, i == slotIndex && mouseX >= left && mouseX < min && mouseY >= top && mouseY <= bottom ? 9.0F : 0.0F, 246.0F, 10, 10, 256, 256);
+				extractor.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, left, yStart - 1, i == slotIndex && mouseX >= left && mouseX < min && mouseY >= top && mouseY <= bottom ? 9.0F : 0.0F, 246.0F, 10, 10, 256, 256);
 			}
 		}
 
@@ -283,7 +286,7 @@ public class AlarmScreen extends Screen {
 			if (playingSound != null)
 				soundManager.stop(playingSound);
 
-			playingSound = SimpleSoundInstance.forUI(SoundEvent.createFixedRangeEvent(soundEvent, 1.0F), pitch, 1.0F);
+			playingSound = new SimpleSoundInstance(soundEvent, SoundSource.UI, 1.0F, pitch, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
 			soundManager.play(playingSound);
 		}
 
@@ -317,7 +320,7 @@ public class AlarmScreen extends Screen {
 		}
 
 		@Override
-		public NarrationPriority narrationPriority() {
+		public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
 			return NarrationPriority.NONE;
 		}
 

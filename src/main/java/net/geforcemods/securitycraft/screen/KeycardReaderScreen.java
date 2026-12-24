@@ -16,7 +16,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -205,7 +205,7 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 		if (!isOwner)
 			return;
 
-		signature = Mth.clamp(newSignature, 0, MAX_SIGNATURE);
+		signature = Math.clamp(newSignature, 0, MAX_SIGNATURE);
 		minusThree.active = minusTwo.active = minusOne.active = signature != 0;
 		plusOne.active = plusTwo.active = plusThree.active = signature != MAX_SIGNATURE;
 		reset.active = signature != previousSignature;
@@ -225,7 +225,7 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor extractor) {
 		extractor.text(font, title, imageWidth / 2 - font.width(title) / 2, 6, 0xFF404040, false);
 		extractor.text(font, signatureText, signatureTextStartX, 23, 0xFF404040, false);
 
@@ -268,10 +268,10 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
-		net.geforcemods.securitycraft.util.ClientUtils.renderModuleInfo(extractor, font, net.geforcemods.securitycraft.misc.ModuleType.SMART, smartModuleTooltip, hasSmartModule, leftPos + 5, topPos + 5, mouseX, mouseY);
+	public void extractRenderState(GuiGraphicsExtractor extractor) {
+		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+		super.extractRenderState(extractor);
+		net.geforcemods.securitycraft.util.ClientUtils.renderModuleInfo(extractor, font, net.geforcemods.securitycraft.misc.ModuleType.SMART, smartModuleTooltip, hasSmartModule, leftPos + 5, topPos + 5);
 	}
 
 	@Override

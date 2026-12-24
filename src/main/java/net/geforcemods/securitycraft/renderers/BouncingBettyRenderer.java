@@ -34,7 +34,7 @@ public class BouncingBettyRenderer extends EntityRenderer<BouncingBetty, Bouncin
 		if (state.fuseRemainingInTicks < 10.0F) {
 			float scale = 1.0F - state.fuseRemainingInTicks / 10.0F;
 
-			scale = Mth.clamp(scale, 0.0F, 1.0F);
+			scale = Math.clamp(scale, 0.0F, 1.0F);
 			scale *= scale;
 			scale *= scale;
 			scale = 1.0F + scale * 0.3F;

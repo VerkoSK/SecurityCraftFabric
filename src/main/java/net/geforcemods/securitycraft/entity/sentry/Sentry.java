@@ -27,8 +27,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.ShootProjectileDispenseBehavior;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -56,6 +56,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -354,12 +355,16 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 			return;
 
 		Level level = level();
+
+		if (!(level instanceof ServerLevel serverLevel))
+			return;
+
 		BlockPos belowPos = blockPosition().below();
 		BlockEntity blockEntity = level.getBlockEntity(belowPos);
 		BlockState belowState = level.getBlockState(belowPos);
 		Projectile throwableEntity = null;
 		SoundEvent shootSound = SoundEvents.ARROW_SHOOT;
-		ProjectileDispenseBehavior pdb = null;
+		ShootProjectileDispenseBehavior pdb = null;
 		Container container = null;
 		double baseY = target.getY() + target.getEyeHeight() - 1.100000023841858D;
 		double x = target.getX() - getX();
@@ -376,20 +381,23 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 			container = c;
 
 		if (container != null) {
+			outer:
 			for (int i = 0; i < container.getContainerSize(); i++) {
 				ItemStack stack = container.getItem(i);
 
 				if (!stack.isEmpty()) {
-					DispenseItemBehavior dispenseBehavior = ((DispenserBlock) Blocks.DISPENSER).getDispenseMethod(level, stack);
+					List<DispenseBehavior> dispenseBehaviors = ((DispenserBlock) Blocks.DISPENSER).getDispenseMethods(serverLevel, stack);
 
-					if (dispenseBehavior instanceof ProjectileDispenseBehavior projectileDispenseBehavior) {
-						ItemStack extracted = container.removeItem(i, 1);
+					for (DispenseBehavior dispenseBehavior : dispenseBehaviors) {
+						if (dispenseBehavior instanceof ShootProjectileDispenseBehavior projectileDispenseBehavior && stack.getItem() instanceof ProjectileItem projectile) {
+							ItemStack extracted = container.removeItem(i, 1);
 
-						pdb = projectileDispenseBehavior;
-						throwableEntity = pdb.projectileItem.asProjectile(level, position().add(0.0D, projectileY, 0.0D), extracted, Direction.getApproximateNearest(x, y, z));
-						throwableEntity.setOwner(this);
-						shootSound = null;
-						break;
+							pdb = projectileDispenseBehavior;
+							throwableEntity = projectile.asProjectile(level, position().add(0.0D, projectileY, 0.0D), extracted, Direction.getApproximateNearest(x, y, z));
+							throwableEntity.setOwner(this);
+							shootSound = null;
+							break outer;
+						}
 					}
 				}
 			}
@@ -398,22 +406,25 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 			Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, belowPos, Direction.UP);
 
 			if (storage != null && storage.supportsExtraction()) {
+				outerStorage:
 				for (StorageView<ItemVariant> view : storage) {
 					if (view.isResourceBlank() || view.getAmount() <= 0)
 						continue;
 
 					ItemStack candidate = view.getResource().toStack(1);
-					DispenseItemBehavior dispenseBehavior = ((DispenserBlock) Blocks.DISPENSER).getDispenseMethod(level, candidate);
+					List<DispenseBehavior> dispenseBehaviors = ((DispenserBlock) Blocks.DISPENSER).getDispenseMethods(serverLevel, candidate);
 
-					if (dispenseBehavior instanceof ProjectileDispenseBehavior projectileDispenseBehavior) {
-						try (Transaction tx = Transaction.openOuter()) {
-							if (view.extract(view.getResource(), 1, tx) == 1) {
-								tx.commit();
-								pdb = projectileDispenseBehavior;
-								throwableEntity = pdb.projectileItem.asProjectile(level, position().add(0.0D, projectileY, 0.0D), candidate, Direction.getApproximateNearest(x, y, z));
-								throwableEntity.setOwner(this);
-								shootSound = null;
-								break;
+					for (DispenseBehavior dispenseBehavior : dispenseBehaviors) {
+						if (dispenseBehavior instanceof ShootProjectileDispenseBehavior projectileDispenseBehavior && candidate.getItem() instanceof ProjectileItem projectile) {
+							try (Transaction tx = Transaction.openOuter()) {
+								if (view.extract(view.getResource(), 1, tx) == 1) {
+									tx.commit();
+									pdb = projectileDispenseBehavior;
+									throwableEntity = projectile.asProjectile(level, position().add(0.0D, projectileY, 0.0D), candidate, Direction.getApproximateNearest(x, y, z));
+									throwableEntity.setOwner(this);
+									shootSound = null;
+									break outerStorage;
+								}
 							}
 						}
 					}
@@ -429,7 +440,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 
 		if (shootSound == null) {
 			if (!level.isClientSide() && pdb != null)
-				pdb.playSound(new BlockSource((ServerLevel) level, blockPosition(), null, null));
+				pdb.playSuccessSound(new BlockSource(serverLevel, blockPosition(), null, null));
 		}
 		else
 			playSound(shootSound, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));

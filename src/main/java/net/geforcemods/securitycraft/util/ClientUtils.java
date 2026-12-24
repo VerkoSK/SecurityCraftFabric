@@ -4,7 +4,7 @@ import net.geforcemods.securitycraft.misc.ModuleType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -14,17 +14,19 @@ public class ClientUtils {
 	private ClientUtils() {}
 
 	/** Draws a module's texture (semi-transparent if not installed) and shows the given tooltip when hovered, matching the original. */
-	public static void renderModuleInfo(GuiGraphicsExtractor extractor, Font font, ModuleType module, Component tooltip, boolean hasModule, int x, int y, int mouseX, int mouseY) {
+	public static void renderModuleInfo(GuiGraphicsExtractor extractor, Font font, ModuleType module, Component tooltip, boolean hasModule, int x, int y) {
+		int mouseX = extractor.mouseX();
+		int mouseY = extractor.mouseY();
 		float alpha = hasModule ? 1.0F : 0.5F;
 		int color = ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F);
 
 		// The guiTextured render type already blends, so the per-blit color alpha fades the icon (matches upstream renderModuleInfo).
-		extractor.blit(RenderPipelines.GUI_TEXTURED, moduleTexture(module), x, y, 0.0F, 0.0F, 16, 16, 16, 16, color);
+		extractor.blit(GuiPipeline.TEXTURED, moduleTexture(module), x, y, 0.0F, 0.0F, 16, 16, 16, 16, color);
 
 		if (module == ModuleType.REDSTONE)
-			extractor.blit(RenderPipelines.GUI_TEXTURED, net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/redstone.png"), x, y, 0.0F, 0.0F, 16, 16, 16, 16, color);
+			extractor.blit(GuiPipeline.TEXTURED, net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/redstone.png"), x, y, 0.0F, 0.0F, 16, 16, 16, 16, color);
 		else if (module == ModuleType.SPEED)
-			extractor.blit(RenderPipelines.GUI_TEXTURED, net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/sugar.png"), x, y, 0.0F, 0.0F, 16, 16, 16, 16, color);
+			extractor.blit(GuiPipeline.TEXTURED, net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/sugar.png"), x, y, 0.0F, 0.0F, 16, 16, 16, 16, color);
 
 		//a single long Component doesn't wrap on its own - split it into lines first, or it renders edge to edge
 		if (tooltip != null && mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY <= y + 16)
