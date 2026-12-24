@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
+import net.geforcemods.securitycraft.SecurityCraftClient;
 import net.geforcemods.securitycraft.blockentities.RetinalScannerBlockEntity;
 import net.geforcemods.securitycraft.blocks.RetinalScannerBlock;
 import net.geforcemods.securitycraft.items.ModuleItem;
@@ -42,6 +43,7 @@ public class RetinalScannerRenderer implements BlockEntityRenderer<RetinalScanne
 	@Override
 	public void extractRenderState(RetinalScannerBlockEntity be, RetinalScannerRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
 		BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPos, crumblingOverlay);
+		state.disguiseRenderState = SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.tryExtractFromDelegate(be, partialTicks, cameraPos, crumblingOverlay);
 
 		BlockState blockState = be.getBlockState();
 		Direction facing = blockState.getValue(RetinalScannerBlock.FACING);
@@ -75,6 +77,9 @@ public class RetinalScannerRenderer implements BlockEntityRenderer<RetinalScanne
 
 	@Override
 	public void submit(RetinalScannerRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		if (SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.trySubmitDelegate(state.disguiseRenderState, pose, collector, camera))
+			return;
+
 		Direction facing = state.facing;
 		Direction rotation = state.rotation;
 

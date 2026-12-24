@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.core.Direction;
 
 public class RetinalScannerRenderState extends BlockEntityRenderState {
+	public BlockEntityRenderState disguiseRenderState;
 	public Direction facing;
 	public Direction rotation;
 	public RenderType renderType;
