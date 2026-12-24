@@ -1,7 +1,14 @@
 package net.geforcemods.securitycraft.items;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.IModuleInventory;
+import net.geforcemods.securitycraft.api.IOwnable;
+import net.geforcemods.securitycraft.api.Owner;
+import net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionResult;
@@ -10,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -27,6 +35,30 @@ public class BlockReinforcerItem extends Item {
 	public BlockReinforcerItem(Item.Properties properties, boolean reinforcing) {
 		super(properties);
 		this.reinforcing = reinforcing;
+
+		if (reinforcing) {
+			DispenserBlock.registerBehavior(this, new OptionalDispenseItemBehavior() {
+				private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
+
+				@Override
+				public ItemStack execute(BlockSource source, ItemStack stack) {
+					BlockState state = source.state();
+
+					if (state.getBlock() instanceof ReinforcedDispenserBlock) {
+						ServerLevel level = source.level();
+
+						setSuccess(convertBlock(level, source.pos().relative(state.getValue(DispenserBlock.FACING)), stack, ((IOwnable) source.blockEntity()).getOwner()));
+
+						if (isSuccess())
+							stack.hurtAndBreak(1, level, null, i -> {});
+
+						return stack;
+					}
+
+					return defaultDispenseItemBehavior.dispense(source, stack);
+				}
+			});
+		}
 	}
 
 	/** Base capability (ignores the toggle). Used by the crafting-table recipes. */
@@ -113,49 +145,8 @@ public class BlockReinforcerItem extends Item {
 		}
 
 		if (level instanceof ServerLevel) {
-			if (isReinforcing(stack)) {
-				net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
-				net.minecraft.nbt.CompoundTag tag = null;
-
-				if (be != null) {
-					tag = be.saveWithoutMetadata(level.registryAccess());
-
-					if (be instanceof net.minecraft.world.Clearable clearable)
-						clearable.clearContent();
-				}
-
-				level.setBlockAndUpdate(pos, target.withPropertiesOf(state));
-
-				if (tag != null && level.getBlockEntity(pos) != null)
-					net.geforcemods.securitycraft.util.BlockUtils.loadBlockEntity(level.getBlockEntity(pos), tag, level);
-
-				net.geforcemods.securitycraft.util.OwnershipUtils.setPlacedBy(level, pos, player);
-
-				if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
-					DoubleBlockHalf half = state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF);
-					BlockPos otherHalfPos = half == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
-					BlockState otherHalfState = level.getBlockState(otherHalfPos);
-
-					if (otherHalfState.is(state.getBlock())) {
-						net.minecraft.world.level.block.entity.BlockEntity otherBe = level.getBlockEntity(otherHalfPos);
-						net.minecraft.nbt.CompoundTag otherTag = null;
-
-						if (otherBe != null) {
-							otherTag = otherBe.saveWithoutMetadata(level.registryAccess());
-
-							if (otherBe instanceof net.minecraft.world.Clearable clearable)
-								clearable.clearContent();
-						}
-
-						level.setBlockAndUpdate(otherHalfPos, target.withPropertiesOf(otherHalfState));
-
-						if (otherTag != null && level.getBlockEntity(otherHalfPos) != null)
-							net.geforcemods.securitycraft.util.BlockUtils.loadBlockEntity(level.getBlockEntity(otherHalfPos), otherTag, level);
-
-						net.geforcemods.securitycraft.util.OwnershipUtils.setPlacedBy(level, otherHalfPos, player);
-					}
-				}
-			}
+			if (isReinforcing(stack))
+				convertBlock(level, pos, state, target, new Owner(player));
 			else {
 				//matches upstream's remover: it doesn't downgrade the block to its vanilla counterpart in place,
 				//it instantly removes the reinforced block and drops it (bypassing the normal, much slower break
@@ -170,5 +161,62 @@ public class BlockReinforcerItem extends Item {
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * Reinforces or un-reinforces the block at {@code pos} in place on behalf of {@code owner}, without a player. Used by
+	 * the Reinforced Dispenser.
+	 *
+	 * @return false if there is nothing to convert, or if the block belongs to somebody else
+	 */
+	public boolean convertBlock(Level level, BlockPos pos, ItemStack stack, Owner owner) {
+		BlockState state = level.getBlockState(pos);
+		Block target = isReinforcing(stack) ? SCContent.reinforcedCounterpart(state.getBlock()) : SCContent.vanillaCounterpart(state.getBlock());
+
+		if (target == null || (level.getBlockEntity(pos) instanceof IOwnable ownable && !ownable.isOwnedBy(owner)))
+			return false;
+
+		convertBlock(level, pos, state, target, owner);
+		return true;
+	}
+
+	/** Replaces the block, and the other half of a two block high one, with {@code target} and keeps the block entity data. */
+	private static void convertBlock(Level level, BlockPos pos, BlockState state, Block target, Owner owner) {
+		if (!state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+			convertSingleBlock(level, pos, state, target, owner, Block.UPDATE_ALL);
+			return;
+		}
+
+		BlockPos otherHalfPos = state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
+		BlockState otherHalfState = level.getBlockState(otherHalfPos);
+		int flags = Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE; //the halves would break each other while only one of them is converted
+
+		convertSingleBlock(level, pos, state, target, owner, flags);
+
+		if (otherHalfState.is(state.getBlock()))
+			convertSingleBlock(level, otherHalfPos, otherHalfState, target, owner, flags);
+	}
+
+	private static void convertSingleBlock(Level level, BlockPos pos, BlockState state, Block target, Owner owner, int flags) {
+		net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
+		net.minecraft.nbt.CompoundTag tag = null;
+
+		if (be != null) {
+			tag = be.saveWithoutMetadata(level.registryAccess());
+
+			if (be instanceof IModuleInventory inv)
+				inv.dropAllModules();
+
+			if (be instanceof net.minecraft.world.Clearable clearable)
+				clearable.clearContent();
+		}
+
+		level.setBlock(pos, target.withPropertiesOf(state), flags);
+
+		if (tag != null && level.getBlockEntity(pos) != null)
+			net.geforcemods.securitycraft.util.BlockUtils.loadBlockEntity(level.getBlockEntity(pos), tag, level);
+
+		if (level.getBlockEntity(pos) instanceof IOwnable ownable)
+			ownable.setOwner(owner.getName(), owner.getUUID());
 	}
 }
