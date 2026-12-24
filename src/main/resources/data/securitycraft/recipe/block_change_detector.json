@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/iron",
     "L": "securitycraft:username_logger",
     "R": "minecraft:redstone_torch"
   },
@@ -12,8 +12,6 @@
     "III"
   ],
   "result": {
-    "count": 1,
     "id": "securitycraft:block_change_detector"
-  },
-  "show_notification": true
+  }
 }

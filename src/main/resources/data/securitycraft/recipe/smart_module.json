@@ -1,19 +1,18 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "misc",
-	"group": "securitycraft:modules",
-	"pattern": [
-		"III",
-		"IPI",
-		"ISI"
-	],
-	"key": {
-		"I": "minecraft:iron_ingot",
-		"P": "minecraft:paper",
-		"S": "minecraft:ender_pearl"
-	},
-	"result": {
-		"id": "securitycraft:smart_module",
-		"count": 1
-	}
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "securitycraft:modules",
+  "key": {
+    "I": "#c:ingots/iron",
+    "P": "minecraft:paper",
+    "S": "#c:ender_pearls"
+  },
+  "pattern": [
+    "III",
+    "IPI",
+    "ISI"
+  ],
+  "result": {
+    "id": "securitycraft:smart_module"
+  }
 }

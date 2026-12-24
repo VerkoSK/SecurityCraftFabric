@@ -1,17 +1,17 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "equipment",
-	"pattern": [
-		" RE",
-		" IR",
-		"I  "
-	],
-	"key": {
-		"E": "minecraft:emerald",
-		"I": "minecraft:iron_ingot",
-		"R": "minecraft:redstone"
-	},
-	"result": {
-		"id": "securitycraft:universal_block_modifier"
-	}
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": "#c:gems/emerald",
+    "I": "#c:ingots/iron",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    " RE",
+    " IR",
+    "I  "
+  ],
+  "result": {
+    "id": "securitycraft:universal_block_modifier"
+  }
 }

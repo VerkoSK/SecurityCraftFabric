@@ -3,8 +3,8 @@
   "category": "redstone",
   "key": {
     "C": "securitycraft:reinforced_cobblestone",
-    "Q": "minecraft:quartz",
-    "R": "minecraft:redstone"
+    "Q": "#c:gems/quartz",
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     "CCC",
@@ -13,6 +13,5 @@
   ],
   "result": {
     "id": "securitycraft:reinforced_observer"
-  },
-  "show_notification": true
+  }
 }
