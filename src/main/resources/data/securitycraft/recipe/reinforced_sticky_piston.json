@@ -3,14 +3,14 @@
   "category": "redstone",
   "key": {
     "P": "securitycraft:reinforced_piston",
-    "S": "minecraft:slime_ball"
+    "S": "#c:slime_balls"
   },
   "pattern": [
     "S",
     "P"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_sticky_piston"
-  },
-  "show_notification": true
+  }
 }

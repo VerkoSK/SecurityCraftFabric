@@ -4,7 +4,7 @@
   "key": {
     "B": "minecraft:bow",
     "C": "securitycraft:reinforced_cobblestone",
-    "R": "minecraft:redstone"
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     "CCC",
@@ -12,7 +12,7 @@
     "CRC"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_dispenser"
-  },
-  "show_notification": true
+  }
 }

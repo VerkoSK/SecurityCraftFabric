@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "C": "securitycraft:reinforced_cobblestone",
-    "R": "minecraft:redstone"
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     "CCC",
@@ -11,7 +11,7 @@
     "CRC"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_dropper"
-  },
-  "show_notification": true
+  }
 }
