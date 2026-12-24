@@ -33,6 +33,7 @@
         "camera.RenderPipelinesMixin",
         "camera.SectionUpdateTrackerMixin",
         "camera.CameraMixin",
+        "camera.FirstPersonHandsAndItemsMixin",
         "camera.ItemInHandRendererMixin",
         "camera.LevelExtractorMixin",
         "camera.LocalPlayerMixin",
