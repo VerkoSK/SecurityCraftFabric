@@ -3,6 +3,7 @@ package net.geforcemods.securitycraft.compat.jade;
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
+import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.misc.ContainerLockData;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.util.PlayerUtils;
@@ -37,28 +38,39 @@ import snownee.jade.api.config.IPluginConfig;
 @WailaPlugin(SecurityCraft.MODID)
 public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider {
 	private static final Identifier ID = Identifier.fromNamespaceAndPath(SecurityCraft.MODID, "info");
-	private static final Identifier DATA_ID = Identifier.fromNamespaceAndPath(SecurityCraft.MODID, "data");
 	private static final Identifier SHOW_OWNER = Identifier.fromNamespaceAndPath(SecurityCraft.MODID, "showowner");
 	private static final Identifier SHOW_MODULES = Identifier.fromNamespaceAndPath(SecurityCraft.MODID, "showmodules");
 	private static final Identifier SHOW_CUSTOM_NAME = Identifier.fromNamespaceAndPath(SecurityCraft.MODID, "showcustomname");
 	private static final String LOCKED_TAG = "securitycraft_locked";
+	private static final String LOCKED_OWNER_NAME_TAG = "securitycraft_locked_owner_name";
+	private static final String LOCKED_OWNER_UUID_TAG = "securitycraft_locked_owner_uuid";
 
-	private static final IServerDataProvider<BlockAccessor> SERVER_DATA_PROVIDER = new IServerDataProvider<>() {
-		@Override
-		public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-			if (accessor.getLevel() instanceof ServerLevel level && ContainerLockData.get(level).isLocked(accessor.getPosition()))
-				tag.putBoolean(LOCKED_TAG, true);
-		}
+	/** Server side: does this generic Key Panel lock cover the position being looked at, and if so, by whom? */
+	public static final class ServerDataProvider implements IServerDataProvider<BlockAccessor> {
+		public static final ServerDataProvider INSTANCE = new ServerDataProvider();
 
 		@Override
 		public Identifier getUid() {
-			return DATA_ID;
+			return ID;
 		}
-	};
+
+		@Override
+		public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
+			if (accessor.getLevel() instanceof ServerLevel level) {
+				ContainerLockData.LockedContainer lock = ContainerLockData.get(level).get(accessor.getPosition());
+
+				if (lock != null) {
+					tag.putBoolean(LOCKED_TAG, true);
+					tag.putString(LOCKED_OWNER_NAME_TAG, lock.getOwner().getName());
+					tag.putString(LOCKED_OWNER_UUID_TAG, lock.getOwner().getUUID());
+				}
+			}
+		}
+	}
 
 	@Override
 	public void register(IWailaCommonRegistration registration) {
-		registration.registerBlockDataProvider(SERVER_DATA_PROVIDER, BlockEntity.class);
+		registration.registerBlockDataProvider(ServerDataProvider.INSTANCE, BlockEntity.class);
 	}
 
 	@Override
@@ -71,8 +83,17 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 
 	@Override
 	public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-		if (accessor.getServerData().getBooleanOr(LOCKED_TAG, false))
+		CompoundTag serverData = accessor.getServerData();
+
+		if (serverData.getBooleanOr(LOCKED_TAG, false)) {
 			tooltip.add(0, Utils.localize("waila.securitycraft:passcodeProtected").withStyle(ChatFormatting.GOLD));
+
+			if (config.get(SHOW_OWNER) && serverData.contains(LOCKED_OWNER_NAME_TAG)) {
+				Owner owner = new Owner(serverData.getStringOr(LOCKED_OWNER_NAME_TAG, ""), serverData.getStringOr(LOCKED_OWNER_UUID_TAG, ""));
+
+				tooltip.add(1, Utils.localize("waila.securitycraft:owner", PlayerUtils.getOwnerComponent(owner)).withStyle(ChatFormatting.GRAY));
+			}
+		}
 
 		BlockEntity be = accessor.getBlockEntity();
 
