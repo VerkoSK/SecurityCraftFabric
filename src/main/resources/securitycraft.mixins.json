@@ -8,6 +8,7 @@
         "BlockItemMixin",
         "TeleportRandomlyConsumeEffectMixin",
         "EnderManMixin",
+        "EntityFluidInteractionMixin",
         "EntityMixin",
         "HopperBlockEntityMixin",
         "LivingEntityMixin",

@@ -12,9 +12,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity;
+import net.geforcemods.securitycraft.fluids.FakeFluids;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(Entity.class)
@@ -45,5 +49,10 @@ public class EntityMixin {
 		finally {
 			RiftStabilizerBlockEntity.popModdedTeleportSuppression();
 		}
+	}
+
+	@WrapOperation(method = "onEnterFluid", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Holder;is(Lnet/minecraft/resources/ResourceKey;)Z"))
+	private boolean securitycraft$splashInFakeWater(Holder<Fluid> fluid, ResourceKey<Fluid> key, Operation<Boolean> original) {
+		return original.call(fluid, key) || FakeFluids.imitates(fluid, key);
 	}
 }
