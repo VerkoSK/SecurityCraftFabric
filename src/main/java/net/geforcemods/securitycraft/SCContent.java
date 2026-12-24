@@ -335,7 +335,7 @@ public class SCContent {
 	public static net.minecraft.world.inventory.MenuType<net.geforcemods.securitycraft.inventory.LaserBlockMenu> LASER_BLOCK_MENU;
 	public static net.minecraft.world.inventory.MenuType<net.geforcemods.securitycraft.inventory.DisguiseModuleMenu> DISGUISE_MODULE_MENU;
 	public static net.minecraft.network.syncher.EntityDataSerializer<net.geforcemods.securitycraft.api.Owner> OWNER_SERIALIZER;
-	public static net.minecraft.world.level.storage.loot.predicates.LootItemConditionType BLOCK_ENTITY_NBT_LOOT_CONDITION;
+	public static com.mojang.serialization.MapCodec<net.geforcemods.securitycraft.misc.BlockEntityNBTCondition> BLOCK_ENTITY_NBT_LOOT_CONDITION;
 	public static net.minecraft.core.particles.SimpleParticleType FLOOR_TRAP_CLOUD;
 	public static net.geforcemods.securitycraft.blocks.CageTrapBlock CAGE_TRAP;
 	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.CageTrapBlockEntity> CAGE_TRAP_BLOCK_ENTITY;
@@ -905,8 +905,8 @@ public class SCContent {
 
 	public static void init() {
 		OWNER_SERIALIZER = new net.geforcemods.securitycraft.misc.OwnerDataSerializer();
-		net.fabricmc.fabric.api.object.builder.v1.entity.FabricTrackedDataRegistry.register(id("owner"), OWNER_SERIALIZER);
-		BLOCK_ENTITY_NBT_LOOT_CONDITION = Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, id("tile_entity_nbt"), new net.minecraft.world.level.storage.loot.predicates.LootItemConditionType(net.geforcemods.securitycraft.misc.BlockEntityNBTCondition.CODEC));
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityDataRegistry.register(id("owner"), OWNER_SERIALIZER);
+		BLOCK_ENTITY_NBT_LOOT_CONDITION = Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, id("tile_entity_nbt"), net.geforcemods.securitycraft.misc.BlockEntityNBTCondition.CODEC);
 		FLOOR_TRAP_CLOUD = Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("floor_trap_cloud"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple());
 
 		KEYPAD = register("keypad", key -> new KeypadBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
@@ -1283,7 +1283,7 @@ public class SCContent {
 		CAGE_TRAP_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("cage_trap"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.CageTrapBlockEntity::new, CAGE_TRAP).build());
 		FLOOR_TRAP_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("floor_trap"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.FloorTrapBlockEntity::new, FLOOR_TRAP).build());
 		INVENTORY_SCANNER_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("inventory_scanner"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.InventoryScannerBlockEntity::new, INVENTORY_SCANNER).build());
-		INVENTORY_SCANNER_MENU = Registry.register(BuiltInRegistries.MENU, id("inventory_scanner"), new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.InventoryScannerMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
+		INVENTORY_SCANNER_MENU = Registry.register(BuiltInRegistries.MENU, id("inventory_scanner"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.InventoryScannerMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 		PROTECTO_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("protecto"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ProtectoBlockEntity::new, PROTECTO).build());
 		REINFORCED_IRON_BARS_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_iron_bars"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedIronBarsBlockEntity::new, REINFORCED_IRON_BARS).build());
 		CUSTOMIZE_BLOCK_MENU = Registry.register(BuiltInRegistries.MENU, id("customize_block"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.CustomizeBlockMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
@@ -1306,7 +1306,7 @@ public class SCContent {
 		SECURE_TRADING_STATION_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("secure_trading_station"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.SecureTradingStationBlockEntity::new, SECURE_TRADING_STATION).build());
 		RIFT_STABILIZER_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("rift_stabilizer"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity::new, RIFT_STABILIZER).build());
 		TROPHY_SYSTEM_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("trophy_system"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.TrophySystemBlockEntity::new, TROPHY_SYSTEM).build());
-		TROPHY_SYSTEM_MENU = Registry.register(BuiltInRegistries.MENU, id("trophy_system"), new net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.TrophySystemMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
+		TROPHY_SYSTEM_MENU = Registry.register(BuiltInRegistries.MENU, id("trophy_system"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.TrophySystemMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 
 		BLOCK_CHANGE_DETECTOR_MENU = Registry.register(BuiltInRegistries.MENU, id("block_change_detector"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.BlockChangeDetectorMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 		PROJECTOR_MENU = Registry.register(BuiltInRegistries.MENU, id("projector"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.ProjectorMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
