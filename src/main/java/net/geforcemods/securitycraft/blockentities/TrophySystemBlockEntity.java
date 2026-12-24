@@ -38,6 +38,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
@@ -70,22 +71,22 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 		//when adding new types ONLY ADD TO THE END. anything else will break saved data.
 		//ordering is done in ToggleListScreen based on the user's current language
 		projectileFilter.put(SCContent.BULLET_ENTITY, true);
-		projectileFilter.put(EntityType.SPECTRAL_ARROW, true);
-		projectileFilter.put(EntityType.ARROW, true);
-		projectileFilter.put(EntityType.SMALL_FIREBALL, true);
+		projectileFilter.put(EntityTypes.SPECTRAL_ARROW, true);
+		projectileFilter.put(EntityTypes.ARROW, true);
+		projectileFilter.put(EntityTypes.SMALL_FIREBALL, true);
 		projectileFilter.put(SCContent.IMS_BOMB_ENTITY, true);
-		projectileFilter.put(EntityType.FIREBALL, true);
-		projectileFilter.put(EntityType.DRAGON_FIREBALL, true);
-		projectileFilter.put(EntityType.WITHER_SKULL, true);
-		projectileFilter.put(EntityType.SHULKER_BULLET, true);
-		projectileFilter.put(EntityType.LLAMA_SPIT, true);
-		projectileFilter.put(EntityType.EGG, true);
-		projectileFilter.put(EntityType.ENDER_PEARL, true);
-		projectileFilter.put(EntityType.SNOWBALL, true);
-		projectileFilter.put(EntityType.FIREWORK_ROCKET, true);
-		projectileFilter.put(EntityType.PIG, false); //modded projectiles
-		projectileFilter.put(EntityType.BREEZE_WIND_CHARGE, true);
-		projectileFilter.put(EntityType.WIND_CHARGE, true);
+		projectileFilter.put(EntityTypes.FIREBALL, true);
+		projectileFilter.put(EntityTypes.DRAGON_FIREBALL, true);
+		projectileFilter.put(EntityTypes.WITHER_SKULL, true);
+		projectileFilter.put(EntityTypes.SHULKER_BULLET, true);
+		projectileFilter.put(EntityTypes.LLAMA_SPIT, true);
+		projectileFilter.put(EntityTypes.EGG, true);
+		projectileFilter.put(EntityTypes.ENDER_PEARL, true);
+		projectileFilter.put(EntityTypes.SNOWBALL, true);
+		projectileFilter.put(EntityTypes.FIREWORK_ROCKET, true);
+		projectileFilter.put(EntityTypes.PIG, false); //modded projectiles
+		projectileFilter.put(EntityTypes.BREEZE_WIND_CHARGE, true);
+		projectileFilter.put(EntityTypes.WIND_CHARGE, true);
 	}
 
 	@Override
@@ -254,7 +255,7 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 			return false;
 
 		//try to get the target's type filter first. if not found, it's a modded projectile and the return value falls back to the modded filter (designated by the PIG entity type)
-		return projectileFilter.getOrDefault(target.getType(), projectileFilter.get(EntityType.PIG));
+		return projectileFilter.getOrDefault(target.getType(), projectileFilter.get(EntityTypes.PIG));
 	}
 
 	private boolean filterSCProjectiles(Projectile projectile) {
@@ -295,7 +296,7 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 
 	@Override
 	public EntityType<?> getDefaultType() {
-		return EntityType.PIG;
+		return EntityTypes.PIG;
 	}
 
 	@Override
@@ -318,7 +319,7 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 
 		if (module == ModuleType.SMART) {
 			for (EntityType<?> projectileType : projectileFilter.keySet()) {
-				projectileFilter.put(projectileType, projectileType != EntityType.PIG);
+				projectileFilter.put(projectileType, projectileType != EntityTypes.PIG);
 			}
 		}
 	}

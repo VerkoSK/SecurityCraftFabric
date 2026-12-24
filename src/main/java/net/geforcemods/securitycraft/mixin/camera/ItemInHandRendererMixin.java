@@ -41,7 +41,7 @@ public abstract class ItemInHandRendererMixin {
 			cir.setReturnValue(HandRenderSelection.RENDER_OFF_HAND_ONLY);
 	}
 
-	@Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$renderTaserInFirstPerson(AbstractClientPlayer player, float partialTicks, float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equippedProgress, PoseStack poseStack, SubmitNodeCollector collector, int combinedLight, CallbackInfo ci) {
 		if (!player.isScoping() && stack.getItem() instanceof TaserItem && swingProgress < 0.001F) {
 			boolean isMainHand = hand == InteractionHand.MAIN_HAND;
