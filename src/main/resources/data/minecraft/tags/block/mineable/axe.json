@@ -18,7 +18,8 @@
 		"#securitycraft:reinforced/wooden_slabs",
 		"#securitycraft:reinforced/wooden_stairs",
 		"#securitycraft:secret_hanging_signs",
-		"#securitycraft:reinforced/bamboo_blocks"
+		"#securitycraft:reinforced/bamboo_blocks",
+		"securitycraft:secret_oak_hanging_sign"
 	],
 	"replace": false
 }
