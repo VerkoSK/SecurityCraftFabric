@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "B": "securitycraft:reinforced_iron_block",
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/iron",
     "L": "securitycraft:reinforced_redstone_lamp",
     "P": "securitycraft:reinforced_glass_pane"
   },
@@ -13,8 +13,6 @@
     "I I"
   ],
   "result": {
-    "count": 1,
     "id": "securitycraft:projector"
-  },
-  "show_notification": true
+  }
 }
