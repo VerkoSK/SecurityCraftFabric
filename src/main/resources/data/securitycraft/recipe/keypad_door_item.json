@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "securitycraft:reinforced_iron_door"
+    },
+    {
+      "item": "securitycraft:keypad"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "securitycraft:keypad_door"
+  }
+}

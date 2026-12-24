@@ -1,11 +1,32 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "redstone",
-	"pattern": ["SS", "R_", "SS"],
-	"key": {
-		"S": { "item": "securitycraft:reinforced_stone" },
-		"R": { "item": "minecraft:redstone" },
-		"_": { "item": "securitycraft:reinforced_cobblestone_slab" }
-	},
-	"result": { "id": "securitycraft:keycard_lock", "count": 1 }
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "S": {
+      "tag": "securitycraft:reinforced/stone_crafting_materials"
+    },
+    "_": [
+      {
+        "item": "securitycraft:reinforced_cobblestone_slab"
+      },
+      {
+        "item": "securitycraft:reinforced_blackstone_slab"
+      },
+      {
+        "item": "securitycraft:reinforced_cobbled_deepslate_slab"
+      }
+    ]
+  },
+  "pattern": [
+    "SS",
+    "R_",
+    "SS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "securitycraft:keycard_lock"
+  }
 }

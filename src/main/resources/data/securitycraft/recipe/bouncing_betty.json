@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "G": {
-      "item": "minecraft:gunpowder"
+      "tag": "c:gunpowders"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "P": {
       "item": "minecraft:heavy_weighted_pressure_plate"
@@ -17,7 +17,7 @@
     "IGI"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:bouncing_betty"
-  },
-  "show_notification": true
+  }
 }

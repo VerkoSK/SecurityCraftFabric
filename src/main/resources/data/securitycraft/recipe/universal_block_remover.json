@@ -1,10 +1,19 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "equipment",
-	"pattern": ["SII"],
-	"key": {
-		"S": { "item": "minecraft:shears" },
-		"I": { "item": "minecraft:iron_ingot" }
-	},
-	"result": { "id": "securitycraft:universal_block_remover", "count": 1 }
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "item": "minecraft:shears"
+    }
+  },
+  "pattern": [
+    "SII"
+  ],
+  "result": {
+    "count": 1,
+    "id": "securitycraft:universal_block_remover"
+  }
 }

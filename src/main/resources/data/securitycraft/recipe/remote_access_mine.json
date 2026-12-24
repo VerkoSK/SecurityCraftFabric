@@ -3,13 +3,13 @@
   "category": "equipment",
   "key": {
     "D": {
-      "item": "minecraft:diamond"
+      "tag": "c:gems/diamond"
     },
     "G": {
-      "item": "minecraft:gold_ingot"
+      "tag": "c:ingots/gold"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "T": {
       "item": "minecraft:redstone_torch"
@@ -21,7 +21,7 @@
     "III"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:remote_access_mine"
-  },
-  "show_notification": true
+  }
 }

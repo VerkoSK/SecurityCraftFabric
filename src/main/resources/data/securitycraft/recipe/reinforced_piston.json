@@ -6,13 +6,13 @@
       "item": "securitycraft:reinforced_cobblestone"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "P": {
       "tag": "securitycraft:reinforced/planks"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "pattern": [
@@ -21,7 +21,7 @@
     "CRC"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_piston"
-  },
-  "show_notification": true
+  }
 }

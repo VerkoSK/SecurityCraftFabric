@@ -1,24 +1,24 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "redstone",
-	"key": {
-		"C": {
-			"item": "securitycraft:reinforced_cobblestone"
-		},
-		"Q": {
-			"item": "minecraft:quartz"
-		},
-		"R": {
-			"item": "minecraft:redstone"
-		}
-	},
-	"pattern": [
-		"CCC",
-		"RRQ",
-		"CCC"
-	],
-	"result": {
-		"id": "securitycraft:reinforced_observer"
-	},
-	"show_notification": true
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "securitycraft:reinforced_cobblestone"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "RRQ",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "securitycraft:reinforced_observer"
+  }
 }

@@ -6,10 +6,10 @@
       "item": "securitycraft:reinforced_stone_button"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "pattern": [
@@ -18,7 +18,7 @@
     " R "
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:panic_button"
-  },
-  "show_notification": true
+  }
 }

@@ -6,7 +6,7 @@
       "item": "securitycraft:reinforced_iron_block"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "L": {
       "item": "securitycraft:reinforced_redstone_lamp"
@@ -21,7 +21,7 @@
     "I I"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:projector"
-  },
-  "show_notification": true
+  }
 }

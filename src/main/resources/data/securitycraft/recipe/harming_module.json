@@ -1,12 +1,25 @@
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "misc",
-	"group": "securitycraft:modules",
-	"pattern": ["III", "IPI", "ISI"],
-	"key": {
-		"I": { "item": "minecraft:iron_ingot" },
-		"P": { "item": "minecraft:paper" },
-		"S": { "item": "minecraft:arrow" }
-	},
-	"result": { "id": "securitycraft:harming_module", "count": 1 }
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "securitycraft:modules",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "S": {
+      "tag": "minecraft:arrows"
+    }
+  },
+  "pattern": [
+    "III",
+    "IPI",
+    "ISI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "securitycraft:harming_module"
+  }
 }

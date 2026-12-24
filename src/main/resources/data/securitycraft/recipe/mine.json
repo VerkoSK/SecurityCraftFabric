@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "G": {
-      "item": "minecraft:gunpowder"
+      "tag": "c:gunpowders"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     }
   },
   "pattern": [
@@ -16,6 +16,5 @@
   "result": {
     "count": 3,
     "id": "securitycraft:mine"
-  },
-  "show_notification": true
+  }
 }

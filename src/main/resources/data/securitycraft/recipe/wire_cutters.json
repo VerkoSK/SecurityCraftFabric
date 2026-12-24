@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "S": {
       "item": "minecraft:shears"
@@ -15,7 +15,7 @@
     " I "
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:wire_cutters"
-  },
-  "show_notification": true
+  }
 }
