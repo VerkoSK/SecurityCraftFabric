@@ -96,7 +96,7 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 		if (connectedScanner != null) {
 			connectedScanner.setOwner(getOwner().getName(), getOwner().getUUID());
 
-			if (!level.isClientSide)
+			if (!level.isClientSide())
 				level.getServer().getPlayerList().broadcastAll(connectedScanner.getUpdatePacket());
 		}
 
@@ -229,7 +229,7 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 
 		List<BlockPos> positionsToUpdate = new ArrayList<>();
 		InventoryScannerBlockEntity otherScanner = InventoryScannerBlock.getConnectedInventoryScanner(level, worldPosition, getBlockState(), be -> {
-			if (be.getLevel().isClientSide)
+			if (be.getLevel().isClientSide())
 				ClientUtils.recompileChunk(be.getBlockPos());
 			else
 				positionsToUpdate.add(be.getBlockPos());
@@ -238,7 +238,7 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 		if (otherScanner != null) {
 			otherScanner.getLensContainer().setItemExclusively(0, lens.getItem(0));
 
-			if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+			if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
 				UpdateLaserColorsPayload payload = new UpdateLaserColorsPayload(positionsToUpdate);
 
 				for (ServerPlayer player : PlayerLookup.world(serverLevel)) {
@@ -274,10 +274,10 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 	}
 
 	@Override
-	public void startOpen(Player player) {}
+	public void startOpen(net.minecraft.world.entity.ContainerUser user) {}
 
 	@Override
-	public void stopOpen(Player player) {}
+	public void stopOpen(net.minecraft.world.entity.ContainerUser user) {}
 
 	@Override
 	public boolean canPlaceItem(int index, ItemStack stack) {
@@ -367,14 +367,14 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 	}
 
 	private void onInsertDisguiseModule(BlockEntity be, ItemStack stack) {
-		if (!be.getLevel().isClientSide)
+		if (!be.getLevel().isClientSide())
 			be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
 		else
 			ClientUtils.recompileChunk(be.getBlockPos());
 	}
 
 	private void onRemoveDisguiseModule(BlockEntity be) {
-		if (!be.getLevel().isClientSide)
+		if (!be.getLevel().isClientSide())
 			be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
 		else
 			ClientUtils.recompileChunk(be.getBlockPos());

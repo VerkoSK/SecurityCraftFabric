@@ -56,7 +56,7 @@ public class InventoryScannerBlock extends DisguisableBlock {
 	@Override
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (isFacingAnotherScanner(level, pos)) {
-			if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof InventoryScannerBlockEntity be) {
+			if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof InventoryScannerBlockEntity be) {
 				if (be.isDisabled())
 					player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
 				else
@@ -75,7 +75,7 @@ public class InventoryScannerBlock extends DisguisableBlock {
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity entity, ItemStack stack) {
 		super.setPlacedBy(level, pos, state, entity, stack);
 
-		if (level.isClientSide)
+		if (level.isClientSide())
 			return;
 
 		checkAndPlaceAppropriately(level, pos, false);
@@ -208,7 +208,7 @@ public class InventoryScannerBlock extends DisguisableBlock {
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, Orientation orientation, boolean isMoving) {
 		super.neighborChanged(state, level, pos, block, orientation, isMoving);
 
-		if (!level.isClientSide)
+		if (!level.isClientSide())
 			checkAndPlaceAppropriately(level, pos, false);
 	}
 
