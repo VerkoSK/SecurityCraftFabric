@@ -1,30 +1,88 @@
 package net.geforcemods.securitycraft.screen;
 
+import java.util.List;
+
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.components.SavedBlockState;
 import net.geforcemods.securitycraft.inventory.DisguiseModuleMenu;
+import net.geforcemods.securitycraft.network.SetStateOnDisguiseModulePayload;
+import net.geforcemods.securitycraft.screen.components.StateSelector;
+import net.geforcemods.securitycraft.util.IHasExtraAreas;
+import net.geforcemods.securitycraft.util.StandingOrWallType;
+import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModuleMenu> {
+public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModuleMenu> implements IHasExtraAreas {
+	private static final Identifier TEXTURE = SCContent.id("textures/gui/container/customize1.png");
+	private StateSelector stateSelector;
+
 	public DisguiseModuleScreen(DisguiseModuleMenu menu, Inventory inv, Component title) {
-		super(menu, inv, title, 176, 166);
-		inventoryLabelY = imageHeight - 94;
+		super(menu, inv, Utils.localize("item.securitycraft.disguise_module"), 176, 166);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		extractor.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFFC6C6C6);
+	protected void init() {
+		super.init();
 
-		for (Slot slot : menu.slots) {
-			int sx = leftPos + slot.x;
-			int sy = topPos + slot.y;
+		leftPos += 90;
+		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 200, 15, 236, 50));
+		stateSelector.init(width, height);
+	}
 
-			extractor.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0xFF373737);
-			extractor.fill(sx, sy, sx + 16, sy + 16, 0xFF8B8B8B);
+	@Override
+	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
+		extractor.text(font, title, imageWidth / 2 - font.width(title) / 2, 6, 0xFF404040, false);
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+		super.extractBackground(extractor, mouseX, mouseY, partialTicks);
+		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+		if (stateSelector != null && stateSelector.mouseDragged(event, dragX, dragY))
+			return true;
+
+		return super.mouseDragged(event, dragX, dragY);
+	}
+
+	@Override
+	public void onClose() {
+		if (stateSelector != null)
+			stateSelector.onClose();
+		super.onClose();
+
+		ItemStack module = menu.getInventory().getModule();
+		BlockState state = Blocks.AIR.defaultBlockState();
+		StandingOrWallType standingOrWall = StandingOrWallType.NONE;
+
+		if (!menu.getSlot(0).getItem().isEmpty() && stateSelector != null && stateSelector.getState() != null) {
+			state = stateSelector.getState();
+			standingOrWall = stateSelector.getStandingOrWallType();
 		}
 
-		super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+		module.set(SCContent.SAVED_BLOCK_STATE, new SavedBlockState(state, standingOrWall));
+		ClientPlayNetworking.send(new SetStateOnDisguiseModulePayload(state, standingOrWall));
+	}
+
+	@Override
+	public List<Rect2i> getExtraAreas() {
+		if (stateSelector != null)
+			return stateSelector.getGuiExtraAreas();
+		else
+			return List.of();
 	}
 }
