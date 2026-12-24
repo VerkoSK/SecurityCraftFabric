@@ -71,4 +71,9 @@ public interface IDisguisable {
 
 		return Optional.empty();
 	}
+
+	/** What the block of the given block entity is shown as, if it is disguised. Not every block that can be disguised implements this interface. */
+	public static Optional<BlockState> getShownState(BlockEntity be) {
+		return be != null && be.getRenderData() instanceof BlockState shownState ? Optional.of(shownState) : Optional.empty();
+	}
 }
