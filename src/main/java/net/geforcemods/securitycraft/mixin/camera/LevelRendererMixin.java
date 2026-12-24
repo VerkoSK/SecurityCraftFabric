@@ -1,10 +1,11 @@
 package net.geforcemods.securitycraft.mixin.camera;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -67,7 +68,7 @@ public class LevelRendererMixin {
 	/**
 	 * Sets the correct fog distance for rendering a frame feed, depending on clientside view distance configuration settings.
 	 */
-	@ModifyVariable(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/FogRenderer;setupColor(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IF)V"), ordinal = 1, require = 0)
+	@ModifyExpressionValue(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;getRenderDistance()F"))
 	private float securitycraft$modifyFogRenderDistance(float original) {
 		if (FrameFeedHandler.isCapturingCamera())
 			return FrameFeedHandler.getFrameFeedViewDistance(null) * 16;
