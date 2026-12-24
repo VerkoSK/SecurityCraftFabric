@@ -38,6 +38,8 @@
         "camera.LocalPlayerMixin",
         "camera.MinecraftMixin",
         "camera.ScreenshotMixin",
-        "compat.starhud.TargetedCrosshairHUDMixin"
+        "compat.starhud.TargetedCrosshairHUDMixin",
+        "f3.DebugEntryLookingAtBlockMixin",
+        "f3.DebugEntryLookingAtFluidMixin"
     ]
 }
