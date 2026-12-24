@@ -26,7 +26,7 @@ public abstract class TrackedEntityMixin {
 	@Final
 	Entity entity;
 
-	@ModifyVariable(method = "updatePlayer", name = "flag", at = @At(value = "JUMP", opcode = Opcodes.IFEQ, shift = At.Shift.BEFORE, ordinal = 2))
+	@ModifyVariable(method = "updatePlayer", index = 10, at = @At(value = "JUMP", opcode = Opcodes.IFEQ, shift = At.Shift.BEFORE, ordinal = 2))
 	private boolean securitycraft$modifyFlag(boolean original, ServerPlayer player, @Local(ordinal = 0) double viewDistance) {
 		if (original)
 			return true;
