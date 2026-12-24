@@ -7,7 +7,6 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.Owner;
-import net.geforcemods.securitycraft.items.ModuleItem;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.core.BlockPos;
@@ -15,7 +14,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -84,14 +82,7 @@ public class ReinforcedDispenserBlockEntity extends DispenserBlockEntity impleme
 
 	/** The block state this dispenser is disguised as (from an enabled disguise module), or null. */
 	public BlockState getDisguisedState() {
-		if (isModuleEnabled(ModuleType.DISGUISE)) {
-			Block addon = ModuleItem.getBlockAddon(getModule(ModuleType.DISGUISE));
-
-			if (addon != null && addon != getBlockState().getBlock())
-				return addon.defaultBlockState();
-		}
-
-		return null;
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
 	}
 
 	@Override
