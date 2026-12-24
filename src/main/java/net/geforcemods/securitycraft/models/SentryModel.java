@@ -15,8 +15,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public class SentryModel extends EntityModel<SentryRenderState> {
-	private final ModelPart base;
-	private final List<ModelPart> headPartList;
+	public final ModelPart base;
+	public final List<ModelPart> headPartList;
 
 	public SentryModel(ModelPart modelPart) {
 		super(modelPart);

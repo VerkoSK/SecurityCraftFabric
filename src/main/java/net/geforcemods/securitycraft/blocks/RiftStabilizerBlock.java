@@ -67,7 +67,7 @@ public class RiftStabilizerBlock extends DisguisableBlock {
 	@Override
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		if (level.getBlockEntity(pos) instanceof RiftStabilizerBlockEntity be && be.isOwnedBy(player)) {
-			if (!level.isClientSide) {
+			if (!level.isClientSide()) {
 				if (be.isDisabled())
 					player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
 				else
@@ -95,7 +95,7 @@ public class RiftStabilizerBlock extends DisguisableBlock {
 		level.setBlockAndUpdate(posAbove, DoublePlantBlock.copyWaterloggedFrom(level, posAbove, defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER)));
 
 		if (placer instanceof Player player && level.getBlockEntity(posAbove) instanceof IOwnable ownable)
-			ownable.setOwner(player.getGameProfile().getName(), player.getUUID().toString());
+			ownable.setOwner(player.getGameProfile().name(), player.getUUID().toString());
 
 		super.setPlacedBy(level, pos, state, placer, stack);
 
@@ -125,7 +125,7 @@ public class RiftStabilizerBlock extends DisguisableBlock {
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (!level.isClientSide && player.isCreative()) {
+		if (!level.isClientSide() && player.isCreative()) {
 			DoubleBlockHalf half = state.getValue(HALF);
 
 			if (half == DoubleBlockHalf.UPPER) {
@@ -165,7 +165,7 @@ public class RiftStabilizerBlock extends DisguisableBlock {
 	}
 
 	@Override
-	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
 		return state.getValue(HALF) == DoubleBlockHalf.LOWER && level.getBlockEntity(pos) instanceof RiftStabilizerBlockEntity be && be.isModuleEnabled(ModuleType.REDSTONE) && be.getLastTeleportationType() != null ? be.getComparatorOutputFunction().applyAsInt(be.getLastTeleportationType()) : 0;
 	}
 
