@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "F": "#securitycraft:reinforced/wooden_fences",
-    "I": "minecraft:iron_ingot"
+    "I": "#c:ingots/iron"
   },
   "pattern": [
     " I ",
@@ -11,7 +11,7 @@
     " I "
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:electrified_iron_fence"
-  },
-  "show_notification": true
+  }
 }
