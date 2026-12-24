@@ -81,10 +81,10 @@ public final class DoorActivatorUtils {
 	private static boolean isActiveAndOwned(Level level, BlockPos pos, BlockState state, IOwnable door, Direction direction, int distance) {
 		BlockEntity be = level.getBlockEntity(pos);
 
-		return isPowering(state, direction, distance) && (!(be instanceof IOwnable ownable) || ownable.getOwner().owns(door));
+		return isPowering(state, be, direction, distance) && (!(be instanceof IOwnable ownable) || ownable.getOwner().owns(door));
 	}
 
-	private static boolean isPowering(BlockState state, Direction direction, int distance) {
+	private static boolean isPowering(BlockState state, BlockEntity be, Direction direction, int distance) {
 		Block block = state.getBlock();
 
 		if (block instanceof ReinforcedPressurePlateBlock)
