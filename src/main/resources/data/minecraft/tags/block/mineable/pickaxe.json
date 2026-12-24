@@ -343,7 +343,13 @@
 		"securitycraft:reinforced_tuff_brick_stairs",
 		"securitycraft:reinforced_tuff_brick_wall",
 		"securitycraft:reinforced_tuff_bricks",
-		"securitycraft:reinforced_weathered_chiseled_copper"
+		"securitycraft:reinforced_weathered_chiseled_copper",
+		"securitycraft:keycard_lock",
+		"securitycraft:keycard_reader",
+		"securitycraft:keypad_trapdoor",
+		"securitycraft:retinal_scanner",
+		"securitycraft:scanner_door",
+		"securitycraft:scanner_trapdoor"
 	],
 	"replace": false
 }
