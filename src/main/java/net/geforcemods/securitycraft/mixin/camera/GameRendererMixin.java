@@ -5,7 +5,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -41,17 +40,6 @@ public class GameRendererMixin {
 			return cam.getZoomAmount();
 		else
 			return original;
-	}
-
-	/**
-	 * Sets the correct fog distance for rendering a frame feed
-	 */
-	@ModifyArg(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;setupFog(Lnet/minecraft/client/Camera;IZLnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lorg/joml/Vector4f;"), index = 1)
-	private int securitycraft$modifyFogRenderDistance(int renderDistanceChunks) {
-		if (FrameFeedHandler.isCapturingCamera())
-			return FrameFeedHandler.getFrameFeedViewDistance(null);
-
-		return renderDistanceChunks;
 	}
 
 	/**
