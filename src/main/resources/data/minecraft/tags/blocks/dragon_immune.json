@@ -614,7 +614,24 @@
 		"securitycraft:reinforced_smooth_crystal_quartz_slab",
 		"securitycraft:reinforced_grass_path",
 		"securitycraft:reinforced_moving_piston",
-		"securitycraft:reinforced_piston_head"
+		"securitycraft:reinforced_piston_head",
+		"securitycraft:reinforced_chiseled_copper",
+		"securitycraft:reinforced_chiseled_tuff",
+		"securitycraft:reinforced_chiseled_tuff_bricks",
+		"securitycraft:reinforced_exposed_chiseled_copper",
+		"securitycraft:reinforced_oxidized_chiseled_copper",
+		"securitycraft:reinforced_polished_tuff",
+		"securitycraft:reinforced_polished_tuff_slab",
+		"securitycraft:reinforced_polished_tuff_stairs",
+		"securitycraft:reinforced_polished_tuff_wall",
+		"securitycraft:reinforced_tuff_brick_slab",
+		"securitycraft:reinforced_tuff_brick_stairs",
+		"securitycraft:reinforced_tuff_brick_wall",
+		"securitycraft:reinforced_tuff_bricks",
+		"securitycraft:reinforced_tuff_slab",
+		"securitycraft:reinforced_tuff_stairs",
+		"securitycraft:reinforced_tuff_wall",
+		"securitycraft:reinforced_weathered_chiseled_copper"
 	],
 	"replace": false
 }

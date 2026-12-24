@@ -1,6 +1,9 @@
 {
 	"values": [
-		"#securitycraft:reinforced/walls"
+		"#securitycraft:reinforced/walls",
+		"securitycraft:reinforced_polished_tuff_wall",
+		"securitycraft:reinforced_tuff_brick_wall",
+		"securitycraft:reinforced_tuff_wall"
 	],
 	"replace": false
 }
