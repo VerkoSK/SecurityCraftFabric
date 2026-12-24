@@ -94,3 +94,8 @@ accessible	method	net/minecraft/core/dispenser/DefaultDispenseItemBehavior	playS
 accessible	method	net/minecraft/core/dispenser/ProjectileDispenseBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
 accessible	class	net/minecraft/client/renderer/ItemInHandRenderer$HandRenderSelection
 accessible	field	net/minecraft/world/entity/animal/horse/AbstractHorse	inventory	Lnet/minecraft/world/SimpleContainer;
+
+# BlockEntityRenderDelegate temporarily moves the delegate block entity to the disguised/projected block's position
+# while extracting its render state so the extracted BlockEntityRenderState carries the real BlockPos.
+accessible	field	net/minecraft/world/level/block/entity/BlockEntity	worldPosition	Lnet/minecraft/core/BlockPos;
+mutable	field	net/minecraft/world/level/block/entity/BlockEntity	worldPosition	Lnet/minecraft/core/BlockPos;

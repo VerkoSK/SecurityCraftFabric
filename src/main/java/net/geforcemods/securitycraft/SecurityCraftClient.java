@@ -29,6 +29,25 @@ import net.minecraft.client.renderer.RenderType;
 /** Client entrypoint: keypad screen packet + configurable reinforced-block tint (see {@link TintMode}). */
 
 public class SecurityCraftClient implements ClientModInitializer {
+	public static final net.geforcemods.securitycraft.util.BlockEntityRenderDelegate DISGUISED_BLOCK_RENDER_DELEGATE = new net.geforcemods.securitycraft.util.BlockEntityRenderDelegate();
+	public static final net.geforcemods.securitycraft.util.BlockEntityRenderDelegate PROJECTOR_RENDER_DELEGATE = new net.geforcemods.securitycraft.util.BlockEntityRenderDelegate();
+
+	public static void putDisguisedRenderDelegate(net.minecraft.world.level.block.entity.BlockEntity be, net.minecraft.world.level.block.state.BlockState state) {
+		DISGUISED_BLOCK_RENDER_DELEGATE.putDelegateFor(be, state);
+	}
+
+	public static void removeDisguisedRenderDelegate(net.minecraft.world.level.block.entity.BlockEntity be) {
+		DISGUISED_BLOCK_RENDER_DELEGATE.removeDelegateOf(be);
+	}
+
+	public static void putProjectorRenderDelegate(net.minecraft.world.level.block.entity.BlockEntity be, net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.item.ItemStack stack) {
+		PROJECTOR_RENDER_DELEGATE.putDelegateFor(be, state, stack);
+	}
+
+	public static void removeProjectorRenderDelegate(net.minecraft.world.level.block.entity.BlockEntity be) {
+		PROJECTOR_RENDER_DELEGATE.removeDelegateOf(be);
+	}
+
 	public static final net.minecraft.client.model.geom.ModelLayerLocation IMS_BOMB_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("ims_bomb"), "main");
 
 	/** Opens the allow/deny-list editor for the given module stack (called client-side only). */

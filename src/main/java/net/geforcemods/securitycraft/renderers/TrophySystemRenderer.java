@@ -4,6 +4,7 @@ import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.geforcemods.securitycraft.SecurityCraftClient;
 import net.geforcemods.securitycraft.blockentities.TrophySystemBlockEntity;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -34,6 +35,7 @@ public class TrophySystemRenderer implements BlockEntityRenderer<TrophySystemBlo
 	@Override
 	public void extractRenderState(TrophySystemBlockEntity be, TrophySystemRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
 		BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPos, crumblingOverlay);
+		state.disguiseRenderState = SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.tryExtractFromDelegate(be, partialTicks, cameraPos, crumblingOverlay);
 
 		Entity target = be.getTarget();
 
@@ -66,6 +68,8 @@ public class TrophySystemRenderer implements BlockEntityRenderer<TrophySystemBlo
 
 	@Override
 	public void submit(TrophySystemRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.trySubmitDelegate(state.disguiseRenderState, pose, collector, camera);
+
 		if (!state.hasTarget)
 			return;
 

@@ -356,6 +356,14 @@ public class ProjectorBlockEntity extends DisguisableBlockEntity implements Cont
 	}
 
 	@Override
+	public void setLevel(Level level) {
+		super.setLevel(level);
+
+		if (level != null && level.isClientSide())
+			net.geforcemods.securitycraft.SecurityCraftClient.putProjectorRenderDelegate(this, projectedState, projectedBlock);
+	}
+
+	@Override
 	public boolean enableHack() {
 		return true;
 	}
@@ -363,9 +371,19 @@ public class ProjectorBlockEntity extends DisguisableBlockEntity implements Cont
 	@Override
 	public void setRemoved() {
 		super.setRemoved();
+
+		if (level != null && level.isClientSide())
+			net.geforcemods.securitycraft.SecurityCraftClient.removeProjectorRenderDelegate(this);
 	}
 
 	public void setProjectedState(BlockState projectedState) {
+		if (level != null && level.isClientSide()) {
+			if (this.projectedState.getBlock() != projectedState.getBlock())
+				net.geforcemods.securitycraft.SecurityCraftClient.removeProjectorRenderDelegate(this);
+
+			net.geforcemods.securitycraft.SecurityCraftClient.putProjectorRenderDelegate(this, projectedState, projectedBlock);
+		}
+
 		this.projectedState = projectedState;
 		setChanged();
 	}
@@ -375,6 +393,10 @@ public class ProjectorBlockEntity extends DisguisableBlockEntity implements Cont
 			setProjectedState(blockItem.getBlock().defaultBlockState());
 		else {
 			projectedState = Blocks.AIR.defaultBlockState();
+
+			if (level != null && level.isClientSide())
+				net.geforcemods.securitycraft.SecurityCraftClient.removeProjectorRenderDelegate(this);
+
 			setChanged();
 		}
 	}
