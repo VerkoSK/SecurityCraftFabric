@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * counterpart in this port), and with {@code onDestroyedByPlayer}/the 5-arg {@code getCloneItemStack} expressed
  * through their vanilla equivalents.
  */
-public class BaseFullMineBlock extends ExplosiveBlock implements net.geforcemods.securitycraft.api.IBlockMine, net.geforcemods.securitycraft.util.IBlockMine {
+public class BaseFullMineBlock extends ExplosiveBlock implements net.geforcemods.securitycraft.api.IBlockMine {
 	private final Block blockDisguisedAs;
 
 	public BaseFullMineBlock(BlockBehaviour.Properties properties, Block disguisedBlock) {

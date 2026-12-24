@@ -41,7 +41,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@code getAppearance} and the Jade/WAILA {@code IOverlayDisplay} implementation, and with
  * {@code onDestroyedByPlayer}/the 5-arg {@code getCloneItemStack} expressed through their vanilla equivalents.
  */
-public class CreakingHeartMineBlock extends CreakingHeartBlock implements net.geforcemods.securitycraft.api.IBlockMine, net.geforcemods.securitycraft.util.IBlockMine, IExplosive {
+public class CreakingHeartMineBlock extends CreakingHeartBlock implements net.geforcemods.securitycraft.api.IBlockMine, IExplosive {
 	private final Block blockDisguisedAs;
 
 	public CreakingHeartMineBlock(BlockBehaviour.Properties properties, Block disguisedBlock) {
