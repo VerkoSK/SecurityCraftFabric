@@ -28,20 +28,20 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 public class SentryRemoteAccessToolScreen extends Screen implements StillValid {
-	private static final ResourceLocation TEXTURE = SecurityCraft.resLoc("textures/gui/container/srat.png");
-	private static final ResourceLocation CAMOUFLAGE_SPRITE = SecurityCraft.resLoc("sentry/camouflage");
-	private static final ResourceLocation AGGRESSIVE_SPRITE = SecurityCraft.resLoc("sentry/aggressive");
-	private static final ResourceLocation IDLE_SPRITE = SecurityCraft.resLoc("sentry/idle");
-	private static final ResourceLocation ATTACK_HOSTILE_AND_PLAYERS_SPRITE = SecurityCraft.resLoc("sentry/attack_hostile_and_players");
-	private static final ResourceLocation ATTACK_HOSTILE_SPRITE = SecurityCraft.resLoc("sentry/attack_hostile");
-	private static final ResourceLocation ATTACK_PLAYERS_SPRITE = SecurityCraft.resLoc("sentry/attack_players");
+	private static final Identifier TEXTURE = SecurityCraft.resLoc("textures/gui/container/srat.png");
+	private static final Identifier CAMOUFLAGE_SPRITE = SecurityCraft.resLoc("sentry/camouflage");
+	private static final Identifier AGGRESSIVE_SPRITE = SecurityCraft.resLoc("sentry/aggressive");
+	private static final Identifier IDLE_SPRITE = SecurityCraft.resLoc("sentry/idle");
+	private static final Identifier ATTACK_HOSTILE_AND_PLAYERS_SPRITE = SecurityCraft.resLoc("sentry/attack_hostile_and_players");
+	private static final Identifier ATTACK_HOSTILE_SPRITE = SecurityCraft.resLoc("sentry/attack_hostile");
+	private static final Identifier ATTACK_PLAYERS_SPRITE = SecurityCraft.resLoc("sentry/attack_players");
 	private final Component modifyAll = Utils.localize("gui.securitycraft:srat.modifyAll");
 	private ItemStack srat;
 	private Button[][] guiButtons = new Button[12][3]; // 12 sentries, 3 actions (mode, targets, unbind)
@@ -95,7 +95,7 @@ public class SentryRemoteAccessToolScreen extends Screen implements StillValid {
 						guiButtons[i][j].active = false;
 						break;
 					case UNBIND:
-						guiButtons[i][j] = new Button(btnX, btnY, 20, 20, Component.literal("X"), b -> unbindButtonClicked(index), Button.DEFAULT_NARRATION);
+						guiButtons[i][j] = Button.builder(Component.literal("X"), b -> unbindButtonClicked(index)).bounds(btnX, btnY, 20, 20).build();
 						guiButtons[i][j].active = false;
 						break;
 					default:
@@ -172,7 +172,7 @@ public class SentryRemoteAccessToolScreen extends Screen implements StillValid {
 		//Add buttons for global operation (all sentries)
 		guiButtonsGlobal[0] = new TogglePictureButton(startX + 260, startY + 188, 20, 20, 2, 16, 16, 3, this::globalModeButtonClicked, CAMOUFLAGE_SPRITE, AGGRESSIVE_SPRITE, IDLE_SPRITE);
 		guiButtonsGlobal[1] = new TogglePictureButton(startX + 22 + 260, startY + 188, 20, 20, 2, 16, 16, 3, this::globalTargetsButtonClicked, ATTACK_HOSTILE_AND_PLAYERS_SPRITE, ATTACK_HOSTILE_SPRITE, ATTACK_PLAYERS_SPRITE);
-		guiButtonsGlobal[2] = new Button(startX + 44 + 260, startY + 188, 20, 20, Component.literal("X"), this::globalUnbindButtonClicked, Button.DEFAULT_NARRATION);
+		guiButtonsGlobal[2] = Button.builder(Component.literal("X"), this::globalUnbindButtonClicked).bounds(startX + 44 + 260, startY + 188, 20, 20).build();
 
 		for (int j = 0; j < 3; j++) {
 			guiButtonsGlobal[j].active = foundSentry;

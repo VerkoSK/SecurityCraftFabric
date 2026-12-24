@@ -28,7 +28,7 @@ public class ArmedEntityRenderStateMixin implements TaserRenderStateExtension {
 	}
 
 	@Inject(method = "extractArmedEntityRenderState", at = @At("TAIL"))
-	private static void securitycraft$extractTaserState(LivingEntity entity, ArmedEntityRenderState state, ItemModelResolver itemModelResolver, CallbackInfo ci) {
+	private static void securitycraft$extractTaserState(LivingEntity entity, ArmedEntityRenderState state, ItemModelResolver itemModelResolver, float partialTick, CallbackInfo ci) {
 		((TaserRenderStateExtension) state).securitycraft$setHoldingTaser(entity.getMainHandItem().getItem() instanceof TaserItem || entity.getOffhandItem().getItem() instanceof TaserItem);
 	}
 }
