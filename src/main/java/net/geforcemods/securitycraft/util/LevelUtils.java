@@ -6,7 +6,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -16,14 +15,6 @@ import net.minecraft.world.phys.Vec3;
 
 public class LevelUtils {
 	private LevelUtils() {}
-
-	public static LightningBolt createLightning(Level level, Vec3 pos, boolean effectOnly) {
-		LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-
-		lightning.snapTo(pos);
-		lightning.setVisualOnly(effectOnly);
-		return lightning;
-	}
 
 	/** Public stand-in for {@code BaseEntityBlock.createTickerHelper}, which is protected and thus unreachable from blocks that do not extend it. */
 	@SuppressWarnings("unchecked")

@@ -6,7 +6,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.geforcemods.securitycraft.SCContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.context.ContextKey;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.minecraft.world.phys.Vec3;
 
 public record BlockEntityNBTCondition(String key, boolean value) implements LootItemCondition {
@@ -50,8 +48,8 @@ public record BlockEntityNBTCondition(String key, boolean value) implements Loot
 	}
 
 	@Override
-	public LootItemConditionType getType() {
-		return SCContent.BLOCK_ENTITY_NBT_LOOT_CONDITION;
+	public MapCodec<BlockEntityNBTCondition> codec() {
+		return CODEC;
 	}
 
 	public static LootItemCondition.Builder nbt(String key, boolean value) {

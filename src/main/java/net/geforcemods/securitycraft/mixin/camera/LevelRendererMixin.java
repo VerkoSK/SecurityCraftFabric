@@ -54,7 +54,7 @@ public class LevelRendererMixin {
 	 * If rendering a frame camera, makes sure that all compiled sections within the camera view area extension are properly
 	 * treated as compiled (e.g. for the purpose of entity rendering)
 	 */
-	@Inject(method = "isSectionCompiled", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "isSectionCompiledAndVisible", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$onIsSectionCompiled(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
 		if (FrameFeedHandler.isCapturingCamera()) {
 			SectionPos sectionPos = SectionPos.of(pos);
