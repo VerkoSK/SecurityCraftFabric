@@ -88,12 +88,6 @@ public class SecurityCraftClient implements ClientModInitializer {
 		if (!(level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.blockentities.SecurityCameraBlockEntity be))
 			return;
 
-		// Lens tint
-		net.minecraft.world.item.ItemStack lens = be.getLensContainer().getItem(0);
-		if (lens.has(DataComponents.DYED_COLOR)) {
-			extractor.fill(0, 0, scaledWidth, scaledHeight, lens.get(DataComponents.DYED_COLOR).rgb() + (be.getOpacity() << 24));
-		}
-
 		net.minecraft.client.gui.Font font = mc.font;
 		net.minecraft.client.Options options = mc.options;
 		BlockState state = level.getBlockState(pos);

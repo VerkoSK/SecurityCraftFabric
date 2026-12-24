@@ -28,6 +28,7 @@
         "camera.FeatureRenderDispatcherMixin",
         "camera.FogRendererMixin",
         "camera.GameRendererMixin",
+        "camera.GuiMixin",
         "camera.LevelRendererMixin",
         "camera.RenderPipelinesMixin",
         "camera.SectionUpdateTrackerMixin",
