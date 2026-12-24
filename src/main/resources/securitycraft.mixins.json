@@ -33,6 +33,8 @@
         "camera.MinecraftMixin",
         "camera.ScreenshotMixin",
         "camera.ViewAreaMixin",
-        "compat.starhud.TargetedCrosshairHUDMixin"
+        "compat.starhud.TargetedCrosshairHUDMixin",
+        "f3.DebugEntryLookingAtBlockMixin",
+        "f3.DebugEntryLookingAtFluidMixin"
     ]
 }
