@@ -630,6 +630,14 @@
     "securitycraft:reinforced_grass_path",
     "securitycraft:reinforced_moving_piston",
     "securitycraft:reinforced_piston_head",
-    "securitycraft:sentry_disguise"
+    "securitycraft:sentry_disguise",
+    "securitycraft:reinforced_copper_grate",
+    "securitycraft:reinforced_exposed_copper_grate",
+    "securitycraft:reinforced_weathered_copper_grate",
+    "securitycraft:reinforced_oxidized_copper_grate",
+    "securitycraft:reinforced_copper_bulb",
+    "securitycraft:reinforced_exposed_copper_bulb",
+    "securitycraft:reinforced_weathered_copper_bulb",
+    "securitycraft:reinforced_oxidized_copper_bulb"
   ]
 }
