@@ -348,7 +348,9 @@
     "securitycraft:reinforced_tuff_stairs",
     "securitycraft:reinforced_weathered_chiseled_copper",
     "securitycraft:reinforced_weathered_copper_bulb",
-    "securitycraft:reinforced_weathered_copper_grate"
+    "securitycraft:reinforced_weathered_copper_grate",
+    "securitycraft:reinforced_tuff_wall",
+    "securitycraft:reinforced_resin_brick_wall"
   ],
   "replace": false
 }

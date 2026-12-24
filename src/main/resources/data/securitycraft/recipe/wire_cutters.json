@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "I": "minecraft:iron_ingot",
+    "I": "#c:ingots/iron",
     "S": "minecraft:shears"
   },
   "pattern": [
@@ -11,7 +11,7 @@
     " I "
   ],
   "result": {
-    "id": "securitycraft:wire_cutters",
-    "count": 1
+    "count": 1,
+    "id": "securitycraft:wire_cutters"
   }
 }

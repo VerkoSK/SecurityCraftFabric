@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "I": "minecraft:iron_ingot",
-    "R": "minecraft:redstone",
+    "I": "#c:ingots/iron",
+    "R": "#c:dusts/redstone",
     "T": "minecraft:redstone_torch"
   },
   "pattern": [
@@ -12,7 +12,7 @@
     "IRI"
   ],
   "result": {
-    "id": "securitycraft:portable_radar",
-    "count": 1
+    "count": 1,
+    "id": "securitycraft:portable_radar"
   }
 }

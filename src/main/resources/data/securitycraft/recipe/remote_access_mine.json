@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "D": "minecraft:diamond",
-    "G": "minecraft:gold_ingot",
-    "I": "minecraft:iron_ingot",
+    "D": "#c:gems/diamond",
+    "G": "#c:ingots/gold",
+    "I": "#c:ingots/iron",
     "T": "minecraft:redstone_torch"
   },
   "pattern": [
@@ -13,7 +13,7 @@
     "III"
   ],
   "result": {
-    "id": "securitycraft:remote_access_mine",
-    "count": 1
+    "count": 1,
+    "id": "securitycraft:remote_access_mine"
   }
 }

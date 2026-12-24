@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "minecraft:gunpowder",
-    "I": "minecraft:iron_ingot",
-    "S": "minecraft:stick"
+    "G": "#c:gunpowders",
+    "I": "#c:ingots/iron",
+    "S": "#c:rods/wooden"
   },
   "pattern": [
     "I I",
@@ -12,7 +12,7 @@
     "IGI"
   ],
   "result": {
-    "id": "securitycraft:track_mine",
-    "count": 6
+    "count": 6,
+    "id": "securitycraft:track_mine"
   }
 }

@@ -2,15 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "minecraft:gunpowder",
-    "I": "minecraft:iron_ingot"
+    "G": "#c:gunpowders",
+    "I": "#c:ingots/iron"
   },
   "pattern": [
     " I ",
     "IGI"
   ],
   "result": {
-    "id": "securitycraft:mine",
-    "count": 3
+    "count": 3,
+    "id": "securitycraft:mine"
   }
 }
