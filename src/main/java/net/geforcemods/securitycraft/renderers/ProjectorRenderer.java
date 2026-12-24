@@ -1,6 +1,7 @@
 package net.geforcemods.securitycraft.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.geforcemods.securitycraft.SecurityCraftClient;
 import net.geforcemods.securitycraft.blockentities.ProjectorBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -25,6 +26,8 @@ public class ProjectorRenderer implements BlockEntityRenderer<ProjectorBlockEnti
 	@Override
 	public void extractRenderState(ProjectorBlockEntity be, ProjectorRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
 		BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPos, crumblingOverlay);
+		state.disguiseRenderState = SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.tryExtractFromDelegate(be, partialTicks, cameraPos, crumblingOverlay);
+		state.projectedBlockEntityRenderState = SecurityCraftClient.PROJECTOR_RENDER_DELEGATE.tryExtractFromDelegate(be, partialTicks, cameraPos, crumblingOverlay);
 		state.relativePositions.clear();
 		state.active = be.isActive() && !be.isEmpty();
 		if (!state.active)
@@ -58,6 +61,8 @@ public class ProjectorRenderer implements BlockEntityRenderer<ProjectorBlockEnti
 
 	@Override
 	public void submit(ProjectorRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.trySubmitDelegate(state.disguiseRenderState, pose, collector, camera);
+
 		if (!state.active || state.projectedState == null)
 			return;
 
@@ -68,6 +73,7 @@ public class ProjectorRenderer implements BlockEntityRenderer<ProjectorBlockEnti
 			pose.pushPose();
 			pose.translate(relativePos.getX(), relativePos.getY(), relativePos.getZ());
 			collector.submitMovingBlock(pose, state.movingBlock);
+			SecurityCraftClient.PROJECTOR_RENDER_DELEGATE.trySubmitDelegate(state.projectedBlockEntityRenderState, pose, collector, camera);
 			pose.popPose();
 		}
 	}
