@@ -19,7 +19,6 @@ import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.api.PasscodeProtected;
 import net.geforcemods.securitycraft.blocks.AbstractKeypadFurnaceBlock;
 import net.geforcemods.securitycraft.inventory.AbstractKeypadFurnaceMenu;
-import net.geforcemods.securitycraft.items.ModuleItem;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.geforcemods.securitycraft.util.PasscodeUtils;
 import net.minecraft.core.BlockPos;
@@ -37,7 +36,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
@@ -246,14 +244,7 @@ public abstract class AbstractKeypadFurnaceBlockEntity extends AbstractFurnaceBl
 
 	/** The block state this furnace is disguised as (from an enabled disguise module), or null. */
 	public BlockState getDisguisedState() {
-		if (isModuleEnabled(ModuleType.DISGUISE)) {
-			Block addon = ModuleItem.getBlockAddon(getModule(ModuleType.DISGUISE));
-
-			if (addon != null && addon != getBlockState().getBlock())
-				return addon.defaultBlockState();
-		}
-
-		return null;
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
 	}
 
 	@Override
