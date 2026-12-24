@@ -53,6 +53,11 @@ public class ScannerDoorBlock extends DoorBlock implements EntityBlock {
 
 	/** Toggles both halves of the door at {@code lowerPos} and plays the door sound, bypassing redstone. */
 	public void activate(Level level, BlockPos lowerPos) {
+		activate(level, lowerPos, null);
+	}
+
+	/** Toggles both halves of the door at {@code lowerPos} and plays the door sound, bypassing redstone. */
+	public void activate(Level level, BlockPos lowerPos, @org.jetbrains.annotations.Nullable Player player) {
 		BlockState lower = level.getBlockState(lowerPos);
 
 		if (!(lower.getBlock() instanceof ScannerDoorBlock))
@@ -60,15 +65,15 @@ public class ScannerDoorBlock extends DoorBlock implements EntityBlock {
 
 		boolean open = !lower.getValue(OPEN);
 
-		level.setBlock(lowerPos, lower.setValue(OPEN, open), 2);
+		level.setBlock(lowerPos, lower.setValue(OPEN, open), 3);
 
 		BlockState upper = level.getBlockState(lowerPos.above());
 
 		if (upper.getBlock() instanceof ScannerDoorBlock)
-			level.setBlock(lowerPos.above(), upper.setValue(OPEN, open), 2);
+			level.setBlock(lowerPos.above(), upper.setValue(OPEN, open), 3);
 
 		level.playSound(null, lowerPos, open ? type().doorOpen() : type().doorClose(), SoundSource.BLOCKS, 1.0F, 1.0F);
-		level.gameEvent(null, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, lowerPos);
+		level.gameEvent(player, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, lowerPos);
 		level.updateNeighborsAt(lowerPos, this);
 	}
 

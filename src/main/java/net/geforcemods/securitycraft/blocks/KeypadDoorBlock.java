@@ -68,7 +68,7 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 					if (be.sendsAllowlistMessage())
 						PlayerUtils.sendMessageToPlayer(player, Utils.localize(getDescriptionId()), Utils.localize("messages.securitycraft:module.onAllowlist"), ChatFormatting.GREEN);
 
-					activate(level, codePos, be.getSignalLength());
+					activate(level, codePos, player, be.getSignalLength());
 				}
 				else
 					NetworkHandler.openKeypadScreen(serverPlayer, codePos, false, be.getOwner().getName());
@@ -84,7 +84,7 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, codePos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
@@ -94,6 +94,11 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 
 	/** Toggles both halves of the door at {@code lowerPos} and plays the door sound, bypassing redstone. */
 	public void activate(Level level, BlockPos lowerPos, int signalLength) {
+		activate(level, lowerPos, null, signalLength);
+	}
+
+	/** Toggles both halves of the door at {@code lowerPos} and plays the door sound, bypassing redstone. */
+	public void activate(Level level, BlockPos lowerPos, @org.jetbrains.annotations.Nullable Player player, int signalLength) {
 		BlockState lower = level.getBlockState(lowerPos);
 
 		if (!(lower.getBlock() instanceof KeypadDoorBlock))
@@ -101,15 +106,15 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 
 		boolean open = !lower.getValue(OPEN);
 
-		level.setBlock(lowerPos, lower.setValue(OPEN, open), 2);
+		level.setBlock(lowerPos, lower.setValue(OPEN, open), 3);
 
 		BlockState upper = level.getBlockState(lowerPos.above());
 
 		if (upper.getBlock() instanceof KeypadDoorBlock)
-			level.setBlock(lowerPos.above(), upper.setValue(OPEN, open), 2);
+			level.setBlock(lowerPos.above(), upper.setValue(OPEN, open), 3);
 
 		level.playSound(null, lowerPos, open ? type().doorOpen() : type().doorClose(), SoundSource.BLOCKS, 1.0F, 1.0F);
-		level.gameEvent(null, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, lowerPos);
+		level.gameEvent(player, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, lowerPos);
 		level.updateNeighborsAt(lowerPos, this);
 
 		if (open && signalLength > 0)

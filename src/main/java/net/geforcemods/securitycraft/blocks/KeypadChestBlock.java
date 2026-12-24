@@ -118,7 +118,13 @@ public class KeypadChestBlock extends ChestBlock {
 			return InteractionResult.PASS;
 
 		if (!level.isClientSide && !isBlocked(level, pos) && player instanceof ServerPlayer serverPlayer) {
-			if (be.isDenied(player)) {
+			if (!be.hasPasscode()) {
+				if (be.isOwnedBy(player))
+					NetworkHandler.openKeypadScreen(serverPlayer, pos, true, be.getOwner().getName());
+				else
+					PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
+			}
+			else if (be.isDenied(player)) {
 				if (be.sendsDenylistMessage())
 					PlayerUtils.sendMessageToPlayer(player, Utils.localize(getDescriptionId()), Utils.localize("messages.securitycraft:module.onDenylist"), ChatFormatting.RED);
 			}
@@ -128,16 +134,7 @@ public class KeypadChestBlock extends ChestBlock {
 
 				activate(state, level, pos, player);
 			}
-			else if (!be.hasPasscode()) {
-				Owner owner = be.getOwner();
-
-				if (owner.isOwner(player))
-					NetworkHandler.openKeypadScreen(serverPlayer, pos, true, owner.getName());
-				else
-					PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
-			}
 			else {
-				//Codebreaker item not ported, so there is no bypass check here like upstream has
 				be.setPendingOpener(player);
 				NetworkHandler.openKeypadScreen(serverPlayer, pos, false, be.getOwner().getName());
 			}

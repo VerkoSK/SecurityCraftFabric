@@ -83,47 +83,38 @@ public class KeycardReaderBlock extends Block implements EntityBlock, net.geforc
 
 	@Override
 	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (!(level.getBlockEntity(pos) instanceof KeycardReaderBlockEntity be))
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-
-		if (level.isClientSide)
-			return ItemInteractionResult.SUCCESS;
-
-		if (be.isDisabled()) {
-			player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
-			return ItemInteractionResult.SUCCESS;
-		}
-
-		if (be.isDenied(player)) {
-			if (be.sendsDenylistMessage())
-				PlayerUtils.sendMessageToPlayer(player, Utils.localize(getDescriptionId()), Utils.localize("messages.securitycraft:module.onDenylist"), ChatFormatting.RED);
-
-			return ItemInteractionResult.SUCCESS;
-		}
-
-		Item item = stack.getItem();
-		boolean isCodebreaker = item == SCContent.CODEBREAKER;
-		boolean isHolder = item == SCContent.KEYCARD_HOLDER;
-
-		if (!isHolder && !isCodebreaker && (!(item instanceof KeycardItem) || !KeycardItem.isLinked(stack))) {
-			//no usable item in hand: owner opens the programming screen, everyone else is told to bring a keycard
+		return useItemOn(stack, state, level, pos, player, hand, be -> {
+			//only allow the owner and players on the allowlist to open the gui
 			if (be.isOwnedBy(player) || be.isAllowed(player)) {
 				if (player instanceof ServerPlayer)
 					player.openMenu(be);
 			}
+		});
+	}
 
-			return ItemInteractionResult.SUCCESS;
+	@SuppressWarnings("unchecked")
+	public static <BE extends KeycardReaderBlockEntity> ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, java.util.function.Consumer<BE> noKeycardRightclick) {
+		if (!level.isClientSide && level.getBlockEntity(pos) instanceof KeycardReaderBlockEntity rawBe) {
+			BE be = (BE) rawBe;
+
+			if (be.isDisabled())
+				player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			else if (be.isDenied(player)) {
+				if (be.sendsDenylistMessage())
+					PlayerUtils.sendMessageToPlayer(player, Component.translatable(state.getBlock().getDescriptionId()), Utils.localize("messages.securitycraft:module.onDenylist"), ChatFormatting.RED);
+			}
+			else {
+				Item item = stack.getItem();
+				boolean isCodebreaker = item == SCContent.CODEBREAKER;
+				boolean isKeycardHolder = item == SCContent.KEYCARD_HOLDER;
+
+				//either no keycard, or an unlinked keycard, or an admin tool
+				if (!isKeycardHolder && (!(item instanceof KeycardItem) || !KeycardItem.isLinked(stack)) && !isCodebreaker)
+					noKeycardRightclick.accept(be);
+				else if (item != SCContent.LIMITED_USE_KEYCARD)
+					return be.onRightClickWithActionItem(stack, hand, player, isCodebreaker, isKeycardHolder);
+			}
 		}
-
-		if (isCodebreaker) {
-			be.handleCodebreaking(player, hand);
-			return ItemInteractionResult.SUCCESS;
-		}
-
-		MutableComponent feedback = isHolder ? be.insertHolder(stack, player) : be.insertCard(stack, player);
-
-		if (feedback != null)
-			PlayerUtils.sendMessageToPlayer(player, Component.translatable(getDescriptionId()), feedback, ChatFormatting.RED);
 
 		return ItemInteractionResult.SUCCESS;
 	}
@@ -136,6 +127,27 @@ public class KeycardReaderBlock extends Block implements EntityBlock, net.geforc
 		}
 
 		super.onRemove(state, level, pos, newState, isMoving);
+	}
+
+	@Override
+	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource rand) {
+		if (state.getValue(POWERED)) {
+			double x = pos.getX() + 0.5F + (rand.nextFloat() - 0.5F) * 0.2D;
+			double y = pos.getY() + 0.7F + (rand.nextFloat() - 0.5F) * 0.2D;
+			double z = pos.getZ() + 0.5F + (rand.nextFloat() - 0.5F) * 0.2D;
+			double magicNumber1 = 0.2199999988079071D;
+			double magicNumber2 = 0.27000001072883606D;
+			float r = 0.6F + 0.4F;
+			float g = Math.max(0.0F, 0.7F - 0.5F);
+			float b = Math.max(0.0F, 0.6F - 0.7F);
+			org.joml.Vector3f vec = new org.joml.Vector3f(r, g, b);
+
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(vec, 1), false, x - magicNumber2, y + magicNumber1, z, 0.0D, 0.0D, 0.0D);
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(vec, 1), false, x + magicNumber2, y + magicNumber1, z, 0.0D, 0.0D, 0.0D);
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(vec, 1), false, x, y + magicNumber1, z - magicNumber2, 0.0D, 0.0D, 0.0D);
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(vec, 1), false, x, y + magicNumber1, z + magicNumber2, 0.0D, 0.0D, 0.0D);
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(vec, 1), false, x, y, z, 0.0D, 0.0D, 0.0D);
+		}
 	}
 
 	@Override

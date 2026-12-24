@@ -166,7 +166,7 @@ public abstract class DisguisableBlock extends OwnableBlock implements SimpleWat
 		if (disguisedState.getBlock() != this)
 			return disguisedState.getBlockSupportShape(level, pos);
 		else
-			return Shapes.empty();
+			return super.getBlockSupportShape(state, level, pos);
 	}
 
 	@Override

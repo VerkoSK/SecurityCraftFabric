@@ -156,6 +156,16 @@ public abstract class AbstractKeypadFurnaceBlockEntity extends AbstractFurnaceBl
 	}
 
 	@Override
+	public boolean shouldAttemptCodebreak(Player player) {
+		if (isDisabled()) {
+			player.displayClientMessage(net.geforcemods.securitycraft.util.Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			return false;
+		}
+
+		return PasscodeProtected.super.shouldAttemptCodebreak(player);
+	}
+
+	@Override
 	public void useCodebreaker(Player player) {
 		if (player instanceof ServerPlayer serverPlayer && getBlockState().getBlock() instanceof AbstractKeypadFurnaceBlock block)
 			block.activate(this, (ServerLevel) level, worldPosition, serverPlayer);
@@ -310,6 +320,11 @@ public abstract class AbstractKeypadFurnaceBlockEntity extends AbstractFurnaceBl
 
 		if (level != null && level.isClientSide)
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+	}
+
+	@Override
+	public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
+		return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
 	}
 
 	@Override

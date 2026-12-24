@@ -49,11 +49,8 @@ import net.minecraft.world.level.material.PushReaction;
  * (Forge-only cancelable events with no vanilla-observable side effect on their own - dropped as if never
  * cancelled); and, in {@link #isPushable}, the reinforced-obsidian / reinforced-crying-obsidian checks,
  * since this port hasn't registered those blocks yet (only vanilla obsidian/crying obsidian/respawn
- * anchor/reinforced deepslate are checked). Upstream's {@code ValidationOwnableBlockEntity} (a marker
- * subclass of its ownable block entity used by the unported Universal Owner Changer validation flow) is
- * replaced with the plain {@link OwnableBlockEntity} the rest of this port's un-customizable owned blocks
- * use; {@code Owner#isValidated} still exists on this port's {@link net.geforcemods.securitycraft.api.Owner}
- * and is checked the same way in {@link #checkIfExtend}.
+ * anchor/reinforced deepslate are checked). Uses {@link net.geforcemods.securitycraft.blockentities.ValidationOwnableBlockEntity}
+ * so ownership changes require validation before the piston can extend.
  *
  * <p>Upstream's {@code ReinforcedPistonStructureResolver} (a util-package copy of vanilla's private
  * {@code PistonStructureResolver}) is inlined here as a private nested class, since this port may only add
@@ -357,7 +354,7 @@ public class ReinforcedPistonBaseBlock extends PistonBaseBlock implements IReinf
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return OwnershipUtils.newBlockEntity(pos, state);
+		return new net.geforcemods.securitycraft.blockentities.ValidationOwnableBlockEntity(pos, state);
 	}
 
 	@Override

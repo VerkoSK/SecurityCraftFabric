@@ -191,13 +191,13 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 
 		pendingOpener = null;
 
-		if (player instanceof ServerPlayer && getBlockState().getBlock() instanceof KeypadChestBlock block)
+		if (!isBlocked() && player instanceof ServerPlayer && getBlockState().getBlock() instanceof KeypadChestBlock block)
 			block.activate(getBlockState(), level, worldPosition, player);
 	}
 
 	@Override
 	public void useCodebreaker(Player player) {
-		if (player instanceof ServerPlayer serverPlayer && getBlockState().getBlock() instanceof KeypadChestBlock block)
+		if (!isBlocked() && player instanceof ServerPlayer serverPlayer && getBlockState().getBlock() instanceof KeypadChestBlock block)
 			block.activate(getBlockState(), (ServerLevel) level, worldPosition, serverPlayer);
 	}
 

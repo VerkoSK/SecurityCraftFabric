@@ -247,8 +247,8 @@ public class ElectrifiedIronFenceBlock extends OwnableBlock {
 			return;
 		}
 
-		entity.hurt(CustomDamageSources.electricity(level.registryAccess()), 6.0F); //3 hearts per attack
-		level.playSound(null, entity.blockPosition(), SCSounds.ELECTRIFIED.event, SoundSource.BLOCKS, 0.25F, 1.0F);
+		if (entity.hurt(CustomDamageSources.electricity(level.registryAccess()), 6.0F)) //3 hearts per attack
+			level.playSound(null, entity.blockPosition(), SCSounds.ELECTRIFIED.event, SoundSource.BLOCKS, 0.25F, 1.0F);
 	}
 
 	@Override

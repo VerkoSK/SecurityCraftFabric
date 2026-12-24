@@ -37,7 +37,7 @@ public interface PasscodeProtected extends Codebreakable {
 			return false;
 		}
 
-		return !isOnCooldown();
+		return true;
 	}
 
 	/** A broken code activates the block just as if the correct code had been entered. */

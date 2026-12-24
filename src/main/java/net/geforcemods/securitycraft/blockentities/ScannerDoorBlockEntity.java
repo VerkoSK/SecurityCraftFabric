@@ -83,7 +83,7 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 			Vec3 lookVec = new Vec3(entity.getX() + (entity.getLookAngle().x * maximumDistance), (eyeHeight + entity.getY()) + (entity.getLookAngle().y * maximumDistance), entity.getZ() + (entity.getLookAngle().z * maximumDistance));
 			BlockHitResult hitResult = level.clip(new ClipContext(new Vec3(entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ()), lookVec, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, entity));
 
-			if (hitResult != null && hitResult.getBlockPos().getX() == pos.getX() && hitResult.getBlockPos().getZ() == pos.getZ() && (hitResult.getBlockPos().getY() == pos.getY() || hitResult.getBlockPos().getY() == pos.getY() + 1) && onEntityViewed(entity, hitResult)) {
+			if (hitResult != null && hitResult.getBlockPos().getX() == pos.getX() && hitResult.getBlockPos().getZ() == pos.getZ() && hitResult.getBlockPos().getY() == pos.getY() + 1 && onEntityViewed(entity, hitResult)) {
 				setViewCooldown(getDefaultViewCooldown());
 				break;
 			}
@@ -117,7 +117,7 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 
 		boolean willOpen = !state.getValue(DoorBlock.OPEN);
 
-		block.activate(level, worldPosition);
+		block.activate(level, worldPosition, player);
 
 		if (willOpen) {
 			if (sendMessage.get())

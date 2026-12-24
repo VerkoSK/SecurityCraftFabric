@@ -67,11 +67,42 @@ public class SecurityCraft implements ModInitializer {
 			}
 		});
 		SCContent.init();
+		net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.remove(SCContent.ELECTRIFIED_IRON_FENCE_GATE);
 		registerItemStorages();
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SCContent.SENTRY_ENTITY, net.minecraft.world.entity.Mob.createMobAttributes());
 		NetworkHandler.registerPayloads();
 		NetworkHandler.registerServerReceivers();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> SCCommand.register(dispatcher));
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+			if (player.isSpectator())
+				return net.minecraft.world.InteractionResult.PASS;
+
+			net.minecraft.core.BlockPos pos = hitResult.getBlockPos();
+			net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
+
+			if (be instanceof net.geforcemods.securitycraft.api.IOwnable ownable) {
+				net.geforcemods.securitycraft.api.Owner owner = ownable.getOwner();
+
+				if (!owner.isValidated()) {
+					net.minecraft.world.level.block.Block block = level.getBlockState(pos).getBlock();
+
+					if (ownable.isOwnedBy(player)) {
+						owner.setValidated(true);
+						ownable.onValidate();
+						be.setChanged();
+						if (!level.isClientSide)
+							level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), 3);
+						net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, net.geforcemods.securitycraft.util.Utils.localize(block.getDescriptionId()), net.minecraft.network.chat.Component.translatable("messages.securitycraft:ownable.validate"), net.minecraft.ChatFormatting.GREEN);
+					}
+					else
+						net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, net.geforcemods.securitycraft.util.Utils.localize(block.getDescriptionId()), net.minecraft.network.chat.Component.translatable("messages.securitycraft:ownable.ownerNotValidated"), net.minecraft.ChatFormatting.RED);
+
+					return net.minecraft.world.InteractionResult.SUCCESS;
+				}
+			}
+
+			return net.minecraft.world.InteractionResult.PASS;
+		});
 		net.geforcemods.securitycraft.items.MineRemoteAccessToolItem.registerBindingCallback();
 		net.geforcemods.securitycraft.items.UniversalOwnerChangerItem.registerUseCallback();
 		net.geforcemods.securitycraft.items.UniversalKeyChangerItem.registerUseCallback();

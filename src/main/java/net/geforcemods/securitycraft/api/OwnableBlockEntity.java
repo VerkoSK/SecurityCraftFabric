@@ -39,7 +39,7 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 	@Override
 	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.saveAdditional(tag, registries);
-		owner.save(tag);
+		owner.save(tag, needsValidation());
 	}
 
 	@Override
