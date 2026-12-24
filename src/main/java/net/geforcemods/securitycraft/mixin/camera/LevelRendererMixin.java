@@ -5,16 +5,14 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 import net.geforcemods.securitycraft.compat.ium.IumCompat;
 import net.geforcemods.securitycraft.entity.camera.CameraViewAreaExtension;
 import net.geforcemods.securitycraft.entity.camera.FrameFeedHandler;
-import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -34,15 +32,6 @@ public class LevelRendererMixin {
 	private SectionRenderDispatcher sectionRenderDispatcher;
 	@Shadow
 	private ClientLevel level;
-
-	/**
-	 * Fixes camera chunks disappearing when the player entity moves while mounted to a camera (e.g. while being in a minecart or
-	 * falling)
-	 */
-	@WrapWithCondition(method = "setupRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ViewArea;repositionCamera(DD)V"))
-	private boolean securitycraft$shouldRepositionCamera(ViewArea viewArea, double x, double z) {
-		return !PlayerUtils.isPlayerMountedOnCamera(minecraft.player);
-	}
 
 	/**
 	 * When rendering the world in a frame, the necessary visible sections are captured manually within SecurityCraft. Vanilla
@@ -84,7 +73,7 @@ public class LevelRendererMixin {
 	 * Note that the frame block entity chunk loading distance option is not respected for this, since it is only supposed to
 	 * affect the server by setting a limit on forceloaded chunks and unfit to be handled on the client side.
 	 */
-	@ModifyVariable(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/FogRenderer;setupColor(Lnet/minecraft/client/Camera;FLnet/minecraft/client/multiplayer/ClientLevel;IF)V"), ordinal = 1)
+	@ModifyExpressionValue(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;getRenderDistance()F"))
 	private float securitycraft$modifyFogRenderDistance(float original) {
 		if (FrameFeedHandler.isCapturingCamera())
 			return FrameFeedHandler.getFrameFeedViewDistance(null) * 16;
