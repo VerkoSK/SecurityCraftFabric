@@ -10,6 +10,7 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.screen.BlockChangeDetectorScreen;
 import net.geforcemods.securitycraft.screen.BlockReinforcerScreen;
 import net.geforcemods.securitycraft.screen.CustomizeBlockScreen;
+import net.geforcemods.securitycraft.screen.DisguiseModuleScreen;
 import net.geforcemods.securitycraft.screen.InventoryScannerScreen;
 import net.geforcemods.securitycraft.screen.ProjectorScreen;
 import net.geforcemods.securitycraft.util.Utils;
@@ -35,6 +36,7 @@ public class SCJEIPlugin implements IModPlugin {
 		registration.addGuiContainerHandler(BlockChangeDetectorScreen.class, new SlotMover<>());
 		registration.addGuiContainerHandler(BlockReinforcerScreen.class, new SlotMover<>());
 		registration.addGuiContainerHandler(CustomizeBlockScreen.class, new SlotMover<>());
+		registration.addGuiContainerHandler(DisguiseModuleScreen.class, new SlotMover<>());
 		registration.addGuiContainerHandler(ProjectorScreen.class, new SlotMover<>());
 		registration.addGhostIngredientHandler(InventoryScannerScreen.class, new InventoryScannerGhostIngredientHandler());
 	}
