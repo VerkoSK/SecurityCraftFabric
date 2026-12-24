@@ -5,7 +5,7 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.OwnableBlockEntity;
 import net.geforcemods.securitycraft.util.BlockUtils;
-import net.geforcemods.securitycraft.util.IBlockMine;
+import net.geforcemods.securitycraft.api.IBlockMine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * counterpart in this port), and with {@code onDestroyedByPlayer} expressed through the vanilla
  * {@link #playerWillDestroy} hook.
  */
-public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine, net.geforcemods.securitycraft.api.IBlockMine {
+public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 	private final Block blockDisguisedAs;
 
 	public BaseFullMineBlock(BlockBehaviour.Properties properties, Block disguisedBlock) {

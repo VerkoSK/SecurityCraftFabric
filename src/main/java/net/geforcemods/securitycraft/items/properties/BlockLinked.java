@@ -3,7 +3,7 @@ package net.geforcemods.securitycraft.items.properties;
 import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.components.GlobalPositionComponent;
-import net.geforcemods.securitycraft.util.IBlockMine;
+import net.geforcemods.securitycraft.api.IBlockMine;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
