@@ -3,13 +3,17 @@ package net.geforcemods.securitycraft.items;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.IPasscodeConvertible;
+import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.api.SecurityCraftAPI;
+import net.geforcemods.securitycraft.misc.ContainerLockData;
 import net.geforcemods.securitycraft.misc.SCSounds;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -23,6 +27,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * The Key Panel item (id {@code keypad_item}): the block item for the Key Panel block, which also converts a
  * registered {@link IPasscodeConvertible} block (e.g. a Frame) into its passcode-protected form (a keypad) when
  * right-clicked on it, consuming the required amount of key panels. 1:1 with upstream KeyPanelItem.
+ * <p>
+ * Extended past upstream: if nothing recognises the clicked block as convertible but it still holds an inventory
+ * (any modded chest/barrel/etc that doesn't extend vanilla's {@code ChestBlock}, so it can't become a keypad chest),
+ * right-clicking locks that position instead via {@link ContainerLockData} - not a real SecurityCraft block, just an
+ * ownership record enforced by {@code ContainerLockEnforcement}. Right-clicking your own lock again removes it.
  */
 public class KeyPanelItem extends BlockItem {
 	public KeyPanelItem(Item.Properties properties) {
@@ -58,8 +67,34 @@ public class KeyPanelItem extends BlockItem {
 					return InteractionResult.FAIL;
 				}
 			}
+
+			//checked on both sides so the client doesn't fall through to super.useOn() below and ghost-place the Key
+			//Panel block for a moment before the server's (non-placing) response corrects it back
+			if (level.getBlockEntity(pos) instanceof Container && !(level.getBlockEntity(pos) instanceof IOwnable)) {
+				if (level instanceof ServerLevel serverLevel) {
+					ContainerLockData data = ContainerLockData.get(serverLevel);
+					ContainerLockData.LockedContainer lock = data.get(pos);
+
+					if (lock != null) {
+						if (!lock.getOwner().isTreatedTheSameAs(new Owner(player)))
+							return InteractionResult.PASS; //not yours to unlock; fall through so this doesn't consume a key panel either
+
+						data.unlock(pos);
+					}
+					else {
+						data.lock(level, pos, new Owner(player));
+
+						if (!player.isCreative())
+							stack.shrink(1);
+					}
+
+					level.playSound(null, pos, SCSounds.LOCK.event, SoundSource.BLOCKS, 1.0F, 1.0F);
+				}
+
+				return InteractionResult.SUCCESS;
+			}
 		}
 
-		return super.useOn(ctx); //allow key panel to be placed when it did not convert anything
+		return super.useOn(ctx); //allow key panel to be placed when it did not convert or lock anything
 	}
 }
