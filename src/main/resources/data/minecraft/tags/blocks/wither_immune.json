@@ -609,7 +609,12 @@
 		"securitycraft:reinforced_smooth_crystal_quartz_slab",
 		"securitycraft:reinforced_grass_path",
 		"securitycraft:reinforced_moving_piston",
-		"securitycraft:reinforced_piston_head"
+		"securitycraft:reinforced_piston_head",
+		"securitycraft:keycard_lock",
+		"securitycraft:keycard_reader",
+		"securitycraft:keypad_door",
+		"securitycraft:keypad_trapdoor",
+		"securitycraft:secure_trading_station"
 	],
 	"replace": false
 }

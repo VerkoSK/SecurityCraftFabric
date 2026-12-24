@@ -318,7 +318,9 @@
 		"securitycraft:reinforced_stone_button",
 		"securitycraft:reinforced_polished_blackstone_button",
 		"#securitycraft:reinforced/walls",
-		"#securitycraft:reinforced/cauldrons"
+		"#securitycraft:reinforced/cauldrons",
+		"securitycraft:horizontal_reinforced_iron_bars",
+		"securitycraft:secure_trading_station"
 	],
 	"replace": false
 }

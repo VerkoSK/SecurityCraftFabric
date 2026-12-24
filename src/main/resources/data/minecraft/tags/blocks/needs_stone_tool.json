@@ -39,7 +39,13 @@
 		"securitycraft:reinforced_exposed_copper",
 		"securitycraft:reinforced_exposed_cut_copper_slab",
 		"securitycraft:reinforced_exposed_cut_copper_stairs",
-		"securitycraft:reinforced_exposed_cut_copper"
+		"securitycraft:reinforced_exposed_cut_copper",
+		"securitycraft:cage_trap",
+		"securitycraft:floor_trap",
+		"securitycraft:motion_activated_light",
+		"securitycraft:projector",
+		"securitycraft:rift_stabilizer",
+		"securitycraft:trophy_system"
 	],
 	"replace": false
 }
