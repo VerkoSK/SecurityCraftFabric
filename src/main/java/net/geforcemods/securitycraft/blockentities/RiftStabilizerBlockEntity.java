@@ -242,6 +242,16 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	@Override
+	public void dropAllModules() {
+		RiftStabilizerBlockEntity connectedBe = RiftStabilizerBlock.getConnectedBlockEntity(level, worldPosition);
+
+		super.dropAllModules();
+
+		if (connectedBe != null)
+			connectedBe.getInventory().clear();
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
 				ModuleType.ALLOWLIST, ModuleType.DISGUISE, ModuleType.REDSTONE, ModuleType.HARMING, ModuleType.SMART
