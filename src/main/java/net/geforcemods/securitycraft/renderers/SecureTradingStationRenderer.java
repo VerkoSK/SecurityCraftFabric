@@ -2,6 +2,7 @@ package net.geforcemods.securitycraft.renderers;
 
 import org.joml.Quaternionf;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.geforcemods.securitycraft.SecurityCraftClient;
 import net.geforcemods.securitycraft.blockentities.SecureTradingStationBlockEntity;
 import net.geforcemods.securitycraft.blocks.SecureTradingStationBlock;
 import net.geforcemods.securitycraft.misc.ModuleType;
@@ -38,6 +39,7 @@ public class SecureTradingStationRenderer implements BlockEntityRenderer<SecureT
 	@Override
 	public void extractRenderState(SecureTradingStationBlockEntity be, SecureTradingStationRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
 		BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPos, crumblingOverlay);
+		state.disguiseRenderState = SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.tryExtractFromDelegate(be, partialTicks, cameraPos, crumblingOverlay);
 		state.disguised = be.isModuleEnabled(ModuleType.DISGUISE);
 		if (!state.disguised) {
 			state.facing = be.getBlockState().getValue(SecureTradingStationBlock.FACING);
@@ -60,6 +62,8 @@ public class SecureTradingStationRenderer implements BlockEntityRenderer<SecureT
 
 	@Override
 	public void submit(SecureTradingStationRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.trySubmitDelegate(state.disguiseRenderState, pose, collector, camera);
+
 		if (!state.disguised && state.facing != null) {
 			if (state.hasPayment)
 				renderItem(pose, state.paymentDisplay, state.facing, 0.225F, collector, state.lightCoords);

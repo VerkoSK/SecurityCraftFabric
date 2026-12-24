@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.Direction;
 
 public class SecureTradingStationRenderState extends BlockEntityRenderState {
+	public BlockEntityRenderState disguiseRenderState;
 	public boolean disguised;
 	public Direction facing;
 	public final ItemStackRenderState paymentDisplay = new ItemStackRenderState();
