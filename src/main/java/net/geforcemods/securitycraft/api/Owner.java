@@ -43,7 +43,7 @@ public class Owner {
 
 	public Owner(Entity entity) {
 		if (entity instanceof Player player)
-			set(player.getName().getString(), player.getGameProfile().getId().toString());
+			set(player.getName().getString(), player.getGameProfile().id().toString());
 		else if (entity != null)
 			set(entity.getName().getString(), entity.getStringUUID());
 	}

@@ -267,7 +267,7 @@ public final class NetworkHandler {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(SetGhostSlotPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			MinecraftServer server = player.getServer();
+			MinecraftServer server = player.level().getServer();
 
 			if (server != null)
 				server.execute(() -> payload.handle(player));

@@ -101,7 +101,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 	}
 
 	public void setUpSentry(Player player) {
-		entityData.set(OWNER, new Owner(player.getName().getString(), player.getGameProfile().getId().toString()));
+		entityData.set(OWNER, new Owner(player.getName().getString(), player.getGameProfile().id().toString()));
 		entityData.set(ALLOWLIST, ItemStack.EMPTY);
 		entityData.set(HAS_SPEED_MODULE, false);
 		entityData.set(MODE, SentryMode.CAMOUFLAGE_HP.ordinal());
@@ -133,7 +133,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 	public void tick() {
 		super.tick();
 
-		if (!level().isClientSide) {
+		if (!level().isClientSide()) {
 			BlockPos downPos = getBlockPosBelowThatAffectsMyMovement();
 
 			if (level().getBlockState(downPos).isAir() || level().noCollision(new AABB(downPos)))
@@ -190,7 +190,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 
 			if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
 				serverPlayer.closeContainer();
-			else if (level().isClientSide)
+			else if (level().isClientSide())
 				net.geforcemods.securitycraft.util.ClientUtils.closePlayerScreen();
 
 			if (player.isCrouching())
@@ -205,7 +205,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 				kill(null);
 
 				if (!player.isCreative())
-					player.getMainHandItem().hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+					player.getMainHandItem().hurtAndBreak(1, player, hand.asEquipmentSlot());
 			}
 			else if (item == SCContent.DISGUISE_MODULE) {
 				ItemStack module = getDisguiseModule();
@@ -427,7 +427,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 		throwableEntity.shoot(x, y + yOffset, z, 1.6F, 0.0F); //no inaccuracy for sentries!
 
 		if (shootSound == null) {
-			if (!level.isClientSide && pdb != null)
+			if (!level.isClientSide() && pdb != null)
 				pdb.playSound(new BlockSource((ServerLevel) level, blockPosition(), null, null));
 		}
 		else
@@ -483,7 +483,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 	public void onSyncedDataUpdated(List<SynchedEntityData.DataValue<?>> dataList) {
 		super.onSyncedDataUpdated(dataList);
 
-		if (level().isClientSide && !hasReceivedEntityData) {
+		if (level().isClientSide() && !hasReceivedEntityData) {
 			if (shouldHeadBeUp())
 				headYTranslation = UPWARDS_ANIMATION_LIMIT; //skip upwards animation when the sentry spawns on the client
 

@@ -119,11 +119,11 @@ public class TaserItem extends Item implements FabricItem {
 				if (powered) {
 					ItemStack taser = new ItemStack(SCContent.TASER, 1);
 
-					taser.hurtAndBreak(150, player, LivingEntity.getSlotForHand(hand));
+					taser.hurtAndBreak(150, player, hand.asEquipmentSlot());
 					player.setItemInHand(hand, taser);
 				}
 				else
-					stack.hurtAndBreak(150, player, LivingEntity.getSlotForHand(hand));
+					stack.hurtAndBreak(150, player, hand.asEquipmentSlot());
 			}
 
 			return InteractionResult.CONSUME;
