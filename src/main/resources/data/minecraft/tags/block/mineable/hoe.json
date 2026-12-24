@@ -4,7 +4,8 @@
 		"securitycraft:reinforced_warped_wart_block",
 		"securitycraft:reinforced_shroomlight",
 		"securitycraft:reinforced_moss_block",
-		"securitycraft:reinforced_moss_carpet"
+		"securitycraft:reinforced_moss_carpet",
+		"securitycraft:reinforced_pale_moss_block"
 	],
 	"replace": false
 }
