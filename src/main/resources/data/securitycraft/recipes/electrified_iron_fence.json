@@ -6,7 +6,7 @@
       "tag": "securitycraft:reinforced/wooden_fences"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     }
   },
   "pattern": [
@@ -15,7 +15,7 @@
     " I "
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:electrified_iron_fence"
-  },
-  "show_notification": true
+  }
 }

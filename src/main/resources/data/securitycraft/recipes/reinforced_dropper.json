@@ -6,7 +6,7 @@
       "item": "securitycraft:reinforced_cobblestone"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "pattern": [
@@ -15,7 +15,7 @@
     "CRC"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_dropper"
-  },
-  "show_notification": true
+  }
 }

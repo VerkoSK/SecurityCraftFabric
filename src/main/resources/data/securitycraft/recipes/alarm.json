@@ -9,7 +9,7 @@
       "item": "minecraft:note_block"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "pattern": [
@@ -18,7 +18,7 @@
     "GRG"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:alarm"
-  },
-  "show_notification": true
+  }
 }

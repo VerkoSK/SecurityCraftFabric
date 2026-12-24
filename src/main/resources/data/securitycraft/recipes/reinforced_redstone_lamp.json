@@ -6,7 +6,7 @@
       "item": "securitycraft:reinforced_glowstone"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "pattern": [
@@ -15,7 +15,7 @@
     " R "
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_redstone_lamp"
-  },
-  "show_notification": true
+  }
 }

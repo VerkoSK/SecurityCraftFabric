@@ -2,18 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "group": "securitycraft:keycards",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "tag": "c:ingots/gold"
+    }
+  },
   "pattern": [
     "III",
     "SSS"
   ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "S": {
-      "item": "minecraft:gold_ingot"
-    }
-  },
   "result": {
     "count": 1,
     "id": "securitycraft:keycard_lv1"

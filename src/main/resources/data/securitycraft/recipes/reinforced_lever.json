@@ -6,7 +6,7 @@
       "tag": "securitycraft:reinforced/cobblestone"
     },
     "S": {
-      "item": "minecraft:stick"
+      "tag": "c:rods/wooden"
     }
   },
   "pattern": [
@@ -14,7 +14,7 @@
     "C"
   ],
   "result": {
+    "count": 1,
     "id": "securitycraft:reinforced_lever"
-  },
-  "show_notification": true
+  }
 }

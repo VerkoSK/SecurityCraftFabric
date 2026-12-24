@@ -2,18 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "group": "securitycraft:keycards",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "tag": "c:dyes/magenta"
+    }
+  },
   "pattern": [
     "III",
     "SSS"
   ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "S": {
-      "item": "minecraft:magenta_dye"
-    }
-  },
   "result": {
     "count": 1,
     "id": "securitycraft:keycard_lv4"

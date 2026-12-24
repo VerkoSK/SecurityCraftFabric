@@ -2,18 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "group": "securitycraft:keycards",
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "tag": "c:bricks/nether"
+    }
+  },
   "pattern": [
     "III",
     "SSS"
   ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "S": {
-      "item": "minecraft:nether_brick"
-    }
-  },
   "result": {
     "count": 1,
     "id": "securitycraft:keycard_lv3"
