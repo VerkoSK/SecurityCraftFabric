@@ -6,7 +6,8 @@
 		"securitycraft:reinforced_coarse_dirt",
 		"securitycraft:reinforced_rooted_dirt",
 		"securitycraft:reinforced_moss_block",
-		"securitycraft:reinforced_mud"
+		"securitycraft:reinforced_mud",
+		"securitycraft:reinforced_pale_moss_block"
 	],
 	"replace": false
 }

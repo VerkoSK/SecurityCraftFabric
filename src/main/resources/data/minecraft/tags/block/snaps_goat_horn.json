@@ -13,7 +13,8 @@
     "securitycraft:reinforced_mangrove_log",
     "securitycraft:reinforced_cherry_log",
     "securitycraft:reinforced_stone",
-    "securitycraft:reinforced_packed_ice"
+    "securitycraft:reinforced_packed_ice",
+    "securitycraft:reinforced_pale_oak_log"
   ],
   "replace": false
 }
