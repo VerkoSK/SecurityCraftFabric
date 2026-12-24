@@ -1348,8 +1348,8 @@ public class SCContent {
 			props.pushReaction(PushReaction.NORMAL);
 		Block block = switch (category) {
 			case "pillar" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPillarBlock(props);
-			case "glass" -> new BaseReinforcedBlock(props);
-			case "pane" -> name.equals("reinforced_iron_bars") ? (REINFORCED_IRON_BARS = new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock(props)) : new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPaneBlock(props);
+			case "glass" -> name.equals("reinforced_tinted_glass") ? new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedTintedGlassBlock(props) : name.contains("stained_glass") ? new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedStainedGlassBlock(props) : new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedGlassBlock(props);
+			case "pane" -> name.equals("reinforced_iron_bars") ? (REINFORCED_IRON_BARS = new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock(props)) : name.contains("stained_glass_pane") ? new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedStainedGlassPaneBlock(props) : new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPaneBlock(props);
 			case "fence" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceBlock(props);
 			case "fence_gate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceGateBlock(woodTypeFor(name), props);
 			case "wall" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedWallBlock(props);
@@ -1358,7 +1358,17 @@ public class SCContent {
 			case "button" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn(), blockSetTypeFor(name), isStoneButton(name) ? 20 : 30);
 			case "pressure_plate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn(), blockSetTypeFor(name));
 			case "trapdoor" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedTrapdoorBlock(BlockSetType.IRON, props);
-			default -> new BaseReinforcedBlock(props);
+			default -> switch (name) {
+				case "reinforced_redstone_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRedstoneBlock(props);
+				case "reinforced_magma_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMagmaBlock(props);
+				case "reinforced_soul_sand" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSoulSandBlock(props);
+				case "reinforced_sand", "reinforced_red_sand", "reinforced_gravel" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFallingBlock(props);
+				case "reinforced_grass_path" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDirtPathBlock(props);
+				case "reinforced_crimson_nylium", "reinforced_warped_nylium" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedNyliumBlock(props);
+				case "reinforced_rooted_dirt" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRootedDirtBlock(props);
+				case "reinforced_obsidian" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObsidianBlock(props);
+				default -> new BaseReinforcedBlock(props);
+			};
 		};
 		register(name, block);
 		REINFORCED_BLOCKS.add(block);
@@ -1397,7 +1407,17 @@ public class SCContent {
 			case "ladder" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLadderBlock(props.pushReaction(PushReaction.BLOCK));
 			case "scaffolding" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedScaffoldingBlock(props.pushReaction(PushReaction.NORMAL));
 			case "lever" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLeverBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn());
-			default -> new BaseReinforcedBlock(props);
+			default -> switch (name) {
+				case "reinforced_redstone_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRedstoneBlock(props);
+				case "reinforced_magma_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMagmaBlock(props);
+				case "reinforced_soul_sand" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSoulSandBlock(props);
+				case "reinforced_sand", "reinforced_red_sand", "reinforced_gravel" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFallingBlock(props);
+				case "reinforced_grass_path" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDirtPathBlock(props);
+				case "reinforced_crimson_nylium", "reinforced_warped_nylium" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedNyliumBlock(props);
+				case "reinforced_rooted_dirt" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRootedDirtBlock(props);
+				case "reinforced_obsidian" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObsidianBlock(props);
+				default -> new BaseReinforcedBlock(props);
+			};
 		};
 
 		//the scaffolding needs its own block item to enforce ownership and use ReinforcedScaffoldingBlock#getDistance

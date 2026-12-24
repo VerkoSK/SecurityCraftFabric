@@ -19,7 +19,11 @@
         "camera.ChunkMapMixin",
         "camera.PlayerListMixin",
         "camera.ServerPlayerMixin",
-        "camera.TrackedEntityMixin"
+        "camera.TrackedEntityMixin",
+        "reinforced.BubbleColumnBlockMixin",
+        "reinforced.PortalForcerMixin",
+        "reinforced.PortalShapeMixin",
+        "suspiciousmines.BrushItemMixin"
     ],
     "client": [
         "HumanoidModelMixin",
