@@ -3,10 +3,12 @@ package net.geforcemods.securitycraft.items;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.misc.ModuleType;
+import net.geforcemods.securitycraft.util.IBlockMine;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.ChatFormatting;
@@ -80,6 +82,10 @@ public class UniversalOwnerChangerItem extends Item {
 		boolean isDefault = owner.isDefaultOwner();
 
 		if (!ownable.isOwnedBy(player) && !isDefault) {
+			//telling the player that the block is not theirs would give a block mine or a disguised block away
+			if (state.getBlock() instanceof IBlockMine || IDisguisable.getShownState(level.getBlockEntity(pos)).filter(shownState -> !(shownState.getBlock() instanceof IDisguisable)).isPresent())
+				return InteractionResult.PASS;
+
 			message(player, "messages.securitycraft:universalOwnerChanger.notOwned", ChatFormatting.RED);
 			return InteractionResult.FAIL;
 		}

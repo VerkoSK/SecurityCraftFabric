@@ -105,4 +105,9 @@ public interface IDisguisable extends IOverlayDisplay {
 	static boolean shouldPickDisguise(BlockGetter level, BlockPos pos, Player player) {
 		return !player.isCreative() && !(level.getBlockEntity(pos) instanceof IOwnable ownable && ownable.isOwnedBy(player));
 	}
+
+	/** What the block of the given block entity is shown as, if it is disguised. Not every block that can be disguised implements this interface. */
+	public static Optional<BlockState> getShownState(BlockEntity be) {
+		return be != null && be.getRenderData() instanceof BlockState shownState ? Optional.of(shownState) : Optional.empty();
+	}
 }
