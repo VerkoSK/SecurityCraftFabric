@@ -38,7 +38,27 @@
 		"securitycraft:reinforced_exposed_copper",
 		"securitycraft:reinforced_exposed_cut_copper_slab",
 		"securitycraft:reinforced_exposed_cut_copper_stairs",
-		"securitycraft:reinforced_exposed_cut_copper"
+		"securitycraft:reinforced_exposed_cut_copper",
+		"securitycraft:reinforced_copper_bulb",
+		"securitycraft:reinforced_exposed_copper_bulb",
+		"securitycraft:reinforced_weathered_copper_bulb",
+		"securitycraft:reinforced_oxidized_copper_bulb",
+		"securitycraft:reinforced_copper_grate",
+		"securitycraft:reinforced_exposed_copper_grate",
+		"securitycraft:reinforced_weathered_copper_grate",
+		"securitycraft:reinforced_oxidized_copper_grate",
+		"securitycraft:reinforced_lightning_rod",
+		"securitycraft:cage_trap",
+		"securitycraft:floor_trap",
+		"securitycraft:motion_activated_light",
+		"securitycraft:projector",
+		"securitycraft:reinforced_chiseled_copper",
+		"securitycraft:reinforced_exposed_chiseled_copper",
+		"securitycraft:reinforced_oxidized_chiseled_copper",
+		"securitycraft:reinforced_weathered_chiseled_copper",
+		"securitycraft:rift_stabilizer",
+		"securitycraft:security_camera",
+		"securitycraft:trophy_system"
 	],
 	"replace": false
 }
