@@ -18,6 +18,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.level.Explosion;
 
 /**
  * 1:1 with the original SecurityCraft {@code entity.IMSBomb}: launches straight up, then homes onto its target.
@@ -25,11 +30,12 @@ import net.minecraft.world.phys.HitResult.Type;
  * so the owner is a plain server-side field here. Its lifetime is the same as upstream's (not written to NBT).
  */
 public class IMSBomb extends Fireball {
+	private static final EntityDataAccessor<Integer> LAUNCH_TIME = SynchedEntityData.defineId(IMSBomb.class, EntityDataSerializers.INT);
 	private Owner owner = new Owner();
 	private int ticksFlying = 0;
-	private int launchTime;
 	private boolean launching = true;
 	private boolean isFast;
+	private Vec3 upwardsSpeed;
 
 	public IMSBomb(EntityType<IMSBomb> type, Level level) {
 		super(SCContent.IMS_BOMB_ENTITY, level);
@@ -40,7 +46,7 @@ public class IMSBomb extends Fireball {
 
 		Owner beOwner = be.getOwner();
 
-		launchTime = height * 3; //the ims bomb entity travels upwards by 1/3 blocks per tick
+		entityData.set(LAUNCH_TIME, height * 3); //the ims bomb entity travels upwards by 1/3 blocks per tick
 		owner = new Owner(beOwner.getName(), beOwner.getUUID());
 		isFast = be.isModuleEnabled(ModuleType.SPEED);
 	}
@@ -50,18 +56,16 @@ public class IMSBomb extends Fireball {
 		if (!launching)
 			super.tick();
 		else {
-			if (ticksFlying == 0)
-				setDeltaMovement(getDeltaMovement().x, isFast ? 0.66F : 0.33F, getDeltaMovement().z);
-
 			//move up before homing onto target
-			if (ticksFlying < launchTime) {
+			if (ticksFlying < getLaunchTime()) {
+				if (upwardsSpeed == null)
+					upwardsSpeed = new Vec3(0, isFast ? 0.66F : 0.33F, 0);
+
 				ticksFlying += isFast ? 2 : 1;
-				move(MoverType.SELF, getDeltaMovement());
+				move(MoverType.SELF, upwardsSpeed);
 			}
-			else {
-				setDeltaMovement(0.0D, 0.0D, 0.0D);
+			else
 				launching = false;
-			}
 		}
 	}
 
@@ -78,7 +82,7 @@ public class IMSBomb extends Fireball {
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
 		super.addAdditionalSaveData(tag);
-		tag.putInt("launchTime", launchTime);
+		tag.putInt("launchTime", getLaunchTime());
 		tag.putInt("ticksFlying", ticksFlying);
 		tag.putBoolean("launching", launching);
 		tag.putBoolean("isFast", isFast);
@@ -87,7 +91,7 @@ public class IMSBomb extends Fireball {
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-		launchTime = tag.getInt("launchTime");
+		entityData.set(LAUNCH_TIME, tag.getInt("launchTime"));
 		ticksFlying = tag.getInt("ticksFlying");
 		launching = tag.getBoolean("launching");
 		isFast = tag.getBoolean("isFast");
@@ -100,13 +104,23 @@ public class IMSBomb extends Fireball {
 		return owner;
 	}
 
+	public int getLaunchTime() {
+		return entityData.get(LAUNCH_TIME);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(LAUNCH_TIME, 0);
+	}
+
 	@Override
 	protected float getInertia() {
 		return isFast ? 1.5F : 1.0F;
 	}
 
 	@Override
-	public boolean ignoreExplosion(net.minecraft.world.level.Explosion explosion) {
+	public boolean ignoreExplosion(Explosion explosion) {
 		return true;
 	}
 

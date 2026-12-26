@@ -35,20 +35,29 @@ public final class OwnershipUtils {
 		if (destroyTimeForOwner == -1.0F)
 			return 0.0F;
 
+		boolean isBlockMine = state.getBlock() instanceof net.geforcemods.securitycraft.api.IBlockMine;
+
+		if (!ConfigHandler.vanillaToolBlockBreaking && !isBlockMine)
+			return 0.0F;
+
 		//A block with no owner data at all - anything placed before this became ownable - stays breakable, so old
 		//worlds do not end up full of bedrock. Once the data is there, only the owner may break it. Note that the
 		//owner's UUID is the placeholder one whenever the Universal Owner Changer names a player who is offline,
 		//so this must not test Owner#owns: isOwnedBy falls back to matching the name in exactly that case.
 		boolean owned = !(level.getBlockEntity(pos) instanceof IOwnable ownable) || ownable.isOwnedBy(player);
 
-		if (!owned && !ConfigHandler.allowBreakingNonOwnedBlocks)
+		if (!owned && !isBlockMine && !ConfigHandler.allowBreakingNonOwnedBlocks)
 			return 0.0F;
 
 		int toolFactor = player.hasCorrectToolForDrops(state) ? 30 : 100;
 		float progress = player.getDestroySpeed(state) / destroyTimeForOwner / toolFactor;
+
+		if (isBlockMine)
+			return progress;
+
 		double slowdown = owned ? ConfigHandler.ownedBreakingSlowdown : ConfigHandler.nonOwnedBreakingSlowdown;
 
-		return progress / (float) Math.max(1.0, slowdown);
+		return progress / (float) slowdown;
 	}
 
 	/** As above, but {@code ignoreOwnership} lets block mines stay breakable by trespassers so they can detonate. */
@@ -86,7 +95,7 @@ public final class OwnershipUtils {
 
 	/** Shared break handling of the reinforced buttons, levers and pressure plates: their Allowlist Module drops. */
 	public static void dropModulesOnRemove(BlockState state, Level level, BlockPos pos, BlockState newState) {
-		if (!state.is(newState.getBlock()) && ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+		if (!state.is(newState.getBlock()) && !ConfigHandler.vanillaToolBlockBreaking && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
 			inv.dropAllModules();
 	}
 

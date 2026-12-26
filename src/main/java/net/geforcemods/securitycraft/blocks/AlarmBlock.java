@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.api.IRedstoneConnector;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IModuleInventory;
@@ -41,7 +42,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
+public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock, IRedstoneConnector {
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -79,6 +80,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 		return BlockUtils.isSideSolid(level, pos.relative(facing.getOpposite()), facing);
 	}
 
+	@Override
 	public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
 		return direction != null && direction.getAxis() != Axis.Y;
 	}
@@ -125,6 +127,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 		}
 	}
 
+	/** Called by {@code LevelMixin} when the comparator output of a neighbor changes. */
 	public void onNeighborChange(BlockState state, LevelReader levelReader, BlockPos pos, BlockPos neighbor) {
 		if (levelReader.isClientSide() || !(levelReader instanceof Level level))
 			return;
@@ -186,7 +189,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof IModuleInventory inv)
+		if (!state.is(newState.getBlock()) && !ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
 			inv.dropAllModules();
 
 		super.onRemove(state, level, pos, newState, isMoving);

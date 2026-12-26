@@ -4,30 +4,26 @@ import java.util.List;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.geforcemods.securitycraft.ConfigHandler;
+import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.Codebreakable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /**
- * Attacker-side tool: right-click a passcode-protected block to try to break into it. Each attempt has a fixed success
- * chance ({@link ConfigHandler#codebreakerChance}), costs one durability point and puts the codebreaker on a short
- * cooldown so it cannot be spammed.
+ * Attacker-side tool: right-click a passcode-protected block to try to break into it. Each attempt has a success chance
+ * ({@link #getSuccessChance}), costs one durability point and puts the codebreaker on a short cooldown so it cannot be
+ * spammed. The last use and its outcome live in the {@link SCContent#CODEBREAKER_DATA} data component.
  */
 public class CodebreakerItem extends Item {
-	private static final String LAST_USED_TAG = "codebreaker_last_used";
-	private static final long COOLDOWN_MS = 3000L;
-
 	public CodebreakerItem(Item.Properties properties) {
 		super(properties);
 	}
@@ -55,27 +51,22 @@ public class CodebreakerItem extends Item {
 		});
 	}
 
-	public static boolean wasRecentlyUsed(ItemStack codebreaker) {
-		CustomData data = codebreaker.get(DataComponents.CUSTOM_DATA);
+	/** The stack's own success chance, or else the configured one. Negative when the codebreaker is disabled. */
+	public static double getSuccessChance(ItemStack codebreaker) {
+		if (!ConfigHandler.allowCodebreakerItem)
+			return -1.0D;
 
-		if (data == null)
-			return false;
-
-		CompoundTag tag = data.copyTag();
-
-		return tag.contains(LAST_USED_TAG) && System.currentTimeMillis() - tag.getLong(LAST_USED_TAG) < COOLDOWN_MS;
-	}
-
-	public static void markUsed(ItemStack codebreaker) {
-		codebreaker.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, data -> data.update(tag -> tag.putLong(LAST_USED_TAG, System.currentTimeMillis())));
+		return codebreaker.getOrDefault(SCContent.SUCCESS_CHANCE, ConfigHandler.codebreakerChance);
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
-		if (!ConfigHandler.allowCodebreakerItem)
-			tooltip.add(Component.translatable("tooltip.securitycraft.codebreaker.disabled").withStyle(ChatFormatting.RED));
+	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+		double chance = getSuccessChance(stack) * 100;
+
+		if (chance < 0.0D)
+			tooltip.add(Component.translatable("tooltip.securitycraft.component.success_chance.disabled").withStyle(ChatFormatting.RED));
 		else
-			tooltip.add(Component.translatable("tooltip.securitycraft.codebreaker.chance", (int) (ConfigHandler.codebreakerChance * 100) + "%").withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.securitycraft.component.success_chance", chance + "%").withStyle(ChatFormatting.GRAY));
 	}
 
 	@Override

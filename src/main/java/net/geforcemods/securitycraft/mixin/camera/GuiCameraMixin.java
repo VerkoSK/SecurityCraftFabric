@@ -24,6 +24,12 @@ public class GuiCameraMixin {
 			ci.cancel();
 	}
 
+	@Inject(method = "renderExperienceLevel", at = @At("HEAD"), cancellable = true)
+	private void securitycraft$suppressExperienceLevel(GuiGraphics guiGraphics, float partialTick, CallbackInfo ci) {
+		if (SecurityCraftClient.isPlayerMountedOnCamera())
+			ci.cancel();
+	}
+
 	@Inject(method = "renderEffects", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$suppressEffects(GuiGraphics guiGraphics, float partialTick, CallbackInfo ci) {
 		if (SecurityCraftClient.isPlayerMountedOnCamera())

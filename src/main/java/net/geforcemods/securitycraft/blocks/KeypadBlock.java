@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.api.INoWeakPower;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.Owner;
@@ -42,10 +43,10 @@ import net.minecraft.world.phys.BlockHitResult;
  * The keypad: an ownable, passcode-protected block. The placer becomes the owner and sets a code;
  * afterwards anyone may attempt the code, and a correct attempt emits a redstone pulse. Faithful 1:1
  * with upstream KeypadBlock (full 6-direction placement + rotation, waterlogging, module/allowlist
- * gating, configurable signal length), minus the NeoForge-only {@code shouldCheckWeakPower} hook and the
+ * gating, configurable signal length, no weak power passing through), minus the
  * Frame-conversion / Codebreaker subsystems (separate blocks/items not present in this port).
  */
-public class KeypadBlock extends Block implements EntityBlock, SimpleWaterloggedBlock, net.geforcemods.securitycraft.api.IDoorActivator {
+public class KeypadBlock extends DisguisableBlock implements net.geforcemods.securitycraft.api.IDoorActivator, INoWeakPower {
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
 	public static final DirectionProperty ROTATION = DirectionProperty.create("rotation", Direction.Plane.HORIZONTAL);
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -92,7 +93,7 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, pos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
@@ -111,9 +112,7 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
 		super.setPlacedBy(level, pos, state, placer, stack);
-
-		if (!level.isClientSide && placer instanceof Player player && level.getBlockEntity(pos) instanceof KeypadBlockEntity be)
-			be.setOwner(player.getUUID().toString(), player.getName().getString());
+		net.geforcemods.securitycraft.util.OwnershipUtils.setPlacedBy(level, pos, placer);
 	}
 
 	@Override
@@ -125,23 +124,9 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 	}
 
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		//prevents dropping twice the amount of modules when breaking the block in creative mode
-		if (player.isCreative() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
-			inv.getInventory().clear();
-
-		return super.playerWillDestroy(level, pos, state, player);
-	}
-
-	@Override
 	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock())) {
-			if (state.getValue(POWERED))
-				BlockUtils.updateIndirectNeighbors(level, pos, this);
-
-			if (level.getBlockEntity(pos) instanceof IModuleInventory inv)
-				inv.dropAllModules();
-		}
+		if (!state.is(newState.getBlock()) && state.getValue(POWERED))
+			BlockUtils.updateIndirectNeighbors(level, pos, this);
 
 		super.onRemove(state, level, pos, newState, isMoving);
 	}
@@ -171,19 +156,6 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 			return state.setValue(ROTATION, ctx.getHorizontalDirection().getOpposite());
 		else
 			return state.setValue(ROTATION, facing);
-	}
-
-	@Override
-	protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos pos, BlockPos facingPos) {
-		if (state.getValue(WATERLOGGED))
-			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-
-		return super.updateShape(state, facing, facingState, level, pos, facingPos);
-	}
-
-	@Override
-	protected FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override
@@ -227,6 +199,9 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 
 			Owner owner = ((net.geforcemods.securitycraft.api.IOwnable) level.getBlockEntity(pos)).getOwner();
 			Direction facing = level.getBlockState(pos).getValue(net.geforcemods.securitycraft.blocks.FrameBlock.FACING);
+
+			if (level.getBlockEntity(pos) instanceof IModuleInventory inv)
+				inv.dropAllModules();
 
 			level.setBlockAndUpdate(pos, SCContent.KEYPAD.defaultBlockState().setValue(KeypadBlock.FACING, facing).setValue(KeypadBlock.ROTATION, facing).setValue(KeypadBlock.POWERED, false));
 			((net.geforcemods.securitycraft.api.IOwnable) level.getBlockEntity(pos)).setOwner(owner.getName(), owner.getUUID());

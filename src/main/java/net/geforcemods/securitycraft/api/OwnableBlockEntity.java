@@ -39,7 +39,7 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 	@Override
 	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.saveAdditional(tag, registries);
-		owner.save(tag);
+		owner.save(tag, needsValidation());
 	}
 
 	@Override
@@ -50,7 +50,12 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return saveWithoutMetadata(registries);
+		CompoundTag tag = saveWithoutMetadata(registries);
+
+		//the passcode data never leaves the server
+		tag.remove("passcodeHash");
+		tag.remove("salt");
+		return tag;
 	}
 
 	@Override

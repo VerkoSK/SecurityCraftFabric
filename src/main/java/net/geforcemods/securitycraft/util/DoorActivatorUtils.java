@@ -7,6 +7,7 @@ import net.geforcemods.securitycraft.api.IDoorActivator;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.InventoryScannerBlockEntity;
 import net.geforcemods.securitycraft.blocks.SecurityCameraBlock;
+import net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock;
 import net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -96,7 +97,7 @@ public final class DoorActivatorUtils {
 		if (be instanceof InventoryScannerBlockEntity scanner)
 			return scanner.isProvidingPower();
 
-		if (!commonActivators().contains(block) && !(block instanceof IDoorActivator))
+		if (!commonActivators().contains(block) && !(block instanceof ReinforcedButtonBlock) && !(block instanceof IDoorActivator))
 			return false;
 
 		if (!state.hasProperty(BlockStateProperties.POWERED) || !state.getValue(BlockStateProperties.POWERED))

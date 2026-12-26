@@ -63,6 +63,16 @@ public class ReinforcedPressurePlateBlock extends PressurePlateBlock implements 
 	}
 
 	@Override
+	public BlockState convertToReinforced(BlockState vanillaState) {
+		return IReinforcedBlock.super.convertToReinforced(vanillaState).setValue(POWERED, false);
+	}
+
+	@Override
+	public BlockState convertToVanilla(BlockState reinforcedState) {
+		return IReinforcedBlock.super.convertToVanilla(reinforcedState).setValue(POWERED, false);
+	}
+
+	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new AllowlistOnlyBlockEntity(pos, state);
 	}

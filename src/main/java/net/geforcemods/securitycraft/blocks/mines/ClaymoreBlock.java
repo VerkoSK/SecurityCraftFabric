@@ -102,7 +102,6 @@ public class ClaymoreBlock extends ExplosiveBlock implements SimpleWaterloggedBl
 	@Override
 	public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
 		if (!level.isClientSide && level.getBlockState(pos).hasProperty(ClaymoreBlock.DEACTIVATED) && !level.getBlockState(pos).getValue(ClaymoreBlock.DEACTIVATED)) {
-			//Explosion#getPosition() is a Forge patch; the vanilla x/y/z fields are opened up by the mod's accesswidener instead
 			if (pos.equals(BlockPos.containing(explosion.x, explosion.y, explosion.z)))
 				return;
 
@@ -166,7 +165,9 @@ public class ClaymoreBlock extends ExplosiveBlock implements SimpleWaterloggedBl
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ClaymoreBlockEntity be) {
-			be.dropAllModules();
+			if (!ConfigHandler.SERVER.vanillaToolBlockBreaking.get())
+				be.dropAllModules();
+
 			Containers.dropContents(level, pos, be.getLensContainer());
 		}
 

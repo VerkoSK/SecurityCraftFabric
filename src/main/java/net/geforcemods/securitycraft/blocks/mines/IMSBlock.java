@@ -12,7 +12,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -36,6 +35,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.ItemInteractionResult;
 
 /**
  * 1:1 with the upstream {@code blocks.mines.IMSBlock}. The nested {@code ExtractionBlock} is dropped: it registers with
@@ -83,23 +83,23 @@ public class IMSBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IModuleInventory inv)
+		if (!state.is(newState.getBlock()) && !net.geforcemods.securitycraft.ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
 			inv.dropAllModules();
 
 		super.onRemove(state, level, pos, newState, isMoving);
 	}
 
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+	protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		if (level.getBlockEntity(pos) instanceof IMSBlockEntity be) {
 			if (be.isDisabled())
 				player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
 			else if (be.isOwnedBy(player)) {
 				int mines = state.getValue(MINES);
 
-				if (stack.getItem() == SCContent.BOUNCING_BETTY.asItem() && mines < 4) {
+				if (held.getItem() == SCContent.BOUNCING_BETTY.asItem() && mines < 4) {
 					if (!player.isCreative())
-						stack.shrink(1);
+						held.shrink(1);
 
 					level.setBlockAndUpdate(pos, state.setValue(MINES, mines + 1));
 					be.setBombsRemaining(mines + 1);
@@ -161,5 +161,17 @@ public class IMSBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
 		return createTickerHelper(type, SCContent.IMS_BLOCK_ENTITY, LevelUtils::blockEntityTicker);
+	}
+
+	public static class ExtractionBlock implements net.geforcemods.securitycraft.api.IExtractionBlock {
+		@Override
+		public boolean canExtract(net.geforcemods.securitycraft.api.IOwnable ownable, Level level, BlockPos pos, BlockState state) {
+			return ownable.getOwner().owns((IMSBlockEntity) level.getBlockEntity(pos));
+		}
+
+		@Override
+		public Block getBlock() {
+			return SCContent.IMS;
+		}
 	}
 }

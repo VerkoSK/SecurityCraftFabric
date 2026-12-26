@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * it. A correct card/hack pulses redstone. Ported from upstream's {@code KeycardReaderBlockEntity}, minus the
  * disguise module and the Sonic Security System lock (not ported).
  */
-public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements MenuProvider, ExtendedScreenHandlerFactory<BlockPos>, Codebreakable, ITickingBlockEntity {
+public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements MenuProvider, ExtendedScreenHandlerFactory<BlockPos>, Codebreakable, ITickingBlockEntity, net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity {
 	protected boolean[] acceptedLevels = {
 			true, false, false, false, false
 	};
@@ -108,21 +108,41 @@ public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements
 			activate();
 	}
 
+	/** Handles clicking this reader/lock with a keycard, keycard holder, or codebreaker. */
+	public net.minecraft.world.ItemInteractionResult onRightClickWithActionItem(ItemStack stack, net.minecraft.world.InteractionHand hand, Player player, boolean isCodebreaker, boolean isKeycardHolder) {
+		if (isCodebreaker)
+			handleCodebreaking(player, hand);
+		else {
+			MutableComponent feedback = isKeycardHolder ? insertHolder(stack, player) : insertCard(stack, player);
+
+			if (feedback != null)
+				net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, Component.translatable(getBlockState().getBlock().getDescriptionId()), feedback, net.minecraft.ChatFormatting.RED);
+		}
+
+		return net.minecraft.world.ItemInteractionResult.SUCCESS;
+	}
+
 	/** Tries every keycard in {@code holder}, stopping at the first that works. */
 	public MutableComponent insertHolder(ItemStack holder, Player player) {
 		MutableComponent feedback = null;
 		KeycardHolderData data = holder.getOrDefault(SCContent.KEYCARD_HOLDER_DATA, KeycardHolderData.sized(net.geforcemods.securitycraft.items.KeycardHolderItem.SLOTS));
+		java.util.List<ItemStack> cards = new java.util.ArrayList<>(data.cards());
 
-		for (ItemStack keycard : data.cards()) {
+		for (int i = 0; i < cards.size(); i++) {
+			ItemStack keycard = cards.get(i).copy();
+
 			if (keycard.getItem() instanceof KeycardItem && KeycardItem.isLinked(keycard)) {
 				feedback = insertCard(keycard, player);
 
-				if (feedback == null)
+				if (feedback == null) {
+					cards.set(i, keycard);
+					holder.set(SCContent.KEYCARD_HOLDER_DATA, new KeycardHolderData(cards));
 					return null;
+				}
 			}
 		}
 
-		return feedback == null ? Component.translatable("messages.securitycraft:keycard_holder.no_keycards") : feedback;
+		return feedback == null ? Component.translatable("messages.securitycraft:keycard_holder.no_keycards") : Component.translatable("messages.securitycraft:keycard_holder.fail");
 	}
 
 	/** @return null on success, or a translated failure message */
@@ -221,6 +241,15 @@ public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements
 		return signature;
 	}
 
+	@Override
+	public void onOwnerChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Player player, Owner oldOwner, Owner newOwner) {
+		reset();
+		powerTicksLeft = 0;
+		level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.POWERED, false));
+		BlockUtils.updateIndirectNeighbors(level, pos, state.getBlock());
+		super.onOwnerChanged(state, level, pos, player, oldOwner, newOwner);
+	}
+
 	public void reset() {
 		acceptedLevels = new boolean[] {
 				true, false, false, false, false
@@ -230,9 +259,14 @@ public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements
 	}
 
 	@Override
+	public Object getRenderData() {
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
-				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.SMART
+				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.SMART, ModuleType.DISGUISE
 		};
 	}
 
@@ -262,6 +296,6 @@ public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements
 
 	@Override
 	public Component getDisplayName() {
-		return getBlockState().getBlock().getName();
+		return super.getDisplayName();
 	}
 }

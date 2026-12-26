@@ -18,6 +18,9 @@ import net.minecraft.world.level.block.Block;
 public final class ReinforcerRecipe {
 	private ReinforcerRecipe() {}
 
+	/** The player taking the crafting result while the remaining items are determined, set by a mixin. Per thread, as the client and the integrated server craft at the same time. */
+	public static final ThreadLocal<net.minecraft.world.entity.player.Player> CRAFTING_PLAYER = new ThreadLocal<>();
+
 	public abstract static class Base extends CustomRecipe {
 		protected Base(CraftingBookCategory category) {
 			super(category);
@@ -78,15 +81,11 @@ public final class ReinforcerRecipe {
 
 				if (stack.getItem() instanceof BlockReinforcerItem) {
 					ItemStack copy = stack.copy();
+					net.minecraft.world.entity.player.Player player = CRAFTING_PLAYER.get();
+					Level level = player != null ? player.level() : net.geforcemods.securitycraft.SecurityCraft.SERVER != null ? net.geforcemods.securitycraft.SecurityCraft.SERVER.overworld() : null;
 
-					if (copy.getMaxDamage() > 0) {
-						int dmg = copy.getDamageValue() + 1;
-
-						if (dmg >= copy.getMaxDamage())
-							copy = ItemStack.EMPTY;
-						else
-							copy.setDamageValue(dmg);
-					}
+					if (level instanceof net.minecraft.server.level.ServerLevel serverLevel && (player == null || !player.hasInfiniteMaterials()))
+						copy.hurtAndBreak(1, serverLevel.getRandom(), player instanceof net.minecraft.server.level.ServerPlayer serverPlayer ? serverPlayer : null, () -> copy.setCount(0));
 
 					remaining.set(i, copy);
 				}

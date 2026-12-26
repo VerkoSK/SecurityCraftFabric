@@ -20,6 +20,11 @@ public interface PasscodeProtected extends Codebreakable {
 
 	void activate(ServerLevel level);
 
+	/** Called with the player who submitted the correct passcode, so blocks that open a menu know whom to open it for. */
+	default void activate(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+		activate(level);
+	}
+
 	/** Puts this block on cooldown (Smart module), during which no new code can be entered. */
 	void startCooldown();
 
@@ -41,7 +46,7 @@ public interface PasscodeProtected extends Codebreakable {
 			return false;
 		}
 
-		return !isOnCooldown();
+		return true;
 	}
 
 	/** A broken code activates the block just as if the correct code had been entered. */

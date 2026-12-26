@@ -21,8 +21,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 1:1 with the upstream {@code blocks.mines.BrushableMineBlock}, minus {@code getAppearance} (an {@code IForgeBlock}
- * default with no Fabric equivalent).
+ * 1:1 with the upstream {@code blocks.mines.BrushableMineBlock}.
  */
 public class BrushableMineBlock extends FallingBlockMineBlock implements IBlockMine {
 	public static final IntegerProperty DUSTED = BlockStateProperties.DUSTED;
@@ -84,5 +83,10 @@ public class BrushableMineBlock extends FallingBlockMineBlock implements IBlockM
 
 	public Block getTurnsInto() {
 		return ((BrushableBlock) getBlockDisguisedAs()).getTurnsInto();
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, net.minecraft.core.Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState().setValue(DUSTED, state.getValue(DUSTED));
 	}
 }

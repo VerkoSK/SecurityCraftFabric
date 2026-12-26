@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.blockentities.PortableRadarBlockEntity;
@@ -35,11 +36,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * 1:1 with the upstream {@code blocks.PortableRadarBlock}. The only change is in {@link #onRemove}, which always drops
- * the modules because this port has no {@code vanillaToolBlockBreaking} config value (nor a Universal Block Remover),
- * matching how {@code IMSBlock} and {@code KeypadBlock} are ported.
- */
+/** 1:1 with the upstream {@code blocks.PortableRadarBlock}. */
 public class PortableRadarBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -114,7 +111,7 @@ public class PortableRadarBlock extends OwnableBlock implements SimpleWaterlogge
 
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IModuleInventory inv)
+		if (!state.is(newState.getBlock()) && !ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
 			inv.dropAllModules();
 
 		super.onRemove(state, level, pos, newState, isMoving);

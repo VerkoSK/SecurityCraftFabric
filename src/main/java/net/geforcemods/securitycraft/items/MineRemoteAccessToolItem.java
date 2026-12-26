@@ -41,7 +41,7 @@ public class MineRemoteAccessToolItem extends Item {
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
 			ItemStack stack = player.getItemInHand(hand);
 
-			if (stack.getItem() instanceof MineRemoteAccessToolItem mrat)
+			if (!player.isSpectator() && stack.getItem() instanceof MineRemoteAccessToolItem mrat)
 				return mrat.onItemUseFirst(stack, new UseOnContext(player, hand, hitResult));
 
 			return InteractionResult.PASS;

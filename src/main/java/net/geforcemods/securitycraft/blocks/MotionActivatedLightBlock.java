@@ -90,7 +90,15 @@ public class MotionActivatedLightBlock extends OwnableBlock implements SimpleWat
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean flag) {
 		if (!canSurvive(state, level, pos))
-			level.destroyBlock(pos, ConfigHandler.alwaysDrop);
+			level.destroyBlock(pos, true);
+	}
+
+	@Override
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+		if (!state.is(newState.getBlock()) && !ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+			inv.dropAllModules();
+
+		super.onRemove(state, level, pos, newState, isMoving);
 	}
 
 	@Override

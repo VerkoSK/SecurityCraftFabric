@@ -1,5 +1,8 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.core.Direction;
 import java.util.function.Supplier;
 
 import net.geforcemods.securitycraft.misc.CustomDamageSources;
@@ -24,5 +27,10 @@ public class FakeWaterBlock extends LiquidBlock {
 	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
 		if (!level.isClientSide && !(entity instanceof ItemEntity) && !(entity instanceof Boat) && (!(entity instanceof Player player) || (!player.isCreative() && !(player.getVehicle() instanceof Boat))))
 			entity.hurt(CustomDamageSources.fakeWater(level.registryAccess()), 4F);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState queryState, BlockPos queryPos) {
+		return Blocks.WATER.defaultBlockState().setValue(LEVEL, state.getValue(LEVEL));
 	}
 }
