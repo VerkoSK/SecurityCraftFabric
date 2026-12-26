@@ -1,5 +1,14 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
+import net.geforcemods.securitycraft.api.IDisguisable;
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.blockentities.KeypadTrapdoorBlockEntity;
@@ -33,7 +42,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * A Reinforced Iron Trapdoor with a keypad on it: opens only when the right code is entered, and — like every
  * reinforced block — can only be mined by whoever placed it. Redstone cannot open it.
  */
-public class KeypadTrapdoorBlock extends TrapDoorBlock implements EntityBlock {
+public class KeypadTrapdoorBlock extends TrapDoorBlock implements EntityBlock, IDisguisable, BlockPickInteractionAware, IOverlayDisplay {
 	private final float destroyTimeForOwner;
 	private final BlockSetType blockSetType;
 
@@ -79,7 +88,7 @@ public class KeypadTrapdoorBlock extends TrapDoorBlock implements EntityBlock {
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, pos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
@@ -124,6 +133,51 @@ public class KeypadTrapdoorBlock extends TrapDoorBlock implements EntityBlock {
 	}
 
 	@Override
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		return disguisedState.getBlock() != this ? disguisedState.getShape(level, pos, ctx) : super.getShape(state, level, pos, ctx);
+	}
+
+	@Override
+	public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		if (disguisedState.getBlock() != this)
+			return state.getValue(OPEN) ? Shapes.empty() : disguisedState.getShape(level, pos, ctx);
+
+		return super.getCollisionShape(state, level, pos, ctx);
+	}
+
+	@Override
+	public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		return disguisedState.getBlock() != this ? disguisedState.getShadeBrightness(level, pos) : super.getShadeBrightness(state, level, pos);
+	}
+
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState sourceState, BlockPos sourcePos) {
+		return IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+	}
+
+	@Override
+	public ItemStack getPickedStack(BlockState state, BlockGetter level, BlockPos pos, Player player, HitResult target) {
+		return IDisguisable.shouldPickBlockDisguise(level, pos, player) ? getDisguisedStack(level, pos) : getDefaultStack();
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos).getItem() == asItem();
+	}
+
+	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
 		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
 	}
@@ -135,23 +189,43 @@ public class KeypadTrapdoorBlock extends TrapDoorBlock implements EntityBlock {
 	}
 
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (player.isCreative() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
-			inv.getInventory().clear();
-
-		return super.playerWillDestroy(level, pos, state, player);
-	}
-
-	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IModuleInventory inv)
-			inv.dropAllModules();
-
-		super.onRemove(state, level, pos, newState, isMoving);
-	}
-
-	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new KeypadTrapdoorBlockEntity(pos, state);
+	}
+
+	public static class Convertible implements net.geforcemods.securitycraft.api.IPasscodeConvertible {
+		@Override
+		public boolean isUnprotectedBlock(BlockState state) {
+			return state.is(net.geforcemods.securitycraft.SCContent.REINFORCED_BY_NAME.get("reinforced_iron_trapdoor"));
+		}
+
+		@Override
+		public boolean isProtectedBlock(BlockState state) {
+			return state.is(net.geforcemods.securitycraft.SCContent.KEYPAD_TRAPDOOR);
+		}
+
+		@Override
+		public boolean protect(Player player, Level level, BlockPos pos) {
+			return convert(level, pos, net.geforcemods.securitycraft.SCContent.KEYPAD_TRAPDOOR);
+		}
+
+		@Override
+		public boolean unprotect(Player player, Level level, BlockPos pos) {
+			return convert(level, pos, net.geforcemods.securitycraft.SCContent.REINFORCED_BY_NAME.get("reinforced_iron_trapdoor"));
+		}
+
+		private boolean convert(Level level, BlockPos pos, Block convertedBlock) {
+			BlockState state = level.getBlockState(pos);
+			BlockEntity be = level.getBlockEntity(pos);
+			net.minecraft.nbt.CompoundTag tag;
+
+			if (be instanceof IModuleInventory moduleInv)
+				moduleInv.dropAllModules();
+
+			tag = be.saveWithFullMetadata(level.registryAccess());
+			level.setBlockAndUpdate(pos, convertedBlock.defaultBlockState().setValue(FACING, state.getValue(FACING)).setValue(OPEN, false).setValue(HALF, state.getValue(HALF)).setValue(POWERED, false).setValue(WATERLOGGED, state.getValue(WATERLOGGED)));
+			level.getBlockEntity(pos).loadWithComponents(tag, level.registryAccess());
+			return true;
+		}
 	}
 }

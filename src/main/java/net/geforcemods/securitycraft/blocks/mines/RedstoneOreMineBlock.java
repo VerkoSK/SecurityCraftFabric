@@ -23,9 +23,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * The redstone ore mines, which keep vanilla's lighting-up behaviour. 1:1 with the upstream
- * {@code blocks.mines.RedstoneOreMineBlock}, minus the NeoForge-only {@code getAppearance}. Note that
- * {@code useItemOn} replaces {@link ExplosiveBlock#useItemOn} entirely, so wire cutters and flint and steel do not
- * apply here - that is upstream behaviour.
+ * {@code blocks.mines.RedstoneOreMineBlock}. Note that {@code useItemOn} replaces {@link ExplosiveBlock#useItemOn}
+ * entirely, so wire cutters and flint and steel do not apply here - that is upstream behaviour.
  */
 public class RedstoneOreMineBlock extends BaseFullMineBlock {
 	public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
@@ -102,5 +101,10 @@ public class RedstoneOreMineBlock extends BaseFullMineBlock {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(LIT);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, net.minecraft.core.Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState().setValue(LIT, state.getValue(LIT));
 	}
 }

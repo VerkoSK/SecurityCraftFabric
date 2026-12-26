@@ -1,5 +1,8 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.util.RandomSource;
+import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
@@ -27,6 +30,22 @@ public class ReinforcedSnowyDirtBlock extends SnowyDirtBlock implements IReinfor
 	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
 		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
+	}
+
+	@Override
+	public Boolean canSustainPlant(BlockState soilState, BlockGetter level, BlockPos soilPos, BlockState plant) {
+		return ((IReinforcedBlock) SCContent.REINFORCED_BY_NAME.get("reinforced_dirt")).canSustainPlant(soilState, level, soilPos, plant);
+	}
+
+	@Override
+	public boolean preventsTreeDirt() {
+		return true;
+	}
+
+	@Override
+	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource rand) {
+		if (this == SCContent.REINFORCED_BY_NAME.get("reinforced_mycelium"))
+			Blocks.MYCELIUM.animateTick(state, level, pos, rand);
 	}
 
 	@Override

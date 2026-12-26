@@ -1,7 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
 import net.geforcemods.securitycraft.SCContent;
-import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.IPasscodeConvertible;
 import net.geforcemods.securitycraft.api.Owner;
@@ -59,30 +58,20 @@ import net.minecraft.world.phys.BlockHitResult;
  * block behaviour directly and wires ownership in via {@link OwnershipUtils}, the same idiom
  * {@link ElectrifiedIronFenceGateBlock} already uses in this port.
  */
-public class KeypadBarrelBlock extends Block implements EntityBlock {
-	//upstream's DisguisableBlock superclass also implements SimpleWaterloggedBlock and carries a WATERLOGGED
-	//property; since that class doesn't exist in this port, waterlogging is dropped along with it rather than
-	//half-ported without its updateShape/getFluidState plumbing
+public class KeypadBarrelBlock extends DisguisableBlock {
 	public static final EnumProperty<Direction> HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<LidFacing> LID_FACING = EnumProperty.create("lid_facing", LidFacing.class);
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 	public static final BooleanProperty FROG = BooleanProperty.create("frog");
-	private final float destroyTimeForOwner;
 
 	public KeypadBarrelBlock(BlockBehaviour.Properties properties) {
-		super(OwnableBlock.withReinforcedDestroyTime(properties));
-		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
-		registerDefaultState(stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH).setValue(OPEN, false).setValue(LID_FACING, LidFacing.UP).setValue(FROG, false));
-	}
-
-	@Override
-	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
+		super(properties);
+		registerDefaultState(stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH).setValue(OPEN, false).setValue(LID_FACING, LidFacing.UP).setValue(FROG, false).setValue(WATERLOGGED, false));
 	}
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		return defaultBlockState().setValue(HORIZONTAL_FACING, ctx.getHorizontalDirection().getOpposite()).setValue(LID_FACING, LidFacing.fromDirection(ctx.getNearestLookingDirection().getOpposite()));
+		return super.getStateForPlacement(ctx).setValue(HORIZONTAL_FACING, ctx.getHorizontalDirection().getOpposite()).setValue(LID_FACING, LidFacing.fromDirection(ctx.getNearestLookingDirection().getOpposite()));
 	}
 
 	@Override
@@ -113,7 +102,13 @@ public class KeypadBarrelBlock extends Block implements EntityBlock {
 			return InteractionResult.PASS;
 
 		if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-			if (be.isDenied(player)) {
+			if (!be.hasPasscode()) {
+				if (be.isOwnedBy(player))
+					NetworkHandler.openKeypadScreen(serverPlayer, pos, true, be.getOwner().getName());
+				else
+					PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
+			}
+			else if (be.isDenied(player)) {
 				if (be.sendsDenylistMessage())
 					PlayerUtils.sendMessageToPlayer(player, Utils.localize(getDescriptionId()), Utils.localize("messages.securitycraft:module.onDenylist"), ChatFormatting.RED);
 			}
@@ -123,17 +118,7 @@ public class KeypadBarrelBlock extends Block implements EntityBlock {
 
 				activate(state, level, pos, player);
 			}
-			else if (!be.hasPasscode()) {
-				Owner owner = be.getOwner();
-
-				if (owner.isOwner(player))
-					NetworkHandler.openKeypadScreen(serverPlayer, pos, true, owner.getName());
-				else
-					PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
-			}
 			else {
-				//Codebreaker item not ported, so there is no bypass check here like upstream has
-				be.setPendingOpener(player);
 				NetworkHandler.openKeypadScreen(serverPlayer, pos, false, be.getOwner().getName());
 			}
 		}
@@ -161,11 +146,6 @@ public class KeypadBarrelBlock extends Block implements EntityBlock {
 				Containers.dropContents(level, pos, container);
 				level.updateNeighbourForOutputSignal(pos, this);
 			}
-
-			//replaces upstream's un-ported SCEventHandler#onBlockEventBreak generic module-drop hook, matching the
-			//inline onRemove pattern this port already uses for KeypadBlock
-			if (be instanceof IModuleInventory inv)
-				inv.dropAllModules();
 		}
 
 		super.onRemove(state, level, pos, newState, isMoving);
@@ -215,15 +195,13 @@ public class KeypadBarrelBlock extends Block implements EntityBlock {
 
 	@Override
 	protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
-		builder.add(HORIZONTAL_FACING, LID_FACING, OPEN, FROG);
+		builder.add(HORIZONTAL_FACING, LID_FACING, OPEN, FROG, WATERLOGGED);
 	}
 
 	public static class Convertible implements IPasscodeConvertible {
 		@Override
 		public boolean isUnprotectedBlock(BlockState state) {
-			//upstream matches the "barrels/wooden" tag to catch modded wooden barrels too; this port has no such
-			//tag wired up yet, so this is narrowed to vanilla's own barrel
-			return state.is(Blocks.BARREL);
+			return state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.WOODEN_BARRELS);
 		}
 
 		@Override

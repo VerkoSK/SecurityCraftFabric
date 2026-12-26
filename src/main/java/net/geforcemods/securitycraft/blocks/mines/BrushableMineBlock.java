@@ -81,4 +81,9 @@ public class BrushableMineBlock extends FallingBlockMineBlock {
 	public Block getTurnsInto() {
 		return ((BrushableBlock) getBlockDisguisedAs()).getTurnsInto();
 	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, net.minecraft.core.Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState().setValue(DUSTED, state.getValue(DUSTED));
+	}
 }

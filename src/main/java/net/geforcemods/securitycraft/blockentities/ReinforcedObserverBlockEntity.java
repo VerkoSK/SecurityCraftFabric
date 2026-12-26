@@ -1,19 +1,12 @@
 package net.geforcemods.securitycraft.blockentities;
 
 import net.geforcemods.securitycraft.SCContent;
-import net.geforcemods.securitycraft.api.OwnableBlockEntity;
 import net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObserverBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Stores just the owner for a reinforced observer - no name, no GUI, no modules. Upstream hangs this off
- * {@code DisguisableBlockEntity} (for its generic module support, used here only for the disguise module),
- * which isn't ported; building the whole module-inventory machinery just to carry one module that nothing
- * else about this block needs would be more invention than port, so it's dropped along with the rest of the
- * disguise support (see {@link ReinforcedObserverBlock}).
- */
-public class ReinforcedObserverBlockEntity extends OwnableBlockEntity {
+/** Stores the owner and the disguise module of a reinforced observer. */
+public class ReinforcedObserverBlockEntity extends DisguisableBlockEntity {
 	public ReinforcedObserverBlockEntity(BlockPos pos, BlockState state) {
 		super(SCContent.REINFORCED_OBSERVER_BLOCK_ENTITY, pos, state);
 	}
