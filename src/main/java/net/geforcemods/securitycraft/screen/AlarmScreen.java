@@ -43,6 +43,8 @@ import net.minecraft.sounds.SoundEvents;
 
 public class AlarmScreen extends Screen {
 	private static final ResourceLocation GUI_TEXTURE = SCContent.id("textures/gui/container/alarm.png");
+	private static final ResourceLocation PLAY_SOUND_SPRITE = SCContent.id("alarm/play_sound");
+	private static final ResourceLocation PLAY_SOUND_HIGHLIGHTED_SPRITE = SCContent.id("alarm/play_sound_highlighted");
 	protected final AlarmBlockEntity be;
 	private final boolean hasSmartModule;
 	private final Component smartModuleTooltip;
@@ -251,7 +253,7 @@ public class AlarmScreen extends Screen {
 				Component name = getSoundEventComponent(soundEvent);
 
 				guiGraphics.drawString(font, name, left + TEXT_OFFSET, yStart, 0xC6C6C6, false);
-				guiGraphics.blit(GUI_TEXTURE, left, yStart - 1, 0, i == slotIndex && mouseX >= left && mouseX < min && mouseY >= top && mouseY <= bottom ? 9 : 0, 246, 10, 10, 256, 256);
+				guiGraphics.blitSprite(i == slotIndex && mouseX >= left && mouseX < min && mouseY >= top && mouseY <= bottom ? PLAY_SOUND_HIGHLIGHTED_SPRITE : PLAY_SOUND_SPRITE, left, yStart - 1, 10, 10);
 			}
 		}
 

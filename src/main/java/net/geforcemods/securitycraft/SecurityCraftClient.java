@@ -91,9 +91,13 @@ public class SecurityCraftClient implements ClientModInitializer {
 	public static final net.minecraft.client.model.geom.ModelLayerLocation BULLET_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("bullet"), "main");
 	public static final net.minecraft.client.model.geom.ModelLayerLocation SENTRY_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("sentry"), "main");
 
-	public static final net.minecraft.resources.ResourceLocation CAMERA_DASHBOARD = SCContent.id("textures/gui/camera/camera_dashboard.png");
-
+	public static final net.minecraft.resources.ResourceLocation BACKGROUND_SPRITE = SCContent.id("hud/camera/background");
+	public static final net.minecraft.resources.ResourceLocation LIVE_SPRITE = SCContent.id("hud/camera/live");
+	public static final net.minecraft.resources.ResourceLocation NIGHT_VISION_INACTIVE_SPRITE = SCContent.id("hud/camera/night_vision_inactive");
+	public static final net.minecraft.resources.ResourceLocation REDSTONE_MODULE_NOT_PRESENT_SPRITE = SCContent.id("hud/camera/redstone_module_not_present");
+	public static final net.minecraft.resources.ResourceLocation REDSTONE_MODULE_PRESENT_SPRITE = SCContent.id("hud/camera/redstone_module_present");
 	public static final net.minecraft.resources.ResourceLocation NIGHT_VISION = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "textures/mob_effect/night_vision.png");
+	public static final net.minecraft.world.item.ItemStack REDSTONE = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE);
 
 	public static final float EMPTY_STATE = 0.0F, UNKNOWN_STATE = 0.25F, NOT_LINKED_STATE = 0.5F, LINKED_STATE = 0.75F;
 
@@ -335,19 +339,12 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 
 		com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-		guiGraphics.blit(CAMERA_DASHBOARD, 5, 0, 0, 0, 90, 20);
-
-		guiGraphics.blit(CAMERA_DASHBOARD, window.getGuiScaledWidth() - 70, 5, 190, 0, 65, 30);
-
-
+		guiGraphics.blitSprite(BACKGROUND_SPRITE, 5, 0, 90, 20);
+		guiGraphics.blitSprite(LIVE_SPRITE, window.getGuiScaledWidth() - 70, 5, 65, 16);
 
 		if (mc.player != null && !mc.player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION))
-
-			guiGraphics.blit(CAMERA_DASHBOARD, 28, 4, 90, 12, 16, 11);
-
+			guiGraphics.blitSprite(NIGHT_VISION_INACTIVE_SPRITE, 28, 4, 16, 9);
 		else
-
 			guiGraphics.blit(NIGHT_VISION, 27, -1, 0, 0, 18, 18, 18, 18);
 
 

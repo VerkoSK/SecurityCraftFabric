@@ -27,7 +27,7 @@ public class ManualPage {
 	private ManualPage() {}
 
 	public static void register() {
-		//individual pages, in upstream's field-declaration order
+		//pages in upstream's field-declaration order
 		add(SCContent.ALARM.asItem());
 		add(SCContent.BLOCK_CHANGE_DETECTOR.asItem());
 		add(SCContent.BOUNCING_BETTY.asItem());
@@ -37,67 +37,33 @@ public class ManualPage {
 		add(SCContent.FRAME.asItem());
 		add(SCContent.IMS.asItem());
 		add(SCContent.INVENTORY_SCANNER.asItem());
-		//the key panel gets one page, for its item; SCContent.KEY_PANEL is the block, which has no item of its own
+		add(SCContent.ELECTRIFIED_IRON_FENCE.asItem());
+		add(SCContent.KEYCARD_LOCK.asItem());
+		add(SCContent.KEYCARD_READER.asItem());
 		add(SCContent.KEYPAD.asItem(), "", true);
-		add(SCContent.KEYPAD_CHEST.asItem(), "", true);
 		add(SCContent.KEYPAD_BARREL.asItem(), "", true);
+		add(SCContent.KEYPAD_CHEST.asItem(), "", true);
+		add(SCContent.KEYPAD_TRAPDOOR.asItem(), "", true);
 		add(SCContent.KEYPAD_FURNACE.asItem(), "", true);
 		add(SCContent.KEYPAD_SMOKER.asItem(), "", true);
 		add(SCContent.KEYPAD_BLAST_FURNACE.asItem(), "", true);
 		add(SCContent.LASER_BLOCK.asItem());
-		add(SCContent.ELECTRIFIED_IRON_FENCE.asItem());
-		add(SCContent.REINFORCED_BY_NAME.get("reinforced_hopper").asItem());
 		add(SCContent.MOTION_ACTIVATED_LIGHT.asItem());
 		add(SCContent.PANIC_BUTTON.asItem());
 		add(SCContent.PORTABLE_RADAR.asItem());
 		add(SCContent.PROJECTOR.asItem());
 		add(SCContent.PROTECTO.asItem());
-		add(SCContent.REINFORCED_DOOR.asItem());
-		add(SCContent.KEYPAD_DOOR.asItem());
 		add(SCContent.ELECTRIFIED_IRON_FENCE_GATE.asItem());
-		add(SCContent.TRACK_MINE.asItem());
-		add(SCContent.REINFORCED_BY_NAME.get("reinforced_lever").asItem());
-		add(SCContent.REINFORCED_BY_NAME.get("reinforced_iron_trapdoor").asItem(), "", true);
-		add(SCContent.KEYPAD_TRAPDOOR.asItem());
 		add(SCContent.RETINAL_SCANNER.asItem());
-		add(SCContent.SCANNER_DOOR.asItem());
 		add(SCContent.SCANNER_TRAPDOOR.asItem());
 		add(SCContent.SECURE_TRADING_STATION.asItem());
 		add(SCContent.SECURITY_CAMERA.asItem());
+		add(SCContent.TRACK_MINE.asItem());
 		add(SCContent.TROPHY_SYSTEM.asItem());
 		add(SCContent.USERNAME_LOGGER.asItem());
 		add(SCContent.MINE.asItem());
-		add(SCContent.KEYCARD_READER.asItem());
-		add(SCContent.KEYCARD_LOCK.asItem());
-		add(SCContent.KEYCARD_HOLDER);
-		add(SCContent.CAMERA_MONITOR);
-		add(SCContent.FAKE_LAVA_BUCKET, "", true);
-		add(SCContent.FAKE_WATER_BUCKET, "", true);
-		add(SCContent.KEY_PANEL_ITEM);
-		add(SCContent.LENS);
-		add(SCContent.LIMITED_USE_KEYCARD);
-		add(SCContent.MINE_REMOTE_ACCESS_TOOL);
-		add(SCContent.REMOTE_ACCESS_SENTRY);
-		add(SCContent.RIFT_STABILIZER_ITEM);
-		add(SCContent.SC_MANUAL);
-		add(SCContent.SENTRY, "Henzoid", false);
-		add(SCContent.TASER);
-		add(SCContent.UNIVERSAL_BLOCK_MODIFIER);
-		add(SCContent.UNIVERSAL_BLOCK_REMOVER);
-		add(SCContent.UNIVERSAL_OWNER_CHANGER);
-		add(SCContent.UNIVERSAL_KEY_CHANGER);
-		add(SCContent.CODEBREAKER);
-		add(SCContent.WIRE_CUTTERS);
-		add(SCContent.DENYLIST_MODULE);
-		add(SCContent.DISGUISE_MODULE);
-		add(SCContent.HARMING_MODULE);
-		add(SCContent.REDSTONE_MODULE);
-		add(SCContent.SMART_MODULE);
-		add(SCContent.STORAGE_MODULE);
-		add(SCContent.ALLOWLIST_MODULE);
-		add(SCContent.SPEED_MODULE);
 
-		//block mines, minus the furnace mines and the track mine (which has its own individual page above)
+		//block mines, minus the furnace mines and the track mine
 		addGroup(PageGroup.BLOCK_MINES, List.of(
 				SCContent.STONE_MINE, SCContent.DEEPSLATE_MINE, SCContent.COBBLED_DEEPSLATE_MINE, SCContent.DIRT_MINE, SCContent.COBBLESTONE_MINE,
 				SCContent.SAND_MINE, SCContent.GRAVEL_MINE, SCContent.NETHERRACK_MINE, SCContent.END_STONE_MINE, SCContent.COAL_MINE,
@@ -107,23 +73,56 @@ public class ManualPage {
 				SCContent.NETHER_GOLD_MINE, SCContent.QUARTZ_MINE, SCContent.ANCIENT_DEBRIS_MINE, SCContent.GILDED_BLACKSTONE_MINE,
 				SCContent.SUSPICIOUS_SAND_MINE, SCContent.SUSPICIOUS_GRAVEL_MINE));
 		addGroup(PageGroup.FURNACE_MINES, List.of(SCContent.FURNACE_MINE, SCContent.SMOKER_MINE, SCContent.BLAST_FURNACE_MINE));
-		addGroupItems(PageGroup.KEYCARDS, List.of(SCContent.KEYCARD_LV1, SCContent.KEYCARD_LV2, SCContent.KEYCARD_LV3, SCContent.KEYCARD_LV4, SCContent.KEYCARD_LV5));
-		addGroupItems(PageGroup.SECRET_SIGNS, SCContent.SECRET_SIGN_ITEMS.stream().map(ItemLike::asItem).filter(item -> !(item instanceof HangingSignItem)).toList());
-		addGroupItems(PageGroup.SECRET_HANGING_SIGNS, SCContent.SECRET_SIGN_ITEMS.stream().map(ItemLike::asItem).filter(HangingSignItem.class::isInstance).toList());
-
-		//the universal block reinforcer's 3 levels
-		addGroupItems(PageGroup.BLOCK_REINFORCERS, List.of(SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL1, SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL2, SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL3));
-
-		//the shapes that get their own dedicated group upstream instead of falling under the generic REINFORCED page
-		//(reinforced_lever and reinforced_iron_trapdoor are excluded too: those got individual pages above)
-		addGroup(PageGroup.BUTTONS, SCContent.REINFORCED_BLOCKS.stream().filter(ReinforcedButtonBlock.class::isInstance).toList());
-		addGroup(PageGroup.PRESSURE_PLATES, SCContent.REINFORCED_BLOCKS.stream().filter(ReinforcedPressurePlateBlock.class::isInstance).toList());
-		addGroup(PageGroup.FENCE_GATES, SCContent.REINFORCED_BLOCKS.stream().filter(ReinforcedFenceGateBlock.class::isInstance).toList());
 		addGroup(PageGroup.REINFORCED, SCContent.REINFORCED_BLOCKS.stream()
 				.filter(block -> block != SCContent.REINFORCED_BY_NAME.get("reinforced_lever"))
 				.filter(block -> block != SCContent.REINFORCED_BY_NAME.get("reinforced_hopper"))
+				.filter(block -> block != SCContent.REINFORCED_CHISELED_BOOKSHELF)
 				.filter(block -> !(block instanceof ReinforcedButtonBlock || block instanceof ReinforcedPressurePlateBlock || block instanceof ReinforcedFenceGateBlock || block instanceof ReinforcedTrapdoorBlock))
 				.toList());
+		add(SCContent.REINFORCED_BY_NAME.get("reinforced_hopper").asItem());
+		add(SCContent.REINFORCED_BY_NAME.get("reinforced_lever").asItem());
+		addGroup(PageGroup.BUTTONS, SCContent.REINFORCED_BLOCKS.stream().filter(ReinforcedButtonBlock.class::isInstance).toList());
+		addGroup(PageGroup.PRESSURE_PLATES, SCContent.REINFORCED_BLOCKS.stream().filter(ReinforcedPressurePlateBlock.class::isInstance).toList());
+		add(SCContent.REINFORCED_BY_NAME.get("reinforced_iron_trapdoor").asItem(), "", true);
+		add(SCContent.REINFORCED_CHISELED_BOOKSHELF.asItem());
+		addGroup(PageGroup.FENCE_GATES, SCContent.REINFORCED_BLOCKS.stream().filter(ReinforcedFenceGateBlock.class::isInstance).toList());
+		add(SCContent.CRYSTAL_QUARTZ.asItem());
+		add(SCContent.CAMERA_MONITOR);
+		add(SCContent.CODEBREAKER);
+		add(SCContent.CRYSTAL_QUARTZ_ITEM);
+		add(SCContent.FAKE_LAVA_BUCKET, "", true);
+		add(SCContent.FAKE_WATER_BUCKET, "", true);
+		add(SCContent.KEYCARD_HOLDER);
+		addGroupItems(PageGroup.KEYCARDS, List.of(SCContent.KEYCARD_LV1, SCContent.KEYCARD_LV2, SCContent.KEYCARD_LV3, SCContent.KEYCARD_LV4, SCContent.KEYCARD_LV5));
+		//the key panel gets one page, for its item; SCContent.KEY_PANEL is the block, which has no item of its own
+		add(SCContent.KEY_PANEL_ITEM);
+		add(SCContent.KEYPAD_DOOR.asItem());
+		add(SCContent.LENS);
+		add(SCContent.LIMITED_USE_KEYCARD);
+		add(SCContent.REINFORCED_DOOR.asItem());
+		add(SCContent.MINE_REMOTE_ACCESS_TOOL);
+		add(SCContent.REMOTE_ACCESS_SENTRY);
+		add(SCContent.RIFT_STABILIZER_ITEM);
+		add(SCContent.SCANNER_DOOR.asItem());
+		add(SCContent.SC_MANUAL);
+		addGroupItems(PageGroup.SECRET_SIGNS, SCContent.SECRET_SIGN_ITEMS.stream().map(ItemLike::asItem).filter(item -> !(item instanceof HangingSignItem)).toList());
+		addGroupItems(PageGroup.SECRET_HANGING_SIGNS, SCContent.SECRET_SIGN_ITEMS.stream().map(ItemLike::asItem).filter(HangingSignItem.class::isInstance).toList());
+		add(SCContent.SENTRY, "Henzoid", false);
+		add(SCContent.TASER);
+		add(SCContent.UNIVERSAL_BLOCK_MODIFIER);
+		addGroupItems(PageGroup.BLOCK_REINFORCERS, List.of(SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL1, SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL2, SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL3));
+		add(SCContent.UNIVERSAL_BLOCK_REMOVER);
+		add(SCContent.UNIVERSAL_KEY_CHANGER);
+		add(SCContent.UNIVERSAL_OWNER_CHANGER);
+		add(SCContent.WIRE_CUTTERS);
+		add(SCContent.DENYLIST_MODULE);
+		add(SCContent.DISGUISE_MODULE);
+		add(SCContent.HARMING_MODULE);
+		add(SCContent.REDSTONE_MODULE);
+		add(SCContent.SMART_MODULE);
+		add(SCContent.STORAGE_MODULE);
+		add(SCContent.ALLOWLIST_MODULE);
+		add(SCContent.SPEED_MODULE);
 	}
 
 	private static void add(Item item) {
