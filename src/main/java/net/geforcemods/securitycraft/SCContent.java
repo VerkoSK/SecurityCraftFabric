@@ -986,10 +986,10 @@ public class SCContent {
 		REINFORCED_POWDER_SNOW_CAULDRON = registerBlockNoItem("reinforced_powder_snow_cauldron", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLayeredCauldronBlock(net.minecraft.world.level.biome.Biome.Precipitation.SNOW, net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCauldronBlock.IReinforcedCauldronInteraction.POWDER_SNOW, reinforcedCopy(Blocks.POWDER_SNOW_CAULDRON), Blocks.POWDER_SNOW_CAULDRON));
 		REINFORCED_LECTERN = registerFunctionalReinforced("reinforced_lectern", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLecternBlock(reinforcedCopy(Blocks.LECTERN)));
 		REINFORCED_CHISELED_BOOKSHELF = registerFunctionalReinforced("reinforced_chiseled_bookshelf", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedChiseledBookshelfBlock(reinforcedCopy(Blocks.CHISELED_BOOKSHELF)));
-		registerFunctionalReinforced("reinforced_hopper", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock(reinforcedCopy(Blocks.HOPPER)));
-		registerFunctionalReinforced("reinforced_dispenser", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock(reinforcedCopy(Blocks.DISPENSER)));
-		registerFunctionalReinforced("reinforced_dropper", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDropperBlock(reinforcedCopy(Blocks.DROPPER)));
-		registerFunctionalReinforced("reinforced_observer", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObserverBlock(reinforcedCopy(Blocks.OBSERVER)));
+		registerFunctionalReinforced("reinforced_hopper", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock(propDisguisable(reinforcedCopy(Blocks.HOPPER), false)));
+		registerFunctionalReinforced("reinforced_dispenser", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock(propDisguisable(reinforcedCopy(Blocks.DISPENSER), false)));
+		registerFunctionalReinforced("reinforced_dropper", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDropperBlock(propDisguisable(reinforcedCopy(Blocks.DROPPER), false)));
+		registerFunctionalReinforced("reinforced_observer", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObserverBlock(propDisguisable(reinforcedCopy(Blocks.OBSERVER), false)));
 		//the copper bulb, copper grate and lightning rod: registered here because each carries vanilla state the shape tables cannot express
 		registerFunctionalReinforced("reinforced_copper_bulb", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCopperBulbBlock(reinforcedCopy(Blocks.COPPER_BULB)));
 		registerFunctionalReinforced("reinforced_exposed_copper_bulb", new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCopperBulbBlock(reinforcedCopy(Blocks.EXPOSED_COPPER_BULB)));
@@ -1360,6 +1360,9 @@ public class SCContent {
 			case "pressure_plate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn(), blockSetTypeFor(name));
 			case "trapdoor" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedTrapdoorBlock(BlockSetType.IRON, props);
 			default -> switch (name) {
+				case "reinforced_amethyst_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedAmethystBlock(props);
+				case "reinforced_crying_obsidian" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCryingObsidianBlock(props);
+				case "reinforced_mud" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMudBlock(props);
 				case "reinforced_redstone_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRedstoneBlock(props);
 				case "reinforced_magma_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMagmaBlock(props);
 				case "reinforced_soul_sand" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSoulSandBlock(props);

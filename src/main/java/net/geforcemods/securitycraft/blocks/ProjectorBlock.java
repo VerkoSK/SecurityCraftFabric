@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.api.IRedstoneConnector;
 import java.util.List;
 
 import net.geforcemods.securitycraft.api.IDisguisable;
@@ -37,7 +38,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class ProjectorBlock extends DisguisableBlock {
+public class ProjectorBlock extends DisguisableBlock implements IRedstoneConnector {
 	private static final MutableComponent TOOLTIP = Component.translatable("tooltip.securitycraft:projector").setStyle(Utils.GRAY_STYLE);
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final BooleanProperty HANGING = BlockStateProperties.HANGING;
@@ -94,6 +95,7 @@ public class ProjectorBlock extends DisguisableBlock {
 		return isOwner ? InteractionResult.SUCCESS : InteractionResult.FAIL;
 	}
 
+	@Override
 	public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
 		return direction != null && direction.getAxis() != Axis.Y;
 	}

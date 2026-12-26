@@ -1,5 +1,11 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.geforcemods.securitycraft.api.IDisguisable;
+import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blockentities.ReinforcedDispenserBlockEntity;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
@@ -42,12 +48,9 @@ import net.minecraft.world.phys.BlockHitResult;
  * genuinely upstream's own addition to the reinforced dispenser (vanilla's dispenser can't be waterlogged),
  * not something pulled in from elsewhere, so it is ported as-is.
  *
- * <p>Dropped versus upstream: the {@code IDisguisable}-driven appearance/shape/light/sound overrides and
- * {@code IOverlayDisplay} (same reasoning as the reinforced hopper - disguise support is limited to the
- * block entity's render data); and the {@code alwaysDrop} config check in {@code canHarvestBlock} (not
- * ported, so vanilla's own tool-based harvesting rule applies).
+ * <p>Can be disguised: shape, light, sound and pick block follow the disguise module.
  */
-public class ReinforcedDispenserBlock extends DispenserBlock implements IReinforcedBlock, SimpleWaterloggedBlock {
+public class ReinforcedDispenserBlock extends DispenserBlock implements IReinforcedBlock, SimpleWaterloggedBlock, IDisguisable, BlockPickInteractionAware {
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	private final float destroyTimeForOwner;
 
@@ -60,6 +63,49 @@ public class ReinforcedDispenserBlock extends DispenserBlock implements IReinfor
 	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
 		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
+	}
+
+	@Override
+	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		if (disguisedState.getBlock() != this)
+			return disguisedState.getShape(level, pos, ctx);
+
+		return super.getShape(state, level, pos, ctx);
+	}
+
+	@Override
+	protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		if (disguisedState.getBlock() != this)
+			return disguisedState.getShadeBrightness(level, pos);
+
+		return super.getShadeBrightness(state, level, pos);
+	}
+
+	@Override
+	protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		if (disguisedState.getBlock() != this)
+			return disguisedState.getLightBlock(level, pos);
+
+		return super.getLightBlock(state, level, pos);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState sourceState, BlockPos sourcePos) {
+		return IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+	}
+
+	@Override
+	public ItemStack getPickedStack(BlockState state, BlockGetter level, BlockPos pos, Player player, HitResult target) {
+		if (IDisguisable.shouldPickBlockDisguise(level, pos, player))
+			return getDisguisedStack(level, pos);
+
+		return new ItemStack(this);
 	}
 
 	@Override

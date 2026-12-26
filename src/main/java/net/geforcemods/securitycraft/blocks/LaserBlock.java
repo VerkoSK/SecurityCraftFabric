@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.api.INoWeakPower;
 import org.joml.Vector3f;
 
 import com.mojang.serialization.MapCodec;
@@ -45,7 +46,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class LaserBlock extends OwnableBlock implements SimpleWaterloggedBlock {
+public class LaserBlock extends OwnableBlock implements SimpleWaterloggedBlock, INoWeakPower {
 	public static final MapCodec<LaserBlock> CODEC = simpleCodec(LaserBlock::new);
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;

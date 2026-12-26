@@ -55,6 +55,9 @@ public interface IModuleInventory {
 	public default void onModuleInserted(ItemStack stack, ModuleType module, boolean toggled) {
 		toggleModuleState(module, true);
 
+		if (module == ModuleType.DISGUISE && this instanceof BlockEntity be)
+			net.geforcemods.securitycraft.util.DisguiseUpdates.update(be);
+
 		if (this instanceof BlockEntity be && be.getLevel() != null) {
 			if (!be.getLevel().isClientSide) {
 				be.setChanged();
@@ -74,6 +77,9 @@ public interface IModuleInventory {
 
 	public default void onModuleRemoved(ItemStack stack, ModuleType module, boolean toggled) {
 		toggleModuleState(module, false);
+
+		if (module == ModuleType.DISGUISE && this instanceof BlockEntity be)
+			net.geforcemods.securitycraft.util.DisguiseUpdates.update(be);
 
 		if (this instanceof BlockEntity be && be.getLevel() != null) {
 			if (!be.getLevel().isClientSide) {

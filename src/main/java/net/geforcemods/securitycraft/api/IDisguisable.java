@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.api;
 
+import net.minecraft.world.level.block.SoundType;
 import java.util.Optional;
 
 import net.geforcemods.securitycraft.SCContent;
@@ -33,6 +34,20 @@ public interface IDisguisable {
 
 	public default ItemStack getDefaultStack() {
 		return new ItemStack((Block) this);
+	}
+
+	/** The sound type of the disguise at the given position, or the given one if nothing is disguised there. */
+	public static SoundType getDisguisedSoundType(BlockGetter level, BlockPos pos, SoundType original) {
+		BlockState state = level.getBlockState(pos);
+
+		if (state.getBlock() instanceof IDisguisable) {
+			BlockState disguisedState = getDisguisedStateOrDefault(state, level, pos);
+
+			if (disguisedState.getBlock() != state.getBlock())
+				return disguisedState.getSoundType();
+		}
+
+		return original;
 	}
 
 	public static boolean shouldPickBlockDisguise(BlockGetter level, BlockPos pos, Player player) {

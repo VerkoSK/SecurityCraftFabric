@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.api.IRedstoneConnector;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.blockentities.UsernameLoggerBlockEntity;
 import net.geforcemods.securitycraft.network.NetworkHandler;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class UsernameLoggerBlock extends DisguisableBlock {
+public class UsernameLoggerBlock extends DisguisableBlock implements IRedstoneConnector {
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
 	public UsernameLoggerBlock(BlockBehaviour.Properties properties) {
@@ -47,6 +48,7 @@ public class UsernameLoggerBlock extends DisguisableBlock {
 		return InteractionResult.SUCCESS;
 	}
 
+	@Override
 	public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
 		return direction != null && direction.getAxis() != Axis.Y;
 	}

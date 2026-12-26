@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.api.INoWeakPower;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.Owner;
@@ -42,10 +43,10 @@ import net.minecraft.world.phys.BlockHitResult;
  * The keypad: an ownable, passcode-protected block. The placer becomes the owner and sets a code;
  * afterwards anyone may attempt the code, and a correct attempt emits a redstone pulse. Faithful 1:1
  * with upstream KeypadBlock (full 6-direction placement + rotation, waterlogging, module/allowlist
- * gating, configurable signal length), minus the NeoForge-only {@code shouldCheckWeakPower} hook and the
+ * gating, configurable signal length, no weak power passing through), minus the
  * Frame-conversion / Codebreaker subsystems (separate blocks/items not present in this port).
  */
-public class KeypadBlock extends Block implements EntityBlock, SimpleWaterloggedBlock, net.geforcemods.securitycraft.api.IDoorActivator {
+public class KeypadBlock extends Block implements EntityBlock, SimpleWaterloggedBlock, net.geforcemods.securitycraft.api.IDoorActivator, INoWeakPower {
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
 	public static final DirectionProperty ROTATION = DirectionProperty.create("rotation", Direction.Plane.HORIZONTAL);
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;

@@ -1,5 +1,7 @@
 package net.geforcemods.securitycraft;
 
+import net.geforcemods.securitycraft.util.DisguiseUpdates;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import java.util.List;
 import java.util.function.Function;
 
@@ -195,6 +197,8 @@ public class SecurityCraft implements ModInitializer {
 			if (!level.isClientSide())
 				net.geforcemods.securitycraft.misc.BlockEntityTracker.BLOCK_CHANGE_DETECTOR.getBlockEntitiesInRange(level, pos).forEach(detector -> detector.log(player, net.geforcemods.securitycraft.blockentities.BlockChangeDetectorBlockEntity.DetectionMode.BREAK, pos, state));
 		});
+		ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> DisguiseUpdates.update(be));
+		ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((be, level) -> DisguiseUpdates.remove(be));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> SERVER = server);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SERVER = null);
 		LOGGER.info("==================================================================");

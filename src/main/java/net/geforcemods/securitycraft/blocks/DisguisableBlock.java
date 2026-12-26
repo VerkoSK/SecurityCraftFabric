@@ -1,5 +1,8 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
 import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
@@ -23,7 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class DisguisableBlock extends OwnableBlock implements SimpleWaterloggedBlock, IDisguisable {
+public abstract class DisguisableBlock extends OwnableBlock implements SimpleWaterloggedBlock, IDisguisable, BlockPickInteractionAware {
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
 	protected DisguisableBlock(BlockBehaviour.Properties properties) {
@@ -172,6 +175,19 @@ public abstract class DisguisableBlock extends OwnableBlock implements SimpleWat
 	@Override
 	public FluidState getFluidState(BlockState state) {
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState sourceState, BlockPos sourcePos) {
+		return IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+	}
+
+	@Override
+	public ItemStack getPickedStack(BlockState state, BlockGetter level, BlockPos pos, Player player, HitResult target) {
+		if (IDisguisable.shouldPickBlockDisguise(level, pos, player))
+			return getDisguisedStack(level, pos);
+
+		return new ItemStack(this);
 	}
 
 	@Override

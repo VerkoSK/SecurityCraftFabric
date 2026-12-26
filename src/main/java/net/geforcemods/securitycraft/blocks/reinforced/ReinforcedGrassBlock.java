@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
+import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
@@ -33,6 +34,16 @@ public class ReinforcedGrassBlock extends GrassBlock implements IReinforcedBlock
 
 	@Override
 	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {}
+
+	@Override
+	public Boolean canSustainPlant(BlockState soilState, BlockGetter level, BlockPos soilPos, BlockState plant) {
+		return ((IReinforcedBlock) SCContent.REINFORCED_BY_NAME.get("reinforced_dirt")).canSustainPlant(soilState, level, soilPos, plant);
+	}
+
+	@Override
+	public boolean preventsTreeDirt() {
+		return true;
+	}
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
