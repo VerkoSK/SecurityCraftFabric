@@ -115,7 +115,8 @@ public class BlockReinforcerItem extends Item {
 	/** Left-click conversion: reinforces or un-reinforces the clicked block while the tool is held in the main hand. */
 	public static void registerAttackCallback() {
 		net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
-			if (player.isSpectator())
+			//on the server this runs before vanilla has checked the reach
+			if (player.isSpectator() || (!level.isClientSide && !player.canInteractWithBlock(pos, 1.0D)))
 				return net.minecraft.world.InteractionResult.PASS;
 
 			if (net.geforcemods.securitycraft.ConfigHandler.SERVER.inWorldUnReinforcing.get()) {

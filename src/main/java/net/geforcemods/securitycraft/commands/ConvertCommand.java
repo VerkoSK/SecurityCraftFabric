@@ -88,7 +88,7 @@ public class ConvertCommand {
 		boolean test(BlockState state, Level level, BlockPos pos);
 	}
 
-	private enum ConversionMode {
+	enum ConversionMode {
 		REINFORCE((state, level, pos) -> {
 			BlockState convertedState = BlockReinforcerItem.getConvertedState(state, true);
 

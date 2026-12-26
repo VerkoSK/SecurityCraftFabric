@@ -68,12 +68,13 @@ public class LowercasedEnumArgument<T extends Enum<T>> implements ArgumentType<T
 		@SuppressWarnings("unchecked")
 		@Override
 		public Template deserializeFromNetwork(FriendlyByteBuf buffer) {
-			try {
-				return new Template((Class<T>) Class.forName(buffer.readUtf()));
-			}
-			catch (ClassNotFoundException e) {
-				return null;
-			}
+			String enumName = buffer.readUtf();
+
+			//never load a class just because the other side names it
+			if (!enumName.equals(ConvertCommand.ConversionMode.class.getName()))
+				throw new io.netty.handler.codec.DecoderException("Unknown enum " + enumName);
+
+			return new Template((Class<T>) (Class<?>) ConvertCommand.ConversionMode.class);
 		}
 
 		@Override
