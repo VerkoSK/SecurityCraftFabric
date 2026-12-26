@@ -1,5 +1,8 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.core.Direction;
 import java.util.function.Supplier;
 
 import net.minecraft.core.BlockPos;
@@ -36,5 +39,10 @@ public class FakeLavaBlock extends LiquidBlock {
 					livingEntity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20, 2, false, false));
 			}
 		}
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState queryState, BlockPos queryPos) {
+		return Blocks.LAVA.defaultBlockState().setValue(LEVEL, state.getValue(LEVEL));
 	}
 }

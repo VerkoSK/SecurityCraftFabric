@@ -4,12 +4,10 @@ import java.util.Map;
 
 import net.geforcemods.securitycraft.blockentities.ElectrifiedFenceAndGateBlockEntity;
 import net.geforcemods.securitycraft.misc.CustomDamageSources;
-import net.geforcemods.securitycraft.misc.SCSounds;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -247,8 +245,7 @@ public class ElectrifiedIronFenceBlock extends OwnableBlock {
 			return;
 		}
 
-		if (entity.hurt(CustomDamageSources.electricity(level.registryAccess()), 6.0F)) //3 hearts per attack
-			level.playSound(null, entity.blockPosition(), SCSounds.ELECTRIFIED.event, SoundSource.BLOCKS, 0.25F, 1.0F);
+		entity.hurt(CustomDamageSources.electricity(level.registryAccess()), 6.0F); //3 hearts per attack
 	}
 
 	@Override

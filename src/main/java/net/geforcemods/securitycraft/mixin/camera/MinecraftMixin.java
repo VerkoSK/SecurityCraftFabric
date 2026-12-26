@@ -24,6 +24,18 @@ public class MinecraftMixin {
 			original.call(options, newType);
 	}
 
+	/**
+	 * Camera feeds and cached camera chunks belong to one level and are dropped when the client switches to another
+	 */
+	@Inject(method = "setLevel", at = @At("HEAD"))
+	private void securitycraft$onLevelUnload(CallbackInfo ci) {
+		if (((Minecraft) (Object) this).level != null) {
+			net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.removeAllFeeds();
+			net.geforcemods.securitycraft.entity.camera.CameraClientChunkCacheExtension.clear();
+			net.geforcemods.securitycraft.entity.camera.CameraViewAreaExtension.clear();
+		}
+	}
+
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$onStartUseItem(CallbackInfo ci) {
 		if (SecurityCraftClient.isPlayerMountedOnCamera()) {

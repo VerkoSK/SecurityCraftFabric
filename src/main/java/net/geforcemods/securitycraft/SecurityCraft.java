@@ -55,9 +55,19 @@ public class SecurityCraft implements ModInitializer {
 		return ResourceLocation.withDefaultNamespace(name);
 	}
 
+	public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> RULE_FAKE_WATER_SOURCE_CONVERSION = net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry.register("fakeWaterSourceConversion", net.minecraft.world.level.GameRules.Category.UPDATES, net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory.createBooleanRule(true));
+	public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> RULE_FAKE_LAVA_SOURCE_CONVERSION = net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry.register("fakeLavaSourceConversion", net.minecraft.world.level.GameRules.Category.UPDATES, net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory.createBooleanRule(false));
+
 	@Override
 	public void onInitialize() {
 		ConfigHandler.load();
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(server -> net.geforcemods.securitycraft.blockentities.SecurityCameraBlockEntity.resetForceLoadingCounter());
+		//a player who leaves a level (disconnect, dimension change, respawn) stops viewing cameras and frame feeds
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof net.minecraft.server.level.ServerPlayer player)
+				onPlayerLeaveLevel(player, level);
+		});
+		registerVanillaCreativeTabEntries();
 		//frame feed links are per player and keep the camera's chunks loaded, so they must not outlive the player's session
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			java.util.UUID uuid = handler.player.getUUID();
@@ -172,8 +182,24 @@ public class SecurityCraft implements ModInitializer {
 				return false;
 
 			//the block is still in place here, so paired blocks can tell whether their other half keeps the modules
-			if (blockEntity instanceof net.geforcemods.securitycraft.api.IModuleInventory inv && inv.shouldDropModules())
+			if (blockEntity instanceof net.geforcemods.securitycraft.api.IModuleInventory inv && inv.shouldDropModules()) {
+				java.util.List<net.minecraft.world.item.ItemStack> modules = java.util.List.copyOf(inv.getInventory());
+
+				//drop before notifying: paired blocks take the module out of both halves when notified
 				inv.dropAllModules();
+
+				for (net.minecraft.world.item.ItemStack stack : modules) {
+					if (stack.getItem() instanceof net.geforcemods.securitycraft.items.ModuleItem module) {
+						inv.onModuleRemoved(stack, module.getModuleType(), false);
+
+						if (inv instanceof net.geforcemods.securitycraft.blockentities.SecurityCameraBlockEntity) {
+							net.minecraft.world.level.block.state.BlockState camState = level.getBlockState(pos);
+
+							level.updateNeighborsAt(pos.relative(camState.getValue(net.geforcemods.securitycraft.blocks.SecurityCameraBlock.FACING), -1), camState.getBlock());
+						}
+					}
+				}
+			}
 
 			return true;
 		});
@@ -201,6 +227,7 @@ public class SecurityCraft implements ModInitializer {
 		ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((be, level) -> DisguiseUpdates.remove(be));
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> SERVER = server);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SERVER = null);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> net.geforcemods.securitycraft.misc.BlockEntityTracker.FRAME_VIEWED_SECURITY_CAMERAS.clear());
 		LOGGER.info("==================================================================");
 		LOGGER.info(" SecurityCraft (Fabric port by {}) v{} initialized", PORT_AUTHOR, VERSION);
 		LOGGER.info(" Repository: {}", PORT_REPO);
@@ -209,6 +236,73 @@ public class SecurityCraft implements ModInitializer {
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void onPlayerLeaveLevel(net.minecraft.server.level.ServerPlayer player, net.minecraft.server.level.ServerLevel level) {
+		if (player.getCamera() instanceof net.geforcemods.securitycraft.entity.camera.SecurityCamera cam) {
+			if (player.getEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION) instanceof net.geforcemods.securitycraft.entity.camera.CameraNightVisionEffectInstance)
+				player.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+
+			//discarding the camera also makes its block stop counting this viewer
+			cam.discard();
+		}
+
+		for (net.geforcemods.securitycraft.blockentities.SecurityCameraBlockEntity viewedCamera : net.geforcemods.securitycraft.misc.BlockEntityTracker.FRAME_VIEWED_SECURITY_CAMERAS.getBlockEntitiesWithCondition(level, be -> be.getCameraFeedChunks(player) != null || be.hasPlayerFrameLink(player))) {
+			viewedCamera.unlinkFrameForPlayer(player.getUUID(), null);
+			viewedCamera.clearCameraFeedChunks(player);
+		}
+	}
+
+	private static void registerVanillaCreativeTabEntries() {
+		net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.REDSTONE_BLOCKS).register(entries -> {
+			insertAfter(entries, net.minecraft.world.item.Items.LEVER, "reinforced_lever");
+			insertAfter(entries, net.minecraft.world.item.Items.STONE_BUTTON, "reinforced_oak_button");
+			insertAfter(entries, item("reinforced_oak_button"), "reinforced_stone_button");
+			insertAfter(entries, item("reinforced_stone_button"), "panic_button");
+			insertAfter(entries, net.minecraft.world.item.Items.STONE_PRESSURE_PLATE, "reinforced_oak_pressure_plate");
+			insertAfter(entries, item("reinforced_oak_pressure_plate"), "reinforced_stone_pressure_plate");
+			insertAfter(entries, net.minecraft.world.item.Items.STICKY_PISTON, "reinforced_piston");
+			insertAfter(entries, item("reinforced_piston"), "reinforced_sticky_piston");
+			insertAfter(entries, net.minecraft.world.item.Items.DROPPER, "reinforced_dispenser");
+			insertAfter(entries, item("reinforced_dispenser"), "reinforced_dropper");
+			insertAfter(entries, net.minecraft.world.item.Items.HOPPER, "reinforced_hopper");
+			insertAfter(entries, net.minecraft.world.item.Items.LECTERN, "reinforced_lectern");
+		});
+		net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.COLORED_BLOCKS).register(entries -> {
+			String[] colors = {
+					"white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"
+			};
+
+			for (String type : new String[] {
+					"wool", "carpet", "terracotta", "concrete", "glazed_terracotta", "stained_glass", "stained_glass_pane"
+			}) {
+				if (type.equals("terracotta"))
+					entries.accept(item("reinforced_hardened_clay"));
+				else if (type.equals("stained_glass")) {
+					entries.accept(item("reinforced_glass"));
+					entries.accept(item("reinforced_tinted_glass"));
+				}
+				else if (type.equals("stained_glass_pane"))
+					entries.accept(item("reinforced_glass_pane"));
+
+				for (String color : colors) {
+					entries.accept(item("reinforced_" + color + "_" + type));
+				}
+			}
+		});
+		net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.OP_BLOCKS).register(entries -> {
+			if (entries.getContext().hasPermissions()) {
+				entries.accept(item("codebreaker"));
+			}
+		});
+	}
+
+	private static net.minecraft.world.item.Item item(String name) {
+		return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(SCContent.id(name));
+	}
+
+	private static void insertAfter(net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries entries, net.minecraft.world.item.Item after, String name) {
+		entries.addAfter(after, item(name));
+	}
+
 	private static void registerLowercasedEnumArgumentType() {
 		net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry.registerArgumentType(SCContent.id("lowercased_enum"), net.geforcemods.securitycraft.commands.LowercasedEnumArgument.class, new net.geforcemods.securitycraft.commands.LowercasedEnumArgument.Info());
 	}
