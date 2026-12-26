@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Nameable;
@@ -44,6 +45,9 @@ import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
+import snownee.jade.api.ui.IElement.Align;
+import snownee.jade.impl.Tooltip;
+import snownee.jade.impl.ui.TextElement;
 
 /**
  * Shows a block's owner — and its installed modules and custom name — in Jade's tooltip, the way the original
@@ -59,6 +63,7 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 	private static final ResourceLocation SHOW_OWNER = ResourceLocation.fromNamespaceAndPath(SecurityCraft.MODID, "showowner");
 	private static final ResourceLocation SHOW_MODULES = ResourceLocation.fromNamespaceAndPath(SecurityCraft.MODID, "showmodules");
 	private static final ResourceLocation SHOW_CUSTOM_NAME = ResourceLocation.fromNamespaceAndPath(SecurityCraft.MODID, "showcustomname");
+	private static final Style ITEM_NAME_STYLE = Style.EMPTY.applyFormat(ChatFormatting.WHITE);
 	private static final String LOCKED_TAG = "securitycraft_locked";
 	private static final String LOCKED_OWNER_NAME_TAG = "securitycraft_locked_owner_name";
 	private static final String LOCKED_OWNER_UUID_TAG = "securitycraft_locked_owner_uuid";
@@ -137,6 +142,10 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 
 		BlockEntity be = accessor.getBlockEntity();
 		Block block = accessor.getBlock();
+
+		//the title has to name what the block is shown as
+		if (tooltip instanceof Tooltip t && block instanceof IOverlayDisplay overlayDisplay)
+			t.lines.get(0).alignedElements(Align.LEFT).set(0, new TextElement(Component.translatable(overlayDisplay.getDisplayStack(accessor.getLevel(), accessor.getBlockState(), accessor.getPosition()).getDescriptionId()).setStyle(ITEM_NAME_STYLE)));
 
 		if (be == null)
 			return;

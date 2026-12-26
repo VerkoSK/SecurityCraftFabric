@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -44,7 +45,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * <p>Dropped versus upstream: the nested {@code ExtractionBlock}, which implemented the (unported)
  * {@code IExtractionBlock} to gate hopper-to-hopper extraction.
  */
-public class ReinforcedHopperBlock extends HopperBlock implements IReinforcedBlock, IDisguisable, BlockPickInteractionAware {
+public class ReinforcedHopperBlock extends HopperBlock implements IReinforcedBlock, IDisguisable, BlockPickInteractionAware, IOverlayDisplay {
 	private final float destroyTimeForOwner;
 
 	public ReinforcedHopperBlock(BlockBehaviour.Properties properties) {
@@ -151,5 +152,15 @@ public class ReinforcedHopperBlock extends HopperBlock implements IReinforcedBlo
 	@Override
 	public Block getVanillaBlock() {
 		return Blocks.HOPPER;
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos).getItem() == asItem();
 	}
 }

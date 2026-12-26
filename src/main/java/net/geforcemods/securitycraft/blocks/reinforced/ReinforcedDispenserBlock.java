@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.HitResult;
@@ -50,7 +51,7 @@ import net.minecraft.world.phys.BlockHitResult;
  *
  * <p>Can be disguised: shape, light, sound and pick block follow the disguise module.
  */
-public class ReinforcedDispenserBlock extends DispenserBlock implements IReinforcedBlock, SimpleWaterloggedBlock, IDisguisable, BlockPickInteractionAware {
+public class ReinforcedDispenserBlock extends DispenserBlock implements IReinforcedBlock, SimpleWaterloggedBlock, IDisguisable, BlockPickInteractionAware, IOverlayDisplay {
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	private final float destroyTimeForOwner;
 
@@ -186,5 +187,15 @@ public class ReinforcedDispenserBlock extends DispenserBlock implements IReinfor
 	protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(WATERLOGGED);
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos).getItem() == asItem();
 	}
 }

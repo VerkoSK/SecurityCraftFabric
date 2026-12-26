@@ -1,7 +1,6 @@
 package net.geforcemods.securitycraft.util;
 
-import net.geforcemods.securitycraft.blockentities.ReinforcedHopperBlockEntity;
-import net.geforcemods.securitycraft.blockentities.ReinforcedDispenserBlockEntity;
+import net.geforcemods.securitycraft.blockentities.DisguisableBlockEntity;
 import net.geforcemods.securitycraft.SecurityCraftClient;
 import java.util.Collections;
 import java.util.Map;
@@ -42,8 +41,10 @@ public class DisguiseUpdates {
 		set(level, pos, light);
 
 		//disguisable block entities take care of this themselves
-		if (level.isClientSide && (be instanceof ReinforcedDispenserBlockEntity || be instanceof ReinforcedHopperBlockEntity))
-			SecurityCraftClient.putDisguisedRenderDelegate(be, IDisguisable.getDisguisedBlockState(be).orElse(null));
+		if (level.isClientSide && !(be instanceof DisguisableBlockEntity)) {
+			SecurityCraftClient.removeDisguisedRenderDelegate(be);
+			IDisguisable.getShownState(be).ifPresent(shownState -> SecurityCraftClient.putDisguisedRenderDelegate(be, shownState));
+		}
 	}
 
 	public static void remove(BlockEntity be) {

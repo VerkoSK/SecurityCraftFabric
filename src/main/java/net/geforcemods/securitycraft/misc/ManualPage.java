@@ -10,9 +10,11 @@ import net.geforcemods.securitycraft.blocks.reinforced.ReinforcedTrapdoorBlock;
 import net.geforcemods.securitycraft.items.SCManualItem;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -67,13 +69,13 @@ public class ManualPage {
 		add(SCContent.MINE.asItem());
 		add(SCContent.KEYCARD_READER.asItem());
 		add(SCContent.KEYCARD_LOCK.asItem());
-		add(SCContent.KEYCARD_LV1);
 		add(SCContent.KEYCARD_HOLDER);
 		add(SCContent.CAMERA_MONITOR);
 		add(SCContent.FAKE_LAVA_BUCKET, "", true);
 		add(SCContent.FAKE_WATER_BUCKET, "", true);
 		add(SCContent.KEY_PANEL_ITEM);
 		add(SCContent.LENS);
+		add(SCContent.LIMITED_USE_KEYCARD);
 		add(SCContent.MINE_REMOTE_ACCESS_TOOL);
 		add(SCContent.REMOTE_ACCESS_SENTRY);
 		add(SCContent.RIFT_STABILIZER_ITEM);
@@ -105,6 +107,9 @@ public class ManualPage {
 				SCContent.NETHER_GOLD_MINE, SCContent.QUARTZ_MINE, SCContent.ANCIENT_DEBRIS_MINE, SCContent.GILDED_BLACKSTONE_MINE,
 				SCContent.SUSPICIOUS_SAND_MINE, SCContent.SUSPICIOUS_GRAVEL_MINE));
 		addGroup(PageGroup.FURNACE_MINES, List.of(SCContent.FURNACE_MINE, SCContent.SMOKER_MINE, SCContent.BLAST_FURNACE_MINE));
+		addGroupItems(PageGroup.KEYCARDS, List.of(SCContent.KEYCARD_LV1, SCContent.KEYCARD_LV2, SCContent.KEYCARD_LV3, SCContent.KEYCARD_LV4, SCContent.KEYCARD_LV5));
+		addGroupItems(PageGroup.SECRET_SIGNS, SCContent.SECRET_SIGN_ITEMS.stream().map(ItemLike::asItem).filter(item -> !(item instanceof HangingSignItem)).toList());
+		addGroupItems(PageGroup.SECRET_HANGING_SIGNS, SCContent.SECRET_SIGN_ITEMS.stream().map(ItemLike::asItem).filter(HangingSignItem.class::isInstance).toList());
 
 		//the universal block reinforcer's 3 levels
 		addGroupItems(PageGroup.BLOCK_REINFORCERS, List.of(SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL1, SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL2, SCContent.UNIVERSAL_BLOCK_REINFORCER_LVL3));

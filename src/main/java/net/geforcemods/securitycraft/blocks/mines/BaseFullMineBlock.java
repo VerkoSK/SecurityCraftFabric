@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks.mines;
 
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IOwnable;
@@ -26,11 +27,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A mine disguised as a full vanilla block. 1:1 with the upstream {@code blocks.mines.BaseFullMineBlock}, minus the
- * Jade/WAILA {@code IOverlayDisplay} implementation (which has no Fabric counterpart in this port), and with
+ * A mine disguised as a full vanilla block. 1:1 with the upstream {@code blocks.mines.BaseFullMineBlock}, with
  * {@code onDestroyedByPlayer}/the 5-arg {@code getCloneItemStack} expressed through their vanilla equivalents.
  */
-public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
+public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine, IOverlayDisplay {
 	private final Block blockDisguisedAs;
 
 	public BaseFullMineBlock(BlockBehaviour.Properties properties, Block disguisedBlock) {
@@ -157,5 +157,15 @@ public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 
 	public Block getBlockDisguisedAs() {
 		return blockDisguisedAs;
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return new ItemStack(blockDisguisedAs);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return false;
 	}
 }

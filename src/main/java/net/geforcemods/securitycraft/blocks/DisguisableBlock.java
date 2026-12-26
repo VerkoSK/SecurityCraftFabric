@@ -1,5 +1,7 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.minecraft.world.level.Level;
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
@@ -26,7 +28,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class DisguisableBlock extends OwnableBlock implements SimpleWaterloggedBlock, IDisguisable, BlockPickInteractionAware {
+public abstract class DisguisableBlock extends OwnableBlock implements SimpleWaterloggedBlock, IDisguisable, BlockPickInteractionAware, IOverlayDisplay {
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
 	protected DisguisableBlock(BlockBehaviour.Properties properties) {
@@ -193,5 +195,15 @@ public abstract class DisguisableBlock extends OwnableBlock implements SimpleWat
 	@Override
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
 		return new ItemStack(this);
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos).getItem() == asItem();
 	}
 }
