@@ -14,13 +14,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import com.mojang.blaze3d.vertex.Tesselator;
+
 import net.fabricmc.loader.api.FabricLoader;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.geforcemods.securitycraft.api.ICustomizable;
 import net.geforcemods.securitycraft.api.IExplosive;
+import net.geforcemods.securitycraft.api.ILockable;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
+import net.geforcemods.securitycraft.api.IViewActivated;
 import net.geforcemods.securitycraft.api.Option;
 import net.geforcemods.securitycraft.api.PasscodeProtected;
 import net.geforcemods.securitycraft.items.SCManualItem;
@@ -31,12 +35,12 @@ import net.geforcemods.securitycraft.misc.SCManualPage;
 import net.geforcemods.securitycraft.misc.StillValid;
 import net.geforcemods.securitycraft.screen.components.HoverChecker;
 import net.geforcemods.securitycraft.screen.components.IngredientDisplay;
+import net.geforcemods.securitycraft.screen.components.ScrollPanel;
 import net.geforcemods.securitycraft.screen.components.TextHoverChecker;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -53,7 +57,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -66,25 +69,31 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 /**
- * The SecurityCraft Manual's screen. 1:1 with upstream's screen of the same name, with the following Fabric/port
- * adjustments:
- * <ul>
- * <li>Forge's {@code ScrollPanel} does not exist here, so the patron list draws its own scrollable text list on a
- * plain {@link AbstractWidget} instead.
- * <li>{@code FMLEnvironment.production} is replaced with {@code !FabricLoader.getInstance().isDevelopmentEnvironment()}.
- * <li>The lens custom-color exclusion in the shaped-recipe search is dropped: this port's {@code SCContent.LENS} is a
- * plain {@link Item} with no dye-coloring feature yet (see the V0.5 lens-coloring backlog item), so there is nothing
- * to exclude.
- * <li>The view-activated and lockable feature icons are dropped: this port has no {@code IViewActivated} or
- * {@code ILockable} API, so those icons could never light up.
- * </ul>
+ * The SecurityCraft Manual's screen.
  */
 public class SCManualScreen extends Screen implements StillValid {
 	private static final ResourceLocation PAGE = SCContent.id("textures/gui/info_book_texture.png");
 	private static final ResourceLocation PAGE_WITH_SCROLL = SCContent.id("textures/gui/info_book_texture_special.png"); //for items without a recipe
 	private static final ResourceLocation TITLE_PAGE = SCContent.id("textures/gui/info_book_title_page.png");
-	private static final ResourceLocation ICONS = SCContent.id("textures/gui/info_book_icons.png");
 	private static final ResourceLocation VANILLA_BOOK = new ResourceLocation("textures/gui/book.png");
+	private static final ResourceLocation OWNABLE_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/ownable.png");
+	private static final ResourceLocation OWNABLE_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/ownable_highlighted.png");
+	private static final ResourceLocation PASSCODE_PROTECTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/passcode_protected.png");
+	private static final ResourceLocation PASSCODE_PROTECTED_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/passcode_protected_highlighted.png");
+	private static final ResourceLocation VIEW_ACTIVATED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/view_activated.png");
+	private static final ResourceLocation VIEW_ACTIVATED_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/view_activated_highlighted.png");
+	private static final ResourceLocation EXPLOSIVE_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/explosive.png");
+	private static final ResourceLocation EXPLOSIVE_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/explosive_highlighted.png");
+	private static final ResourceLocation HAS_OPTIONS_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/has_options.png");
+	private static final ResourceLocation HAS_OPTIONS_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/has_options_highlighted.png");
+	private static final ResourceLocation HAS_MODULES_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/has_modules.png");
+	private static final ResourceLocation HAS_MODULES_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/has_modules_highlighted.png");
+	private static final ResourceLocation LOCKABLE_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/lockable.png");
+	private static final ResourceLocation LOCKABLE_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/lockable_highlighted.png");
+	private static final ResourceLocation CUSTOMIZABLE_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/customizable.png");
+	private static final ResourceLocation CUSTOMIZABLE_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/customizable_highlighted.png");
+	private static final ResourceLocation LINK_OUT_HIGHLIGHTED_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/link_out_highlighted.png");
+	private static final ResourceLocation LINK_OUT_SPRITE = SCContent.id("textures/gui/sprites/sc_manual/link_out.png");
 	private static final int SUBPAGE_LENGTH = 1285;
 	/** The Fabric port's own title page. It is the first page of the book; {@link #ORIGINAL_TITLE_PAGE} is the last. */
 	private static final int PORT_TITLE_PAGE = -2;
@@ -111,7 +120,7 @@ public class SCManualScreen extends Screen implements StillValid {
 	private Button githubLinkButton;
 	private Button nextSubpage;
 	private Button previousSubpage;
-	private boolean explosive, ownable, passcodeProtected, customizable, moduleInventory;
+	private boolean explosive, ownable, passcodeProtected, viewActivated, hasOptions, lockable, hasModules;
 	private IngredientDisplay pageIcon;
 	private Component pageTitle, designedBy;
 
@@ -131,10 +140,9 @@ public class SCManualScreen extends Screen implements StillValid {
 		startX = (width - 256) / 2;
 		patreonLinkButton = addRenderableWidget(new HyperlinkButton(startX + 225, 143, 16, 16, Component.empty(), b -> handleComponentClicked(Style.EMPTY.withClickEvent(new ClickEvent(Action.OPEN_URL, "https://www.patreon.com/Geforce")))));
 		githubLinkButton = addRenderableWidget(new HyperlinkButton(startX + 225, 143, 16, 16, Component.empty(), b -> handleComponentClicked(Style.EMPTY.withClickEvent(new ClickEvent(Action.OPEN_URL, SecurityCraft.PORT_REPO)))));
-		githubLinkButton.visible = currentPage == PORT_TITLE_PAGE;
 		patreonLinkButton.visible = currentPage == ORIGINAL_TITLE_PAGE;
 		githubLinkButton.visible = currentPage == PORT_TITLE_PAGE;
-		patronList = addRenderableWidget(new PatronList(112, 90, 90, startX + 130));
+		patronList = addRenderableWidget(new PatronList(minecraft, 112, 90, 50, startX + 130));
 		patronList.fetchPatrons();
 		previousSubpage = addRenderableWidget(new ChangePageButton(startX + 155, startY + 95, false, b -> previousSubpage()));
 		nextSubpage = addRenderableWidget(new ChangePageButton(startX + 180, startY + 95, true, b -> nextSubpage()));
@@ -178,24 +186,14 @@ public class SCManualScreen extends Screen implements StillValid {
 			guiGraphics.drawString(font, pageTitle, startX + 39, 27, 0, false);
 			guiGraphics.drawWordWrap(font, subpages.get(currentSubpage), startX + 18, 45, 225, 0);
 			guiGraphics.drawString(font, pageNumberText, startX + 240 - font.width(pageNumberText), 182, 0x8E8270, false);
-
-			if (ownable)
-				guiGraphics.blit(ICONS, startX + 29, 118, 1, 1, 16, 16);
-
-			if (passcodeProtected)
-				guiGraphics.blit(ICONS, startX + 55, 118, 18, 1, 17, 16);
-
-			if (explosive)
-				guiGraphics.blit(ICONS, startX + 107, 117, 54, 1, 18, 18);
-
-			if (customizable)
-				guiGraphics.blit(ICONS, startX + 136, 118, 88, 1, 16, 16);
-
-			if (moduleInventory)
-				guiGraphics.blit(ICONS, startX + 163, 118, 105, 1, 16, 16);
-
-			if (customizable || moduleInventory)
-				guiGraphics.blit(ICONS, startX + 213, 118, 72, 1, 16, 16);
+			guiGraphics.blit(ownable ? OWNABLE_HIGHLIGHTED_SPRITE : OWNABLE_SPRITE, startX + 29, 118, 0, 0, 16, 16, 16, 16);
+			guiGraphics.blit(passcodeProtected ? PASSCODE_PROTECTED_HIGHLIGHTED_SPRITE : PASSCODE_PROTECTED_SPRITE, startX + 56, 118, 0, 0, 16, 16, 16, 16);
+			guiGraphics.blit(viewActivated ? VIEW_ACTIVATED_HIGHLIGHTED_SPRITE : VIEW_ACTIVATED_SPRITE, startX + 82, 118, 0, 0, 16, 16, 16, 16);
+			guiGraphics.blit(explosive ? EXPLOSIVE_HIGHLIGHTED_SPRITE : EXPLOSIVE_SPRITE, startX + 107, 116, 0, 0, 18, 18, 18, 18);
+			guiGraphics.blit(hasOptions ? HAS_OPTIONS_HIGHLIGHTED_SPRITE : HAS_OPTIONS_SPRITE, startX + 136, 118, 0, 0, 16, 16, 16, 16);
+			guiGraphics.blit(hasModules ? HAS_MODULES_HIGHLIGHTED_SPRITE : HAS_MODULES_SPRITE, startX + 163, 118, 0, 0, 16, 16, 16, 16);
+			guiGraphics.blit(lockable ? LOCKABLE_HIGHLIGHTED_SPRITE : LOCKABLE_SPRITE, startX + 189, 118, 0, 0, 16, 16, 16, 16);
+			guiGraphics.blit(hasOptions || hasModules ? CUSTOMIZABLE_HIGHLIGHTED_SPRITE : CUSTOMIZABLE_SPRITE, startX + 213, 117, 0, 0, 16, 16, 16, 16);
 
 			for (int i = 0; i < hoverCheckers.size(); i++) {
 				HoverChecker chc = hoverCheckers.get(i);
@@ -414,7 +412,7 @@ public class SCManualScreen extends Screen implements StillValid {
 				if (object instanceof ShapedRecipe shapedRecipe) {
 					ItemStack resultItem = shapedRecipe.getResultItem(registryAccess);
 
-					if (resultItem.is(item)) {
+					if (resultItem.is(item) && !(resultItem.is(SCContent.LENS) && Utils.hasLensColor(resultItem))) {
 						NonNullList<Ingredient> ingredients = shapedRecipe.getIngredients();
 						NonNullList<Ingredient> recipeItems = NonNullList.<Ingredient>withSize(9, Ingredient.EMPTY);
 
@@ -508,7 +506,7 @@ public class SCManualScreen extends Screen implements StillValid {
 
 			hoverCheckers.add(new TextHoverChecker(144, 144 + (2 * 20) + 16, startX + 100, (startX + 100) + (2 * 20) + 16, Utils.localize("gui.securitycraft:scManual.recipe." + name)));
 		}
-		else if (pageGroup == PageGroup.REINFORCED) {
+		else if (pageGroup == PageGroup.REINFORCED || item == SCContent.REINFORCED_BY_NAME.get("reinforced_hopper").asItem()) {
 			recipe = null;
 			hoverCheckers.add(new TextHoverChecker(144, 144 + (2 * 20) + 16, startX + 100, (startX + 100) + (2 * 20) + 16, Utils.localize("gui.securitycraft:scManual.recipe.reinforced")));
 		}
@@ -545,6 +543,8 @@ public class SCManualScreen extends Screen implements StillValid {
 		if (inWorldObject != null) {
 			ownable = inWorldObject instanceof IOwnable;
 			passcodeProtected = inWorldObject instanceof PasscodeProtected;
+			viewActivated = inWorldObject instanceof IViewActivated;
+			lockable = inWorldObject instanceof ILockable;
 
 			if (ownable)
 				hoverCheckers.add(new TextHoverChecker(118, 118 + 16, startX + 29, (startX + 29) + 16, Utils.localize("gui.securitycraft:scManual.ownableBlock")));
@@ -552,13 +552,16 @@ public class SCManualScreen extends Screen implements StillValid {
 			if (passcodeProtected)
 				hoverCheckers.add(new TextHoverChecker(118, 118 + 16, startX + 55, (startX + 55) + 16, Utils.localize("gui.securitycraft:scManual.passcodeProtectedBlock")));
 
+			if (viewActivated)
+				hoverCheckers.add(new TextHoverChecker(118, 118 + 16, startX + 81, (startX + 81) + 16, Utils.localize("gui.securitycraft:scManual.viewActivatedBlock")));
+
 			if (inWorldObject instanceof ICustomizable customizableObj) {
 				Option<?>[] options = customizableObj.customOptions();
 
 				if (options.length > 0) {
 					List<Component> display = new ArrayList<>();
 
-					customizable = true;
+					hasOptions = true;
 					display.add(Utils.localize("gui.securitycraft:scManual.options"));
 					display.add(Component.literal("---"));
 
@@ -575,7 +578,7 @@ public class SCManualScreen extends Screen implements StillValid {
 			if (inWorldObject instanceof IModuleInventory moduleInv && moduleInv.acceptedModules() != null && moduleInv.acceptedModules().length > 0) {
 				List<Component> display = new ArrayList<>();
 
-				moduleInventory = true;
+				hasModules = true;
 				display.add(Utils.localize("gui.securitycraft:scManual.modules"));
 				display.add(Component.literal("---"));
 
@@ -588,7 +591,10 @@ public class SCManualScreen extends Screen implements StillValid {
 				hoverCheckers.add(new TextHoverChecker(118, 118 + 16, startX + 163, (startX + 163) + 16, display));
 			}
 
-			if (customizable || moduleInventory)
+			if (lockable)
+				hoverCheckers.add(new TextHoverChecker(118, 118 + 16, startX + 189, startX + 189 + 16, Utils.localize("gui.securitycraft:scManual.lockable")));
+
+			if (hasOptions || hasModules)
 				hoverCheckers.add(new TextHoverChecker(118, 118 + 16, startX + 213, (startX + 213) + 16, Utils.localize("gui.securitycraft:scManual.customizableBlock")));
 		}
 
@@ -620,13 +626,15 @@ public class SCManualScreen extends Screen implements StillValid {
 		explosive = false;
 		ownable = false;
 		passcodeProtected = false;
-		customizable = false;
-		moduleInventory = false;
+		viewActivated = false;
+		hasOptions = false;
+		lockable = false;
+		hasModules = false;
 	}
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		if (patronList != null)
+		if (patronList != null && currentPage == ORIGINAL_TITLE_PAGE)
 			patronList.mouseClicked(mouseX, mouseY, button);
 
 		return super.mouseClicked(mouseX, mouseY, button);
@@ -634,19 +642,15 @@ public class SCManualScreen extends Screen implements StillValid {
 
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
-		if (patronList != null)
+		if (patronList != null && currentPage == ORIGINAL_TITLE_PAGE)
 			patronList.mouseReleased(mouseX, mouseY, button);
 
 		return super.mouseReleased(mouseX, mouseY, button);
 	}
 
-	/**
-	 * Fabric stand-in for upstream's {@code ScrollPanel}-based patron list: Forge's {@code ScrollPanel} has no Fabric
-	 * equivalent, so this draws its own scissored, scrollable text list on top of a plain {@link AbstractWidget}.
-	 */
-	class PatronList extends AbstractWidget {
+	class PatronList extends ScrollPanel {
 		private final String patronListLink = FabricLoader.getInstance().isDevelopmentEnvironment() ? "https://gist.githubusercontent.com/bl4ckscor3/3196e6740774e386871a74a9606eaa61/raw" : "https://gist.githubusercontent.com/bl4ckscor3/bdda6596012b1206816db034350b5717/raw";
-		private static final int ROW_HEIGHT = 12;
+		private static final int SLOT_HEIGHT = 12;
 		private final ExecutorService executor = Executors.newSingleThreadExecutor();
 		private Future<List<String>> patronRequestFuture;
 		private List<String> patrons = new ArrayList<>();
@@ -656,87 +660,112 @@ public class SCManualScreen extends Screen implements StillValid {
 		private final List<FormattedCharSequence> fetchErrorLines;
 		private final List<FormattedCharSequence> noPatronsLines;
 		private final Component loadingText = Utils.localize("gui.securitycraft:scManual.patreon.loading");
-		private double scrollDistance;
 
-		public PatronList(int width, int height, int top, int left) {
-			super(left, top, width, height, Component.empty());
+		public PatronList(Minecraft client, int width, int height, int top, int left) {
+			super(client, width, height, top, left, 4, 6, 0, 0, 0xFF8E8270, 0xFF807055, 0xFFD1BFA1);
 			fetchErrorLines = font.split(Utils.localize("gui.securitycraft:scManual.patreon.error"), width);
-			noPatronsLines = font.split(Component.translatable("advancements.empty"), width - 10);
+			noPatronsLines = font.split(Utils.localize("advancements.empty"), width - 10);
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-			if (currentPage != -1)
-				return;
+		protected int getContentHeight() {
+			int height = patrons.size() * (font.lineHeight + 3);
 
-			if (patronsAvailable) {
-				if (patrons.isEmpty()) {
-					for (int i = 0; i < noPatronsLines.size(); i++) {
-						FormattedCharSequence line = noPatronsLines.get(i);
+			if (height < bottom - top - 4)
+				height = bottom - top - 4;
 
-						guiGraphics.drawString(font, line, getX() + width / 2 - font.width(line) / 2, getY() + 30 + i * 10, 0xFF333333, false);
+			return height;
+		}
+
+		@Override
+		public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+			if (currentPage == ORIGINAL_TITLE_PAGE) {
+				if (patronsAvailable) {
+					super.render(guiGraphics, mouseX, mouseY, partialTicks);
+
+					//draw tooltip for long patron names
+					int mouseListY = (int) (mouseY - top + scrollDistance - border);
+					int slotIndex = mouseListY / SLOT_HEIGHT;
+
+					if (mouseX >= left && mouseX < right - 6 && slotIndex >= 0 && mouseListY >= 0 && slotIndex < patrons.size() && mouseY >= top && mouseY <= bottom) {
+						String patron = patrons.get(slotIndex);
+						int length = font.width(patron);
+						int baseY = top + border - (int) scrollDistance;
+
+						if (length >= width - 6) //6 = barWidth
+							guiGraphics.renderTooltip(font, List.of(Component.literal(patron)), Optional.empty(), left - 10, baseY + (SLOT_HEIGHT * slotIndex + SLOT_HEIGHT));
 					}
 
-					return;
+					if (patrons.isEmpty()) {
+						for (int i = 0; i < noPatronsLines.size(); i++) {
+							FormattedCharSequence line = noPatronsLines.get(i);
+
+							guiGraphics.drawString(font, line, left + width / 2 - font.width(line) / 2, top + 30 + i * 10, 0xFF333333, false);
+						}
+					}
 				}
+				else if (error) {
+					for (int i = 0; i < fetchErrorLines.size(); i++) {
+						FormattedCharSequence line = fetchErrorLines.get(i);
 
-				int maxScroll = Math.max(0, patrons.size() * ROW_HEIGHT - height);
-
-				scrollDistance = Mth.clamp(scrollDistance, 0, maxScroll);
-				guiGraphics.enableScissor(getX(), getY(), getX() + width, getY() + height);
-
-				for (int i = 0; i < patrons.size(); i++) {
-					String patron = patrons.get(i);
-					int rowTop = getY() + i * ROW_HEIGHT - (int) scrollDistance;
-
-					if (rowTop + ROW_HEIGHT < getY() || rowTop > getY() + height)
-						continue;
-
-					guiGraphics.drawString(font, patron, getX() + 2, rowTop + 2, 0, false);
-
-					if (mouseX >= getX() && mouseX < getX() + width - 6 && mouseY >= rowTop && mouseY < rowTop + ROW_HEIGHT && font.width(patron) >= width - 6)
-						guiGraphics.renderTooltip(font, List.of(Component.literal(patron)), Optional.empty(), mouseX, rowTop);
+						guiGraphics.drawString(font, line, left + width / 2 - font.width(line) / 2, top + 30 + i * 10, 0xFFB00101, false);
+					}
 				}
-
-				guiGraphics.disableScissor();
+				else if (patronRequestFuture != null && patronRequestFuture.isDone()) {
+					try {
+						patrons = patronRequestFuture.get();
+						executor.shutdown();
+						patronsAvailable = true;
+					}
+					catch (InterruptedException | ExecutionException e) {
+						error = true;
+					}
+				}
+				else
+					guiGraphics.drawString(font, loadingText, left + width / 2 - font.width(loadingText) / 2, top + 30, 0, false);
 			}
-			else if (error) {
-				for (int i = 0; i < fetchErrorLines.size(); i++) {
-					FormattedCharSequence line = fetchErrorLines.get(i);
-
-					guiGraphics.drawString(font, line, getX() + width / 2 - font.width(line) / 2, getY() + 30 + i * 10, 0xFFB00101, false);
-				}
-			}
-			else if (patronRequestFuture != null && patronRequestFuture.isDone()) {
-				try {
-					patrons = patronRequestFuture.get();
-					executor.shutdown();
-					patronsAvailable = true;
-				}
-				catch (InterruptedException | ExecutionException e) {
-					error = true;
-				}
-			}
-			else
-				guiGraphics.drawString(font, loadingText, getX() + width / 2 - font.width(loadingText) / 2, getY() + 30, 0, false);
 		}
 
 		@Override
-		public boolean mouseScrolled(double mouseX, double mouseY, double scroll) {
-			scrollDistance -= scroll * ROW_HEIGHT;
-			return true;
+		protected void drawPanel(GuiGraphics guiGraphics, int entryRight, int relativeY, Tesselator tesselator, int mouseX, int mouseY) {
+			//draw entry strings
+			for (int i = 0; i < patrons.size(); i++) {
+				String patron = patrons.get(i);
+
+				if (patron != null && !patron.isEmpty())
+					guiGraphics.drawString(font, patron, left + 2, relativeY + (SLOT_HEIGHT * i), 0, false);
+			}
 		}
 
 		@Override
-		protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
+		public boolean mouseClicked(double mouseX, double mouseY, int button) {
+			if (currentPage != ORIGINAL_TITLE_PAGE)
+				return false;
+
+			return super.mouseClicked(mouseX, mouseY, button);
+		}
+
+		@Override
+		public boolean mouseReleased(double mouseX, double mouseY, int button) {
+			if (currentPage != ORIGINAL_TITLE_PAGE)
+				return false;
+
+			return super.mouseReleased(mouseX, mouseY, button);
+		}
+
+		@Override
+		public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+			if (currentPage != ORIGINAL_TITLE_PAGE)
+				return false;
+
+			return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+		}
 
 		public void fetchPatrons() {
 			if (!patronsRequested) {
 				//create thread to fetch patrons. without this, and for example if the player has no internet connection, the game will hang
 				patronRequestFuture = executor.submit(() -> {
 					try {
-						//a plain URL#openStream sends no user agent and waits forever on a stalled connection, which is
-						//what left the list stuck on "loading" instead of ever showing the patrons or the error
 						HttpURLConnection connection = (HttpURLConnection) URI.create(patronListLink).toURL().openConnection();
 
 						connection.setRequestProperty("User-Agent", "SecurityCraft-Fabric");
@@ -757,6 +786,14 @@ public class SCManualScreen extends Screen implements StillValid {
 				patronsRequested = true;
 			}
 		}
+
+		@Override
+		public NarrationPriority narrationPriority() {
+			return NarrationPriority.NONE;
+		}
+
+		@Override
+		public void updateNarration(NarrationElementOutput narrationElementOutput) {}
 	}
 
 	static class ChangePageButton extends Button {
@@ -784,7 +821,7 @@ public class SCManualScreen extends Screen implements StillValid {
 		@Override
 		public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
 			isHovered = mouseX >= getX() && mouseY >= getY() && mouseX < getX() + width && mouseY < getY() + height;
-			guiGraphics.blit(ICONS, getX(), getY(), isHoveredOrFocused() ? 138 : 122, 1, 16, 16);
+			guiGraphics.blit(isHoveredOrFocused() ? LINK_OUT_HIGHLIGHTED_SPRITE : LINK_OUT_SPRITE, getX(), getY(), 0, 0, 16, 16, 16, 16);
 		}
 	}
 

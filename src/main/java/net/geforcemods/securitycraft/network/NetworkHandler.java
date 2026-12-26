@@ -162,20 +162,26 @@ public final class NetworkHandler {
 	private static void handleSyncKeycardSettings(ServerPlayer player, SyncKeycardSettingsPayload payload) {
 		ServerLevel level = player.serverLevel();
 
-		if (player.isSpectator() || !inReach(player, payload.pos()) || !(level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.KeycardReaderBlockEntity be) || !be.isOwnedBy(player))
+		if (player.isSpectator() || !inReach(player, payload.pos()) || !(level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.KeycardReaderBlockEntity be))
 			return;
 
-		be.setAcceptedLevels(payload.acceptedLevels());
-		be.setSignature(payload.signature());
+		boolean isOwner = be.isOwnedBy(player);
 
-		if (payload.link() && player.containerMenu instanceof net.geforcemods.securitycraft.inventory.KeycardReaderMenu openMenu && openMenu.be == be)
-			openMenu.link(payload.usableBy());
+		if (isOwner || be.isAllowed(player)) {
+			if (isOwner) {
+				be.setAcceptedLevels(payload.acceptedLevels());
+				be.setSignature(payload.signature());
+			}
+
+			if (payload.link() && player.containerMenu instanceof net.geforcemods.securitycraft.inventory.KeycardReaderMenu openMenu && openMenu.be == be)
+				openMenu.link(payload.usableBy());
+		}
 	}
 
 	private static void handleSetKeycardUses(ServerPlayer player, SetKeycardUsesPayload payload) {
 		ServerLevel level = player.serverLevel();
 
-		if (player.isSpectator() || !inReach(player, payload.pos()) || !(level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.KeycardReaderBlockEntity be) || !be.isOwnedBy(player) || !(player.containerMenu instanceof net.geforcemods.securitycraft.inventory.KeycardReaderMenu menu) || menu.be != be)
+		if (player.isSpectator() || !inReach(player, payload.pos()) || !(level.getBlockEntity(payload.pos()) instanceof net.geforcemods.securitycraft.blockentities.KeycardReaderBlockEntity be) || !(be.isOwnedBy(player) || be.isAllowed(player)) || !(player.containerMenu instanceof net.geforcemods.securitycraft.inventory.KeycardReaderMenu menu) || menu.be != be)
 			return;
 
 		menu.setKeycardUsesLeft(Math.max(0, payload.usesLeft()));
@@ -303,10 +309,9 @@ public final class NetworkHandler {
 			if (payload.soundLength() != be.getSoundLength())
 				be.setSoundLength(payload.soundLength());
 
-			level.sendBlockUpdated(payload.pos(), be.getBlockState(), be.getBlockState(), 3);
+			level.sendBlockUpdated(payload.pos(), be.getBlockState(), be.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
 		}
 	}
-
 	public static void openAlarmScreen(ServerPlayer player, BlockPos pos) {
 		ServerPlayNetworking.send(player, OpenAlarmScreenPayload.CHANNEL, new OpenAlarmScreenPayload(pos).write());
 	}
@@ -382,6 +387,10 @@ public final class NetworkHandler {
 		level.sendBlockUpdated(payload.pos(), state, state, 2);
 	}
 
+	public static void openKeyChangerScreen(ServerPlayer player, BlockPos pos) {
+		ServerPlayNetworking.send(player, OpenKeyChangerScreenPayload.CHANNEL, new OpenKeyChangerScreenPayload(pos).write());
+	}
+
 	public static void openKeypadScreen(ServerPlayer player, BlockPos pos, boolean setup, String ownerName) {
 		ServerPlayNetworking.send(player, OpenKeypadScreenPayload.CHANNEL, new OpenKeypadScreenPayload(pos, setup, ownerName).write());
 	}
@@ -392,9 +401,12 @@ public final class NetworkHandler {
 
 		net.geforcemods.securitycraft.api.PasscodeProtected keypad = resolvePasscodeProtected(player, payload.pos());
 
-		if (keypad != null && keypad.getOwner().isOwner(player)) {
+		if (!player.isSpectator() && keypad != null && (keypad instanceof net.geforcemods.securitycraft.api.IOwnable ownable ? ownable.isOwnedBy(player) : keypad.getOwner().isOwner(player))) {
 			keypad.setPasscode(payload.passcode());
-			player.displayClientMessage(Component.translatable("messages.securitycraft:passcode.set"), true);
+
+			//the passcode entry screen opens after every (re)set of a passcode, except for a blocked chest
+			if (!(keypad instanceof net.geforcemods.securitycraft.blockentities.KeypadChestBlockEntity chest && chest.isBlocked()) && keypad.hasPasscode())
+				openKeypadScreen(player, payload.pos(), false, keypad.getOwner().getName());
 		}
 	}
 
@@ -404,17 +416,45 @@ public final class NetworkHandler {
 
 		net.geforcemods.securitycraft.api.PasscodeProtected keypad = resolvePasscodeProtected(player, payload.pos());
 
-		if (keypad != null && keypad.hasPasscode() && !keypad.isOnCooldown()) {
+		if (keypad != null && keypad.hasPasscode()) {
+			if (net.geforcemods.securitycraft.util.PasscodeUtils.isOnCooldown(player)) {
+				PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Component.translatable("messages.securitycraft:passcodeProtected.onCooldown"), ChatFormatting.RED);
+
+				if (net.geforcemods.securitycraft.ConfigHandler.passcodeSpamLogWarningEnabled)
+					net.geforcemods.securitycraft.SecurityCraft.LOGGER.warn(formatForPasscodeProtected(net.geforcemods.securitycraft.ConfigHandler.passcodeSpamLogWarning, player, payload.pos(), keypad));
+
+				return;
+			}
+
+			if (keypad.isOnCooldown())
+				return;
+
+			net.geforcemods.securitycraft.util.PasscodeUtils.setOnCooldown(player);
+
 			if (keypad.checkPasscode(payload.passcode())) {
 				player.closeContainer();
-				keypad.activate((ServerLevel) player.level());
-				player.displayClientMessage(Component.translatable("messages.securitycraft:passcode.correct"), true);
+				keypad.activate((ServerLevel) player.level(), player);
 			}
-			else {
+			else
 				keypad.onIncorrectPasscodeEntered(player);
-				player.displayClientMessage(Component.translatable("messages.securitycraft:passcode.incorrect"), true);
-			}
 		}
+	}
+
+	private static String formatForPasscodeProtected(String logMessage, ServerPlayer player, BlockPos fallbackPos, net.geforcemods.securitycraft.api.PasscodeProtected passcodeProtected) {
+		ServerLevel level = player.serverLevel();
+		BlockPos pos = BlockPos.ZERO;
+		String name = "undefined";
+
+		if (passcodeProtected instanceof BlockEntity be) {
+			pos = be.getBlockPos();
+			name = level.getBlockState(pos).getBlock().getName().getString();
+		}
+		else if (fallbackPos != null) {
+			pos = fallbackPos;
+			name = level.getBlockState(pos).getBlock().getName().getString();
+		}
+
+		return String.format(logMessage, player.getGameProfile().getName(), name, GlobalPos.of(level.dimension(), pos));
 	}
 
 	/** A real {@link net.geforcemods.securitycraft.api.PasscodeProtected} block entity, or a generic {@link net.geforcemods.securitycraft.misc.ContainerLockData} lock at that position - see {@link net.geforcemods.securitycraft.misc.ContainerLockEnforcement}. */

@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.screen;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -7,15 +8,21 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.blockentities.KeycardReaderBlockEntity;
 import net.geforcemods.securitycraft.inventory.KeycardReaderMenu;
 import net.geforcemods.securitycraft.items.KeycardItem;
+import net.geforcemods.securitycraft.misc.ModuleType;
+import net.geforcemods.securitycraft.misc.SCSounds;
 import net.geforcemods.securitycraft.network.SetKeycardUsesPayload;
 import net.geforcemods.securitycraft.network.SyncKeycardSettingsPayload;
 import net.geforcemods.securitycraft.screen.components.ActiveBasedTextureButton;
+import net.geforcemods.securitycraft.screen.components.TextHoverChecker;
 import net.geforcemods.securitycraft.screen.components.TogglePictureButton;
+import net.geforcemods.securitycraft.util.ClientUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -43,12 +50,15 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 	private static final ResourceLocation RESET_INACTIVE_SPRITE = SCContent.id("textures/gui/sprites/widget/reset_inactive.png");
 	private static final ResourceLocation RETURN_SPRITE = SCContent.id("textures/gui/sprites/widget/return.png");
 	private static final ResourceLocation RETURN_INACTIVE_SPRITE = SCContent.id("textures/gui/sprites/widget/return_inactive.png");
+	private static final ResourceLocation WORLD_SELECTION_ICONS = new ResourceLocation("textures/gui/world_selection.png");
 	private static final Component EQUALS = Component.literal("=");
 	private static final Component GREATER_EQUALS = Component.literal(">=");
 	private static final int MAX_SIGNATURE = 99999;
 	private static final java.util.Random RANDOM = new java.util.Random();
 
 	private final Component signatureText = Utils.localize("gui.securitycraft:keycard_reader.signature");
+	private final Component levelMismatchInfo = Utils.localize("gui.securitycraft:keycard_reader.level_mismatch");
+	private final Component limitedInfo = Utils.localize("tooltip.securitycraft:keycard.limited_info");
 	private final KeycardReaderBlockEntity be;
 	private final boolean isOwner;
 	private final boolean hasSmartModule;
@@ -57,9 +67,11 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 	private boolean isExactLevel = true;
 	private int signature;
 	private int previousSignature;
+	private int signatureTextLength;
 	private int signatureTextStartX;
 	private final TogglePictureButton[] levelBoxes = new TogglePictureButton[5];
 	private EditBox signatureField, usableByField, usesField;
+	private TextHoverChecker usesHoverChecker;
 	private Button minusThree, minusTwo, minusOne, reset, plusOne, plusTwo, plusThree, randomize;
 	private Button linkButton;
 	private ActiveBasedTextureButton setUsesButton;
@@ -69,9 +81,9 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 		super(menu, inv, title);
 		be = menu.be;
 		acceptedLevels = be.getAcceptedLevels().clone();
-		previousSignature = signature = be.getSignature();
+		previousSignature = signature = Mth.clamp(be.getSignature(), 0, MAX_SIGNATURE);
 		isOwner = be.isOwnedBy(inv.player);
-		hasSmartModule = be.isModuleEnabled(net.geforcemods.securitycraft.misc.ModuleType.SMART);
+		hasSmartModule = be.isModuleEnabled(ModuleType.SMART);
 		smartModuleTooltip = Utils.localize(hasSmartModule ? "gui.securitycraft:keycard_reader.smartModule" : "gui.securitycraft:keycard_reader.noSmartModule");
 		imageWidth = 176;
 		imageHeight = 249;
@@ -81,9 +93,12 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 	public void init() {
 		super.init();
 
-		signatureTextStartX = imageWidth / 2 - font.width(signatureText) + 5;
+		signatureTextLength = font.width(signatureText);
+		signatureTextStartX = imageWidth / 2 - signatureTextLength + 5;
 
 		int buttonY = topPos + 35;
+		int activeButtons = 0;
+		int firstActiveButton = -1;
 
 		signatureField = addRenderableWidget(new EditBox(font, leftPos + 96, topPos + 21, 40, 12, Component.empty()));
 		signatureField.setValue(leftPaddedSignature());
@@ -100,6 +115,7 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 		plusTwo = addRenderableWidget(Button.builder(Component.literal("++"), b -> changeSignature(signature + 10)).bounds(leftPos + 110, buttonY, 18, 13).build());
 		plusThree = addRenderableWidget(Button.builder(Component.literal("+++"), b -> changeSignature(signature + 100)).bounds(leftPos + 130, buttonY, 24, 13).build());
 		randomize = addRenderableWidget(new ActiveBasedTextureButton(leftPos + 156, buttonY, 12, 13, RANDOM_SPRITE, RANDOM_INACTIVE_SPRITE, 1, 1, 10, 10, b -> changeSignature(RANDOM.nextInt(MAX_SIGNATURE))));
+		randomize.setTooltip(Tooltip.create(Utils.localize("gui.securitycraft:keycard_reader.randomize_signature")));
 
 		for (Button b : new Button[] {
 				minusThree, minusTwo, minusOne, reset, plusOne, plusTwo, plusThree, randomize
@@ -113,30 +129,72 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 
 			levelBoxes[i] = addRenderableWidget(new TogglePictureButton(leftPos + 100, y, 15, 15, 2, 2, 11, 11, LEVEL_CANCEL_SPRITE, LEVEL_CONFIRM_SPRITE, acceptedLevels[i], selected -> onLevelToggled(index, selected)));
 			levelBoxes[i].active = isOwner;
+
+			if (!hasSmartModule && acceptedLevels[i]) {
+				if (firstActiveButton == -1)
+					firstActiveButton = i;
+
+				activeButtons++;
+			}
 		}
 
 		//only meaningful without a Smart Module: with one, every level toggles independently and there is no mode to pick
 		if (!hasSmartModule) {
+			if (activeButtons == 1)
+				isExactLevel = true;
+			else if (activeButtons == 0) {
+				isExactLevel = true;
+				setLevelState(0, true);
+			}
+			else {
+				boolean active = false;
+
+				isExactLevel = false;
+
+				for (int i = 0; i < 5; i++) {
+					if (i == firstActiveButton)
+						active = true;
+
+					setLevelState(i, active);
+				}
+			}
+
 			Button exactLevelButton = addRenderableWidget(Button.builder(isExactLevel ? EQUALS : GREATER_EQUALS, b -> {
+				boolean change = false;
+
 				isExactLevel = !isExactLevel;
+
+				for (int i = 0; i < 5; i++) {
+					if (change)
+						setLevelState(i, !isExactLevel);
+					else
+						change = acceptedLevels[i];
+				}
+
 				b.setMessage(isExactLevel ? EQUALS : GREATER_EQUALS);
 			}).bounds(leftPos + 135, topPos + 67, 18, 18).build());
 			exactLevelButton.active = isOwner;
 		}
 
 		usableByField = addRenderableWidget(new EditBox(font, leftPos + 8, topPos + 66, 70, 15, Component.empty()));
+		usableByField.setTooltip(Tooltip.create(Utils.localize("gui.securitycraft:keycard_reader.usable_by.tooltip")));
 		usableByField.setHint(Utils.localize("gui.securitycraft:keycard_reader.usable_by.hint"));
 		usableByField.setMaxLength(16);
-		usableByField.setEditable(isOwner);
 
 		linkButton = addRenderableWidget(Button.builder(Utils.localize("gui.securitycraft:keycard_reader.link"), b -> {
+			previousSignature = signature;
+			changeSignature(signature);
 			ClientPlayNetworking.send(SyncKeycardSettingsPayload.CHANNEL, new SyncKeycardSettingsPayload(be.getBlockPos(), acceptedLevels, signature, true, getUsableBy()).write());
+
+			if (menu.keycardSlot.getItem().getHoverName().getString().equalsIgnoreCase("Zelda"))
+				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SCSounds.GET_ITEM.event, 1.0F, 1.25F));
 		}).bounds(leftPos + 8, topPos + 126, 70, 20).build());
 		linkButton.active = false;
 
 		usesField = addRenderableWidget(new EditBox(font, leftPos + 28, topPos + 107, 30, 15, Component.empty()));
 		usesField.setFilter(s -> s.matches("\\d*"));
-		usesField.setMaxLength(4);
+		usesField.setMaxLength(3);
+		usesHoverChecker = new TextHoverChecker(topPos + 107, topPos + 122, leftPos + 28, leftPos + 58, limitedInfo);
 
 		setUsesButton = addRenderableWidget(new ActiveBasedTextureButton(leftPos + 62, topPos + 106, 16, 17, RETURN_SPRITE, RETURN_INACTIVE_SPRITE, 2, 2, 14, 14, b -> {
 			if (!usesField.getValue().isEmpty())
@@ -159,18 +217,9 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 			return;
 		}
 
-		if (isExactLevel) {
-			for (int i = 0; i < 5; i++) {
-				setLevelState(i, i == index);
-			}
+		for (int i = 0; i < 5; i++) {
+			setLevelState(i, isExactLevel ? i == index : i >= index);
 		}
-		else if (selected) {
-			for (int i = index; i < 5; i++) {
-				setLevelState(i, true);
-			}
-		}
-		else
-			setLevelState(index, false);
 	}
 
 	private void setLevelState(int index, boolean active) {
@@ -232,14 +281,17 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 
 		ItemStack stack = menu.keycardSlot.getItem();
 		boolean isEmpty = stack.isEmpty();
-		boolean isLimited = !isEmpty && KeycardItem.isLimited(stack);
+		boolean wasActive = usesField.active;
+		boolean enabled = !isEmpty && KeycardItem.isLimited(stack);
+		int cardSignature = !isEmpty && KeycardItem.isLinked(stack) ? KeycardItem.getSignature(stack) : -1;
+		String cardUsableBy = !isEmpty ? KeycardItem.getUsableBy(stack).orElse("") : "";
 
-		usesField.setEditable(isLimited);
-		usesField.active = isLimited;
+		usesField.setEditable(enabled);
+		usesField.active = enabled;
 
-		if (usesField.active && usesField.getValue().isEmpty())
+		if (!wasActive && enabled)
 			usesField.setValue("" + KeycardItem.getUsesLeft(stack));
-		else if (!usesField.active && !usesField.getValue().isEmpty())
+		else if (wasActive && !enabled)
 			usesField.setValue("");
 
 		if (firstTick) {
@@ -249,27 +301,73 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 			return;
 		}
 
-		linkButton.active = isOwner && !isEmpty;
-		setUsesButton.active = isLimited && !usesField.getValue().isEmpty();
+		setUsesButton.active = enabled && usesField.getValue() != null && !usesField.getValue().isEmpty() && !("" + KeycardItem.getUsesLeft(stack)).equals(usesField.getValue());
+		linkButton.active = !isEmpty && (cardSignature != signature || !cardUsableBy.equals(usableByField.getValue()));
 	}
 
 	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 		super.render(guiGraphics, mouseX, mouseY, partialTicks);
-		net.geforcemods.securitycraft.util.ClientUtils.renderModuleInfo(guiGraphics, font, net.geforcemods.securitycraft.misc.ModuleType.SMART, smartModuleTooltip, hasSmartModule, leftPos + 5, topPos + 5, mouseX, mouseY);
+
+		ItemStack stack = menu.keycardSlot.getItem();
+
+		if (!stack.isEmpty() && stack.getItem() instanceof KeycardItem keycard && !acceptedLevels[keycard.getLevel()]) {
+			int left = leftPos + 18;
+			int top = topPos + 82;
+
+			guiGraphics.blit(WORLD_SELECTION_ICONS, left, top, 24, 24, 96, 32, 32, 32, 256, 256);
+
+			if (mouseX >= left && mouseX <= left + 12 && mouseY >= top && mouseY <= top + 22)
+				guiGraphics.renderComponentTooltip(font, Arrays.asList(levelMismatchInfo), mouseX, mouseY);
+		}
+
+		if (!usesField.active && !stack.isEmpty() && usesHoverChecker.checkHover(mouseX, mouseY))
+			guiGraphics.renderComponentTooltip(font, usesHoverChecker.getLines(), mouseX, mouseY);
+
 		renderTooltip(guiGraphics, mouseX, mouseY);
+		ClientUtils.renderModuleInfo(guiGraphics, font, ModuleType.SMART, smartModuleTooltip, hasSmartModule, leftPos + 5, topPos + 5, mouseX, mouseY);
 	}
 
 	@Override
 	protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
+		renderBackground(guiGraphics);
 		guiGraphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+	}
+
+	@Override
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		if (minecraft.player.isSpectator())
+			return false;
+
+		return super.mouseClicked(mouseX, mouseY, button);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+		if (isOwner && mouseX >= leftPos + signatureTextStartX && mouseY >= topPos + 23 && mouseX <= leftPos + signatureTextStartX + signatureTextLength + 42 && mouseY <= topPos + 43)
+			changeSignature(signature + (int) Math.signum(delta));
+
+		return super.mouseScrolled(mouseX, mouseY, delta);
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (usableByField.isFocused()) {
+			if (minecraft.options.keyInventory.matches(keyCode, scanCode) || minecraft.options.keySwapOffhand.matches(keyCode, scanCode) || minecraft.options.keyPickItem.matches(keyCode, scanCode))
+				return false;
+		}
+
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override
 	public void removed() {
 		super.removed();
 
-		if (isOwner)
+		if (isOwner) {
+			be.setAcceptedLevels(acceptedLevels);
+			be.setSignature(signature);
 			ClientPlayNetworking.send(SyncKeycardSettingsPayload.CHANNEL, new SyncKeycardSettingsPayload(be.getBlockPos(), acceptedLevels, signature, false, getUsableBy()).write());
+		}
 	}
 }

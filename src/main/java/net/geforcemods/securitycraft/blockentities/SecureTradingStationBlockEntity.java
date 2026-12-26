@@ -325,7 +325,7 @@ public class SecureTradingStationBlockEntity extends DisguisableBlockEntity impl
 
 	@Override
 	public int[] getSlotsForFace(Direction side) {
-		if (!isModuleEnabled(ModuleType.STORAGE))
+		if (side == null || !isModuleEnabled(ModuleType.STORAGE))
 			return new int[0];
 
 		return switch (side) {

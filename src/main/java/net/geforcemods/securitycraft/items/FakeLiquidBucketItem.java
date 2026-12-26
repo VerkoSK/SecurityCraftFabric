@@ -14,9 +14,8 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.material.Fluid;
 
 /**
- * The bucket for one of the two fake liquids. 1:1 with upstream's item, minus its Forge fluid-capability hook,
- * which has no Fabric counterpart (the Fabric equivalent would be a Transfer API storage; nothing in this port
- * needs one yet).
+ * The bucket for one of the two fake liquids. 1:1 with upstream's item. The fluid storage of the bucket is
+ * provided by the Transfer API itself.
  */
 public class FakeLiquidBucketItem extends BucketItem {
 	public FakeLiquidBucketItem(Supplier<? extends Fluid> supplier, Properties builder) {

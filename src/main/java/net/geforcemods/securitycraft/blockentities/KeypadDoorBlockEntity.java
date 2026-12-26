@@ -63,6 +63,16 @@ public class KeypadDoorBlockEntity extends CustomizableBlockEntity implements Pa
 	}
 
 	@Override
+	public boolean shouldAttemptCodebreak(net.minecraft.world.entity.player.Player player) {
+		if (isDisabled()) {
+			player.displayClientMessage(net.geforcemods.securitycraft.util.Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			return false;
+		}
+
+		return !getBlockState().getValue(net.minecraft.world.level.block.DoorBlock.OPEN) && PasscodeProtected.super.shouldAttemptCodebreak(player);
+	}
+
+	@Override
 	public void startCooldown() {
 		if (!isOnCooldown()) {
 			cooldownEnd = System.currentTimeMillis() + smartModuleCooldown.get() * 50L;

@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blockentities;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.CustomizableBlockEntity;
 import net.geforcemods.securitycraft.api.IViewActivated;
@@ -18,8 +19,10 @@ import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -65,8 +68,14 @@ public class RetinalScannerBlockEntity extends DisguisableBlockEntity implements
 
 	@Override
 	public boolean onEntityViewed(LivingEntity entity, BlockHitResult hitResult) {
-		if (isDisabled())
+		if (isDisabled()) {
+			if (entity instanceof Player player) {
+				player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
+				return true;
+			}
+
 			return false;
+		}
 
 		BlockState state = getBlockState();
 
@@ -79,11 +88,11 @@ public class RetinalScannerBlockEntity extends DisguisableBlockEntity implements
 			return false;
 
 		if (entity instanceof Player player) {
-			Owner viewingPlayer = new Owner(player);
+			Owner viewingPlayer = ConfigHandler.SERVER.trickScannersWithPlayerHeads.get() && player.getItemBySlot(EquipmentSlot.HEAD).getItem() == Items.PLAYER_HEAD ? PlayerUtils.getSkullOwner(player) : new Owner(player);
 
-			if (!isOwnedBy(player) && !isAllowed(viewingPlayer.getName())) {
+			if (!isOwnedBy(viewingPlayer) && !isAllowed(viewingPlayer.getName())) {
 				if (sendMessage.get())
-					PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.RETINAL_SCANNER.getDescriptionId()), Utils.localize("messages.securitycraft:retinalScanner.notOwner", getOwner().getName()), ChatFormatting.RED);
+					PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.RETINAL_SCANNER.getDescriptionId()), Utils.localize("messages.securitycraft:retinalScanner.notOwner", PlayerUtils.getOwnerComponent(getOwner())), ChatFormatting.RED);
 
 				return true;
 			}

@@ -105,10 +105,8 @@ public class KeycardItem extends Item {
 			else
 				list.add(Component.translatable("tooltip.securitycraft:keycard.usable_by", Component.translatable("tooltip.securitycraft:keycard.everyone")).setStyle(Utils.GRAY_STYLE));
 		}
-		else {
-			list.add(Component.translatable("tooltip.securitycraft:keycard.reader_owner", tag.getString("ownerName")).setStyle(Utils.GRAY_STYLE));
+		else
 			list.add(LINK_INFO);
-		}
 
 		if (tag.getBoolean("limited"))
 			list.add(Component.translatable("tooltip.securitycraft:keycard.uses", tag.getInt("uses")).setStyle(Utils.GRAY_STYLE));

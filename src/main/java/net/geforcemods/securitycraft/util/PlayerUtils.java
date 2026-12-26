@@ -138,6 +138,30 @@ public class PlayerUtils {
 		return Component.literal(owner.getName());
 	}
 
+	/** The owner named by the player head worn by the player, or the player themselves if the head names nobody. */
+	public static Owner getSkullOwner(Player player) {
+		ItemStack stack = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+
+		if (stack.getItem() == net.minecraft.world.item.Items.PLAYER_HEAD && stack.hasTag()) {
+			net.minecraft.nbt.CompoundTag stackTag = stack.getTag();
+
+			if (stackTag.contains(net.minecraft.world.item.PlayerHeadItem.TAG_SKULL_OWNER, net.minecraft.nbt.Tag.TAG_STRING))
+				return new Owner(stackTag.getString(net.minecraft.world.item.PlayerHeadItem.TAG_SKULL_OWNER), "ownerUUID");
+			else if (stackTag.contains(net.minecraft.world.item.PlayerHeadItem.TAG_SKULL_OWNER, net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+				com.mojang.authlib.GameProfile profile = net.minecraft.nbt.NbtUtils.readGameProfile(stackTag.getCompound(net.minecraft.world.item.PlayerHeadItem.TAG_SKULL_OWNER));
+
+				if (profile != null) {
+					String name = profile.getName() != null ? profile.getName() : "ownerName";
+					String uuid = profile.getId() != null ? profile.getId().toString() : "ownerUUID";
+
+					return new Owner(name, uuid);
+				}
+			}
+		}
+
+		return new Owner(player);
+	}
+
 	public static ItemStack getItemStackFromAnyHand(Player player, Item item) {
 		if (player.getMainHandItem().is(item))
 			return player.getMainHandItem();
@@ -160,3 +184,4 @@ public class PlayerUtils {
 			return false;
 	}
 }
+

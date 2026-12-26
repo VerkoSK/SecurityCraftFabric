@@ -108,7 +108,8 @@ public class BlockChangeDetectorBlockEntity extends DisguisableBlockEntity imple
 		entries.stream().map(ChangeEntry::save).forEach(entryList::add);
 		tag.putInt("mode", mode.ordinal());
 		tag.put("entries", entryList);
-		tag.put("filter", filter.save(new CompoundTag()));
+		if (!filter.isEmpty())
+			tag.put("filter", filter.save(new CompoundTag()));
 		tag.putBoolean("ShowHighlights", showHighlights);
 		tag.putInt("Color", color);
 	}

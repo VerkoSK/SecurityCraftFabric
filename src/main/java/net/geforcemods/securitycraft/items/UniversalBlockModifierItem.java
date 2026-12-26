@@ -2,6 +2,7 @@ package net.geforcemods.securitycraft.items;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.inventory.CustomizeBlockMenu;
@@ -42,7 +43,7 @@ public class UniversalBlockModifierItem extends Item {
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
 			ItemStack stack = player.getItemInHand(hand);
 
-			if (!(stack.getItem() instanceof UniversalBlockModifierItem modifier))
+			if (player.isSpectator() || !(stack.getItem() instanceof UniversalBlockModifierItem modifier))
 				return InteractionResult.PASS;
 
 			//FAIL on the client makes Fabric swallow the interaction packet, so the server would never run this and
@@ -70,7 +71,10 @@ public class UniversalBlockModifierItem extends Item {
 			return InteractionResult.PASS;
 
 		if (be instanceof IOwnable ownable && !ownable.isOwnedBy(player)) {
-			PlayerUtils.sendMessageToPlayer(player, Utils.localize(getDescriptionId()), Utils.localize("messages.securitycraft:notOwned", PlayerUtils.getOwnerComponent(ownable.getOwner())), ChatFormatting.RED);
+			//telling the player that the block is not theirs would give a disguised block away
+			if (IDisguisable.getShownState(be).filter(shownState -> !(shownState.getBlock() instanceof IDisguisable)).isEmpty())
+				PlayerUtils.sendMessageToPlayer(player, Utils.localize(getDescriptionId()), Utils.localize("messages.securitycraft:notOwned", PlayerUtils.getOwnerComponent(ownable.getOwner())), ChatFormatting.RED);
+
 			return InteractionResult.FAIL;
 		}
 

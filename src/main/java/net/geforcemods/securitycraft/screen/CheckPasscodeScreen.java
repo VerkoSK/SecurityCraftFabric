@@ -7,6 +7,7 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.PasscodeProtected;
 import net.geforcemods.securitycraft.misc.ModuleType;
+import net.geforcemods.securitycraft.misc.StillValid;
 import net.geforcemods.securitycraft.network.CheckPasscodePayload;
 import net.geforcemods.securitycraft.screen.components.CallbackCheckbox;
 import net.minecraft.client.gui.Font;
@@ -19,10 +20,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** The passcode-entry screen: number pad, censored input with a show-passcode toggle, and cooldown UI. 1:1 with upstream CheckPasscodeScreen. */
-public class CheckPasscodeScreen extends Screen {
+public class CheckPasscodeScreen extends Screen implements StillValid {
 	private static final ResourceLocation TEXTURE = SCContent.id("textures/gui/container/check_passcode.png");
 	private static final Component COOLDOWN_TEXT_1 = Component.translatable("gui.securitycraft:passcode.cooldown1");
 	private final char[] allowedChars = {
@@ -31,6 +34,7 @@ public class CheckPasscodeScreen extends Screen {
 	private final int imageWidth = 176;
 	private final int imageHeight = 186;
 	private final BlockPos pos;
+	private BlockEntity be;
 	private int cooldownText1XPos;
 	private int leftPos;
 	private int topPos;
@@ -40,6 +44,15 @@ public class CheckPasscodeScreen extends Screen {
 	public CheckPasscodeScreen(BlockPos pos, Component title) {
 		super(title);
 		this.pos = pos;
+	}
+
+	@Override
+	public boolean stillValid(Player player) {
+		//the block entity of a block that was just converted may arrive after the screen was opened
+		if (be == null && player.level().getBlockEntity(pos) instanceof PasscodeProtected passcodeProtected)
+			be = (BlockEntity) passcodeProtected;
+
+		return be == null || Container.stillValidBlockEntity(be, player);
 	}
 
 	@Override

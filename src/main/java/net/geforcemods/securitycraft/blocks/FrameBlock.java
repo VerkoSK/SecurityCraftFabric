@@ -67,6 +67,14 @@ public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 	}
 
 	@Override
+	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+		if (level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IOwnable ownable && ownable.getOwner().isDefaultOwner())
+			return net.geforcemods.securitycraft.util.OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos, true);
+
+		return super.getDestroyProgress(state, player, level, pos);
+	}
+
+	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
 		return switch (state.getValue(FACING)) {
 			case NORTH -> SHAPE_NORTH;
@@ -163,14 +171,6 @@ public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 			be.getInventory().clear();
 
 		super.playerWillDestroy(level, pos, state, player);
-	}
-
-	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof FrameBlockEntity be)
-			be.dropAllModules();
-
-		super.onRemove(state, level, pos, newState, isMoving);
 	}
 
 	@Override

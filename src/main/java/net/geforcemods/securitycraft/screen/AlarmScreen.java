@@ -17,6 +17,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.misc.StillValid;
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.geforcemods.securitycraft.blockentities.AlarmBlockEntity;
 import net.geforcemods.securitycraft.misc.ModuleType;
@@ -39,9 +41,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 
-public class AlarmScreen extends Screen {
-	private static final ResourceLocation GUI_TEXTURE = new ResourceLocation(SecurityCraft.MODID, "textures/gui/container/alarm.png");
+public class AlarmScreen extends Screen implements StillValid {
+	private static final ResourceLocation GUI_TEXTURE = SCContent.id("textures/gui/container/alarm.png");
+	private static final ResourceLocation PLAY_SOUND_TEXTURE = SCContent.id("textures/gui/sprites/alarm/play_sound.png");
+	private static final ResourceLocation PLAY_SOUND_HIGHLIGHTED_TEXTURE = SCContent.id("textures/gui/sprites/alarm/play_sound_highlighted.png");
 	protected final AlarmBlockEntity be;
 	private final boolean hasSmartModule;
 	private final Component smartModuleTooltip;
@@ -152,6 +158,11 @@ public class AlarmScreen extends Screen {
 		return false;
 	}
 
+	@Override
+	public boolean stillValid(Player player) {
+		return Container.stillValidBlockEntity(be, player);
+	}
+
 	public class SoundScrollList extends ScrollPanel {
 		private static final int SLOT_HEIGHT = 12, TEXT_OFFSET = 11;
 		public final List<ResourceLocation> allSoundEvents = minecraft.getSoundManager().getAvailableSounds().stream().sorted(Comparator.comparing(ResourceLocation::toLanguageKey)).toList();
@@ -247,7 +258,7 @@ public class AlarmScreen extends Screen {
 				Component name = getSoundEventComponent(soundEvent);
 
 				guiGraphics.drawString(font, name, left + TEXT_OFFSET, yStart, 0xC6C6C6, false);
-				guiGraphics.blit(GUI_TEXTURE, left, yStart - 1, 0, i == slotIndex && mouseX >= left && mouseX < min && mouseY >= top && mouseY <= bottom ? 9 : 0, 246, 10, 10, 256, 256);
+				guiGraphics.blit(i == slotIndex && mouseX >= left && mouseX < min && mouseY >= top && mouseY <= bottom ? PLAY_SOUND_HIGHLIGHTED_TEXTURE : PLAY_SOUND_TEXTURE, left, yStart - 1, 0, 0, 10, 10, 10, 10);
 			}
 		}
 

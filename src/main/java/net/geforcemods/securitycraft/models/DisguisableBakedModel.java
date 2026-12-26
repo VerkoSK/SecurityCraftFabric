@@ -1,12 +1,16 @@
 package net.geforcemods.securitycraft.models;
 
+import net.geforcemods.securitycraft.api.IDisguisable;
 import java.util.List;
 import java.util.function.Supplier;
 
 import net.fabricmc.fabric.api.blockview.v2.FabricBlockView;
+import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
+import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
 import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -38,13 +42,23 @@ public class DisguisableBakedModel implements BakedModel, FabricBakedModel {
 
 	@Override
 	public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
-		Object data = ((FabricBlockView) blockView).getBlockEntityRenderData(pos);
+		Object data = ((FabricBlockView) blockView).getBlockEntityRenderData(IDisguisable.getDisguisePos(state, pos));
 
 		if (data instanceof BlockState disguised && !disguised.isAir()) {
 			BakedModel disguiseModel = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(disguised);
 
 			if (disguiseModel != null && disguiseModel != this) {
+				BlendMode blendMode = BlendMode.fromRenderLayer(ItemBlockRenderTypes.getChunkRenderType(disguised));
+
+				//the disguise has to be drawn in its own render layer instead of the one of the disguised block
+				context.pushTransform(quad -> {
+					if (quad.material().blendMode() == BlendMode.DEFAULT)
+						quad.material(RendererAccess.INSTANCE.getRenderer().materialFinder().copyFrom(quad.material()).blendMode(blendMode).find());
+
+					return true;
+				});
 				((FabricBakedModel) disguiseModel).emitBlockQuads(blockView, disguised, pos, randomSupplier, context);
+				context.popTransform();
 				return;
 			}
 		}

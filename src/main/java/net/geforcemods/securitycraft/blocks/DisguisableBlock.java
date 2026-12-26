@@ -1,7 +1,11 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.minecraft.world.level.Level;
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
 import net.geforcemods.securitycraft.api.IDisguisable;
-import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -11,7 +15,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -22,7 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class DisguisableBlock extends OwnableBlock implements SimpleWaterloggedBlock, IDisguisable {
+public abstract class DisguisableBlock extends OwnableBlock implements SimpleWaterloggedBlock, IDisguisable, BlockPickInteractionAware, IOverlayDisplay {
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
 	protected DisguisableBlock(BlockBehaviour.Properties properties) {
@@ -48,36 +51,8 @@ public abstract class DisguisableBlock extends OwnableBlock implements SimpleWat
 	}
 
 	@Override
-	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
-
-		if (disguisedState.getBlock() != this)
-			return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, disguisedState, player, level, pos);
-		else
-			return super.getDestroyProgress(state, player, level, pos);
-	}
-
-	public final int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
-		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
-
-		if (disguisedState.getBlock() != this)
-			return disguisedState.getLightEmission();
-		else
-			return state.getLightEmission();
-	}
-
-	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		return defaultBlockState().setValue(WATERLOGGED, ctx.getLevel().getFluidState(ctx.getClickedPos()).getType() == Fluids.WATER);
-	}
-
-	public SoundType getSoundType(BlockState state, LevelAccessor level, BlockPos pos) {
-		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
-
-		if (disguisedState.getBlock() != this)
-			return disguisedState.getSoundType();
-		else
-			return super.getSoundType(state);
 	}
 
 	@Override
@@ -165,7 +140,7 @@ public abstract class DisguisableBlock extends OwnableBlock implements SimpleWat
 		if (disguisedState.getBlock() != this)
 			return disguisedState.getBlockSupportShape(level, pos);
 		else
-			return Shapes.empty();
+			return super.getBlockSupportShape(state, level, pos);
 	}
 
 	@Override
@@ -174,7 +149,30 @@ public abstract class DisguisableBlock extends OwnableBlock implements SimpleWat
 	}
 
 	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState sourceState, BlockPos sourcePos) {
+		return IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+	}
+
+	@Override
+	public ItemStack getPickedStack(BlockState state, BlockGetter level, BlockPos pos, Player player, HitResult target) {
+		if (IDisguisable.shouldPickBlockDisguise(level, pos, player))
+			return getDisguisedStack(level, pos);
+
+		return new ItemStack(this);
+	}
+
+	@Override
 	public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
 		return new ItemStack(this);
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos).getItem() == asItem();
 	}
 }

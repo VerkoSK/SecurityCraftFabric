@@ -106,20 +106,40 @@ public class KeycardReaderBlockEntity extends DisguisableBlockEntity implements 
 			activate();
 	}
 
+	/** Handles clicking this reader/lock with a keycard, keycard holder, or codebreaker. */
+	public net.minecraft.world.InteractionResult onRightClickWithActionItem(ItemStack stack, net.minecraft.world.InteractionHand hand, Player player, boolean isCodebreaker, boolean isKeycardHolder) {
+		if (isCodebreaker)
+			handleCodebreaking(player, hand);
+		else {
+			net.minecraft.network.chat.MutableComponent feedback = isKeycardHolder ? insertHolder(stack, player) : insertCard(stack, player);
+
+			if (feedback != null)
+				net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, Component.translatable(getBlockState().getBlock().getDescriptionId()), feedback, net.minecraft.ChatFormatting.RED);
+		}
+
+		return net.minecraft.world.InteractionResult.SUCCESS;
+	}
+
 	/** Tries every keycard in {@code holder}, stopping at the first that works. */
 	public net.minecraft.network.chat.MutableComponent insertHolder(ItemStack holder, Player player) {
 		net.minecraft.network.chat.MutableComponent feedback = null;
+		net.minecraft.core.NonNullList<ItemStack> cards = net.geforcemods.securitycraft.items.KeycardHolderItem.getContents(holder);
 
-		for (ItemStack keycard : net.geforcemods.securitycraft.items.KeycardHolderItem.getContents(holder)) {
+		for (int i = 0; i < cards.size(); i++) {
+			ItemStack keycard = cards.get(i).copy();
+
 			if (keycard.getItem() instanceof KeycardItem && KeycardItem.isLinked(keycard)) {
 				feedback = insertCard(keycard, player);
 
-				if (feedback == null)
+				if (feedback == null) {
+					cards.set(i, keycard);
+					net.geforcemods.securitycraft.items.KeycardHolderItem.setContents(holder, cards);
 					return null;
+				}
 			}
 		}
 
-		return feedback == null ? Component.translatable("messages.securitycraft:keycard_holder.no_keycards") : feedback;
+		return feedback == null ? Component.translatable("messages.securitycraft:keycard_holder.no_keycards") : Component.translatable("messages.securitycraft:keycard_holder.fail");
 	}
 
 	/** @return null on success, or a translated failure message */
@@ -218,6 +238,15 @@ public class KeycardReaderBlockEntity extends DisguisableBlockEntity implements 
 		return signature;
 	}
 
+	@Override
+	public void onOwnerChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Player player, Owner oldOwner, Owner newOwner) {
+		reset();
+		powerTicksLeft = 0;
+		level.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.POWERED, false));
+		BlockUtils.updateIndirectNeighbors(level, pos, state.getBlock());
+		super.onOwnerChanged(state, level, pos, player, oldOwner, newOwner);
+	}
+
 	public void reset() {
 		acceptedLevels = new boolean[] {
 				true, false, false, false, false
@@ -227,9 +256,14 @@ public class KeycardReaderBlockEntity extends DisguisableBlockEntity implements 
 	}
 
 	@Override
+	public Object getRenderData() {
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
-				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.DISGUISE, ModuleType.SMART, ModuleType.HARMING
+				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.SMART, ModuleType.DISGUISE
 		};
 	}
 
@@ -259,6 +293,6 @@ public class KeycardReaderBlockEntity extends DisguisableBlockEntity implements 
 
 	@Override
 	public Component getDisplayName() {
-		return getBlockState().getBlock().getName();
+		return super.getDisplayName();
 	}
 }

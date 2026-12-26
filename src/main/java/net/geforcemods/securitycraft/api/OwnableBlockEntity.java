@@ -31,7 +31,7 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 
 	@Override
 	public void onOwnerChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, Owner oldOwner, Owner newOwner) {
-		setChanged();
+		IOwnable.super.onOwnerChanged(state, level, pos, player, oldOwner, newOwner);
 		sync();
 	}
 
@@ -44,7 +44,7 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 	@Override
 	protected void saveAdditional(CompoundTag tag) {
 		super.saveAdditional(tag);
-		owner.save(tag);
+		owner.save(tag, needsValidation());
 	}
 
 	@Override
@@ -55,7 +55,12 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 
 	@Override
 	public CompoundTag getUpdateTag() {
-		return saveWithoutMetadata();
+		CompoundTag tag = saveWithoutMetadata();
+
+		//the passcode data never leaves the server
+		tag.remove("passcodeHash");
+		tag.remove("salt");
+		return tag;
 	}
 
 	@Override

@@ -58,8 +58,18 @@ public class KeyPanelBlockEntity extends CustomizableBlockEntity implements Pass
 	public void activate(ServerLevel level) {
 		BlockState state = getBlockState();
 
-		if (state.getBlock() instanceof AbstractPanelBlock panel && !state.getValue(AbstractPanelBlock.POWERED))
+		if (state.getBlock() instanceof AbstractPanelBlock panel)
 			panel.activate(state, level, worldPosition, getSignalLength());
+	}
+
+	@Override
+	public boolean shouldAttemptCodebreak(net.minecraft.world.entity.player.Player player) {
+		if (isDisabled()) {
+			player.displayClientMessage(net.geforcemods.securitycraft.util.Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			return false;
+		}
+
+		return !getBlockState().getValue(AbstractPanelBlock.POWERED) && PasscodeProtected.super.shouldAttemptCodebreak(player);
 	}
 
 	@Override
@@ -89,6 +99,15 @@ public class KeyPanelBlockEntity extends CustomizableBlockEntity implements Pass
 		}
 
 		super.onOptionChanged(option);
+	}
+
+	@Override
+	public void onOwnerChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, net.geforcemods.securitycraft.api.Owner oldOwner, net.geforcemods.securitycraft.api.Owner newOwner) {
+		level.setBlockAndUpdate(pos, state.setValue(AbstractPanelBlock.POWERED, false));
+		level.updateNeighborsAt(pos, state.getBlock());
+		level.updateNeighborsAt(pos.relative(AbstractPanelBlock.getConnectedDirection(state).getOpposite()), state.getBlock());
+		passcodeHash = null;
+		super.onOwnerChanged(state, level, pos, player, oldOwner, newOwner);
 	}
 
 	public boolean isDisabled() {

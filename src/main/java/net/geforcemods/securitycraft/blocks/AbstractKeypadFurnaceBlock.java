@@ -54,7 +54,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@link AbstractKeypadFurnaceBlockEntity}, same as {@code KeypadBlockEntity}); the ownership behaviour
  * (owner-only breaking, owner set on placement) is kept by extending {@link OwnableBlock} directly instead.
  */
-public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements SimpleWaterloggedBlock {
+public abstract class AbstractKeypadFurnaceBlock extends DisguisableBlock {
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -87,6 +87,9 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		if (net.geforcemods.securitycraft.api.IDisguisable.getDisguisedStateOrDefault(state, level, pos).getBlock() != this)
+			return super.getShape(state, level, pos, ctx);
+
 		return switch (state.getValue(FACING)) {
 			case NORTH -> state.getValue(OPEN) ? NORTH_OPEN : NORTH_CLOSED;
 			case EAST -> state.getValue(OPEN) ? EAST_OPEN : EAST_CLOSED;
@@ -98,6 +101,9 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 
 	@Override
 	public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		if (net.geforcemods.securitycraft.api.IDisguisable.getDisguisedStateOrDefault(state, level, pos).getBlock() != this)
+			return super.getCollisionShape(state, level, pos, ctx);
+
 		return switch (state.getValue(FACING)) {
 			case NORTH -> NORTH_COLLISION;
 			case EAST -> EAST_COLLISION;
@@ -114,11 +120,6 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 				Containers.dropContents(level, pos, container);
 				level.updateNeighbourForOutputSignal(pos, this);
 			}
-
-			//upstream drops modules through a global BlockEvent.BreakEvent handler that isn't ported yet, so (like
-			//KeypadBlock) this drops them itself
-			if (level.getBlockEntity(pos) instanceof AbstractKeypadFurnaceBlockEntity be)
-				be.dropAllModules();
 		}
 
 		super.onRemove(state, level, pos, newState, isMoving);
@@ -144,7 +145,6 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 					activate(be, level, pos, player);
 				}
 				else {
-					be.setPendingOpener(player.getUUID());
 					NetworkHandler.openKeypadScreen(serverPlayer, pos, false, be.getOwner().getName());
 				}
 			}
@@ -160,7 +160,7 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, pos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
@@ -187,19 +187,6 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 		boolean waterlogged = ctx.getLevel().getFluidState(ctx.getClickedPos()).getType() == Fluids.WATER;
 
 		return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite()).setValue(OPEN, false).setValue(LIT, false).setValue(WATERLOGGED, waterlogged);
-	}
-
-	@Override
-	public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos pos, BlockPos facingPos) {
-		if (state.getValue(WATERLOGGED))
-			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-
-		return super.updateShape(state, facing, facingState, level, pos, facingPos);
-	}
-
-	@Override
-	public FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override

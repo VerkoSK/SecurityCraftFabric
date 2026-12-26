@@ -1,42 +1,63 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
-import net.geforcemods.securitycraft.blocks.OwnableBlock;
-import net.geforcemods.securitycraft.util.OwnershipUtils;
+import net.geforcemods.securitycraft.blockentities.AllowlistOnlyBlockEntity;
+import net.geforcemods.securitycraft.blocks.OwnableFenceGateBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
-/** The reinforced counterpart of a vanilla FenceGateBlock. Keeps all of vanilla's behaviour and adds ownership. */
-public class ReinforcedFenceGateBlock extends FenceGateBlock implements IReinforcedBlock, EntityBlock {
-	private final float destroyTimeForOwner;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.BlockHitResult;
 
+/** The reinforced counterpart of a vanilla FenceGateBlock. Only the owner, allowlisted players, or owned SecurityCraft activators may open it. */
+public class ReinforcedFenceGateBlock extends OwnableFenceGateBlock implements IReinforcedBlock {
 	public ReinforcedFenceGateBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-		super(OwnableBlock.withReinforcedDestroyTime(properties), woodType);
-		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
+		super(properties, woodType);
 	}
 
 	@Override
-	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		if (level.getBlockEntity(pos) instanceof AllowlistOnlyBlockEntity be && (be.isOwnedBy(player) || be.isAllowed(player))) {
+			if (state.getValue(OPEN)) {
+				state = state.setValue(OPEN, false);
+				level.setBlock(pos, state, 10);
+			}
+			else {
+				Direction direction = player.getDirection();
+
+				if (state.getValue(FACING) == direction.getOpposite())
+					state = state.setValue(FACING, direction);
+
+				state = state.setValue(OPEN, true);
+				level.setBlock(pos, state, 10);
+			}
+
+			boolean isOpen = state.getValue(OPEN);
+
+			level.playSound(null, pos, isOpen ? openSound : closeSound, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+			level.gameEvent(player, isOpen ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+		}
+
+		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 
 	@Override
-	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		super.setPlacedBy(level, pos, state, placer, stack);
-		OwnershipUtils.setPlacedBy(level, pos, placer);
+	public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+		BlockEntity be = level.getBlockEntity(pos);
+
+		return be != null && be.triggerEvent(id, param);
 	}
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return OwnershipUtils.newBlockEntity(pos, state);
+		return new AllowlistOnlyBlockEntity(pos, state);
 	}
 }

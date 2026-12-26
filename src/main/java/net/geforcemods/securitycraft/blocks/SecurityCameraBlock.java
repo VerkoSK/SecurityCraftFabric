@@ -86,7 +86,7 @@ public class SecurityCameraBlock extends DisguisableBlock implements SimpleWater
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof SecurityCameraBlockEntity be) {
-			if (!ConfigHandler.allowBreakingNonOwnedBlocks)
+			if (!ConfigHandler.SERVER.vanillaToolBlockBreaking.get())
 				be.dropAllModules();
 
 			Containers.dropContents(level, pos, be.getLensContainer());
@@ -155,13 +155,15 @@ public class SecurityCameraBlock extends DisguisableBlock implements SimpleWater
 			dummyEntity.setChunkLoadingDistance(viewDistance);
 			serverPlayer.camera = dummyEntity;
 			level.addFreshEntity(dummyEntity);
-			ServerPlayNetworking.send(serverPlayer, SetCameraViewPayload.CHANNEL, new SetCameraViewPayload(dummyEntity).write());
 
 			for (int x = chunkPos.getX() - viewDistance; x <= chunkPos.getX() + viewDistance; x++) {
 				for (int z = chunkPos.getZ() - viewDistance; z <= chunkPos.getZ() + viewDistance; z++) {
 					net.geforcemods.securitycraft.util.CameraChunkTickets.force(serverLevel, dummyEntity.getUUID(), x, z);
 				}
 			}
+
+			//sent after the chunks are forced, so the client doesn't look into unloaded ones
+			ServerPlayNetworking.send(serverPlayer, SetCameraViewPayload.CHANNEL, new SetCameraViewPayload(dummyEntity).write());
 
 			if (level.getBlockEntity(pos) instanceof SecurityCameraBlockEntity cam)
 				cam.startViewing();

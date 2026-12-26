@@ -1,20 +1,19 @@
 package net.geforcemods.securitycraft.api;
 
-import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.items.CodebreakerItem;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Marks a block entity as hackable with the Codebreaker. Ported from upstream's {@code ICodebreakable}; the port has no
- * data components, so the per-use cooldown and success flag live in the codebreaker stack's NBT (see
- * {@link CodebreakerItem}).
+ * Marks a block entity as hackable with the Codebreaker. The last use and its outcome live in NBT on the codebreaker
+ * stack.
  */
 public interface Codebreakable {
 	/** Checked before any attempt: return false to abort silently (or after sending your own message). */
@@ -35,9 +34,11 @@ public interface Codebreakable {
 		if (!codebreaker.is(SCContent.CODEBREAKER))
 			return false;
 
-		if (!ConfigHandler.allowCodebreakerItem) {
+		double chance = CodebreakerItem.getSuccessChance(codebreaker);
+
+		if (chance < 0.0D) {
 			PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.CODEBREAKER.getDescriptionId()), Utils.localize("messages.securitycraft:codebreakerDisabled"), ChatFormatting.RED);
-			return false;
+			return true;
 		}
 
 		if (!shouldAttemptCodebreak(player))
@@ -53,12 +54,14 @@ public interface Codebreakable {
 		if (!canBypass && CodebreakerItem.wasRecentlyUsed(codebreaker))
 			return false;
 
-		boolean isSuccessful = canBypass || player.getRandom().nextDouble() < ConfigHandler.codebreakerChance;
+		boolean isSuccessful = canBypass || player.getRandom().nextDouble() < chance;
+		CompoundTag tag = codebreaker.getOrCreateTag();
 
-		if (!canBypass) {
+		if (!canBypass)
 			codebreaker.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
-			CodebreakerItem.markUsed(codebreaker);
-		}
+
+		tag.putLong(CodebreakerItem.LAST_USED_TIME, System.currentTimeMillis());
+		tag.putBoolean(CodebreakerItem.WAS_SUCCESSFUL, isSuccessful);
 
 		if (isSuccessful)
 			useCodebreaker(player);

@@ -1,5 +1,8 @@
 package net.geforcemods.securitycraft.api;
 
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.SoundType;
 import java.util.Optional;
 
 import net.geforcemods.securitycraft.compat.IOverlayDisplay;
@@ -21,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public interface IDisguisable extends IOverlayDisplay {
 	default ItemStack getDisguisedStack(BlockGetter level, BlockPos pos) {
-		if (level != null && level.getBlockEntity(pos) instanceof IModuleInventory be) {
+		if (level != null && pos != null && level.getBlockEntity(getDisguisePos(level.getBlockState(pos), pos)) instanceof IModuleInventory be) {
 			ItemStack stack = be.isModuleEnabled(ModuleType.DISGUISE) ? be.getModule(ModuleType.DISGUISE) : ItemStack.EMPTY;
 
 			if (!stack.isEmpty()) {
@@ -44,32 +47,57 @@ public interface IDisguisable extends IOverlayDisplay {
 		return getDisguisedStack(level, pos);
 	}
 
+	/** The sound type of the disguise at the given position, or the given one if nothing is disguised there. */
+	public static SoundType getDisguisedSoundType(BlockGetter level, BlockPos pos, SoundType original) {
+		BlockState state = level.getBlockState(pos);
+
+		if (state.getBlock() instanceof IDisguisable) {
+			BlockState disguisedState = getDisguisedStateOrDefault(state, level, pos);
+
+			if (disguisedState.getBlock() != state.getBlock())
+				return disguisedState.getSoundType();
+		}
+
+		return original;
+	}
+
+	/** Where the disguise module of the given block is kept: both halves of a door use the lower one's. */
+	public static BlockPos getDisguisePos(BlockState state, BlockPos pos) {
+		if (state.getBlock() instanceof DoorBlock && state.getBlock() instanceof IDisguisable && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
+			return pos.below();
+
+		return pos;
+	}
+
+	public static boolean shouldPickBlockDisguise(BlockGetter level, BlockPos pos, Player player) {
+		return !player.isCreative() && !(level != null && level.getBlockEntity(pos) instanceof IOwnable ownable && ownable.isOwnedBy(player));
+	}
+
 	@Override
 	default boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
 		return getDisguisedStack(level, pos).getItem() == ((Block) this).asItem();
 	}
 
 	public static Optional<BlockState> getDisguisedBlockState(BlockGetter level, BlockPos pos) {
-		if (level != null && level.getBlockEntity(pos) instanceof IModuleInventory be)
-			return getDisguisedBlockState(be);
+		if (level != null)
+			return getDisguisedBlockState(level.getBlockEntity(pos));
+
+		return Optional.empty();
+	}
+
+	public static Optional<BlockState> getDisguisedBlockState(BlockEntity be) {
+		if (be instanceof IModuleInventory moduleInv) {
+			ItemStack module = moduleInv.isModuleEnabled(ModuleType.DISGUISE) ? moduleInv.getModule(ModuleType.DISGUISE) : ItemStack.EMPTY;
+
+			if (!module.isEmpty())
+				return Optional.ofNullable(getDisguisedBlockStateFromStack(be, module));
+		}
 
 		return Optional.empty();
 	}
 
 	public static Optional<BlockState> getDisguisedBlockState(BlockEntity be, BlockGetter level) {
-		if (be instanceof IModuleInventory moduleInv)
-			return getDisguisedBlockState(moduleInv);
-
-		return Optional.empty();
-	}
-
-	public static Optional<BlockState> getDisguisedBlockState(IModuleInventory be) {
-		ItemStack module = be.isModuleEnabled(ModuleType.DISGUISE) ? be.getModule(ModuleType.DISGUISE) : ItemStack.EMPTY;
-
-		if (!module.isEmpty() && be instanceof BlockEntity blockEntity)
-			return Optional.ofNullable(getDisguisedBlockStateFromStack(blockEntity, module));
-
-		return Optional.empty();
+		return getDisguisedBlockState(be);
 	}
 
 	public static BlockState getDisguisedBlockStateFromStack(BlockEntity be, ItemStack module) {
@@ -92,7 +120,7 @@ public interface IDisguisable extends IOverlayDisplay {
 	}
 
 	public static BlockState getDisguisedStateOrDefault(BlockState state, BlockGetter level, BlockPos pos) {
-		return getDisguisedBlockState(level, pos).orElse(state);
+		return getDisguisedBlockState(level, getDisguisePos(state, pos)).orElse(state);
 	}
 
 	default ItemStack getCloneItemStack(BlockState state, BlockGetter level, BlockPos pos, Player player) {

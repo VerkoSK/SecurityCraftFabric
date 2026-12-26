@@ -12,6 +12,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -45,8 +46,20 @@ public class ReinforcedLecternBlock extends LecternBlock implements IReinforcedB
 	@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		//only allow the owner or players on the allowlist to access a reinforced lectern
-		if (level.getBlockEntity(pos) instanceof ReinforcedLecternBlockEntity be && (be.isOwnedBy(player) || be.isAllowed(player)))
+		if (level.getBlockEntity(pos) instanceof ReinforcedLecternBlockEntity be && (be.isOwnedBy(player) || be.isAllowed(player))) {
+			ItemStack stack = player.getItemInHand(hand);
+
+			if (!state.getValue(HAS_BOOK) && (stack.is(Items.WRITABLE_BOOK) || stack.is(Items.WRITTEN_BOOK))) {
+				if (be.isOwnedBy(player) && LecternBlock.tryPlaceBook(player, level, pos, state, stack)) {
+					player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+					return InteractionResult.sidedSuccess(level.isClientSide);
+				}
+
+				return InteractionResult.CONSUME;
+			}
+
 			return super.use(state, level, pos, player, hand, hit);
+		}
 
 		return InteractionResult.SUCCESS;
 	}
