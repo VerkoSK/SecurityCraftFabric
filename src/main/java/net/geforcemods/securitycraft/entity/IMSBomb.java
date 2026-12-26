@@ -18,18 +18,13 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.Fireball;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * 1:1 with the upstream {@code entity.IMSBomb}: launches straight up, then homes onto its target. Upstream keeps the
- * owner in a custom synched data serializer; that serializer registry does not exist on Fabric, so the owner is a
- * plain server-side field here. Its lifetime is the same as upstream's (not written to NBT).
- */
 public class IMSBomb extends Fireball {
 	private static final EntityDataAccessor<Integer> LAUNCH_TIME = SynchedEntityData.defineId(IMSBomb.class, EntityDataSerializers.INT);
 	private Owner owner = new Owner();
@@ -47,8 +42,8 @@ public class IMSBomb extends Fireball {
 
 		Owner beOwner = be.getOwner();
 
-		owner = new Owner(beOwner.getName(), beOwner.getUUID());
 		entityData.set(LAUNCH_TIME, height * 3); //the ims bomb entity travels upwards by 1/3 blocks per tick
+		owner = new Owner(beOwner.getName(), beOwner.getUUID());
 		isFast = be.isModuleEnabled(ModuleType.SPEED);
 	}
 
@@ -83,6 +78,7 @@ public class IMSBomb extends Fireball {
 	@Override
 	public void addAdditionalSaveData(CompoundTag tag) {
 		super.addAdditionalSaveData(tag);
+		tag.putInt("launchTime", getLaunchTime());
 		tag.putInt("ticksFlying", ticksFlying);
 		tag.putBoolean("launching", launching);
 		tag.putBoolean("isFast", isFast);
@@ -91,6 +87,7 @@ public class IMSBomb extends Fireball {
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
+		entityData.set(LAUNCH_TIME, tag.getInt("launchTime"));
 		ticksFlying = tag.getInt("ticksFlying");
 		launching = tag.getBoolean("launching");
 		isFast = tag.getBoolean("isFast");

@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.blockentities.SecretSignBlockEntity;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
@@ -17,10 +18,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * Ported from upstream's {@code SecretWallSignBlock}. See {@link SecretStandingSignBlock} for what was dropped
- * and why; this is the same treatment applied to vanilla's {@link WallSignBlock} instead.
- */
 public class SecretWallSignBlock extends WallSignBlock {
 	private final float destroyTimeForOwner;
 
@@ -50,7 +47,7 @@ public class SecretWallSignBlock extends WallSignBlock {
 
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IModuleInventory inv && inv.shouldDropModules())
+		if (!ConfigHandler.vanillaToolBlockBreaking && !state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IModuleInventory inv && inv.shouldDropModules())
 			inv.dropAllModules();
 
 		super.onRemove(state, level, pos, newState, isMoving);

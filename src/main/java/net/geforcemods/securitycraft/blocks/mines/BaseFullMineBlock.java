@@ -3,8 +3,10 @@ package net.geforcemods.securitycraft.blocks.mines;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IBlockMine;
+import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.OwnableBlockEntity;
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
 import net.geforcemods.securitycraft.util.BlockUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,13 +25,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
+public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine, IOverlayDisplay {
 	private final Block blockDisguisedAs;
 
 	public BaseFullMineBlock(BlockBehaviour.Properties properties, Block disguisedBlock) {
@@ -65,10 +66,6 @@ public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 		explode(level, pos);
 	}
 
-	/**
-	 * Fabric adaptation of the upstream {@code onDestroyedByPlayer}: the same condition tree, but run from the vanilla
-	 * hook, which is also called client-side, hence the level check that Forge's server-only variant did not need.
-	 */
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		if (!level.isClientSide) {
@@ -122,17 +119,43 @@ public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 		return new OwnableBlockEntity(SCContent.ABSTRACT_BLOCK_ENTITY, pos, state);
 	}
 
-	/**
-	 * Upstream gates the disguise on {@code IDisguisable#shouldPickBlockDisguise}, which needs the picking player.
-	 * The vanilla hook does not supply one, so the disguise is always handed out here.
-	 */
 	@Override
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+		if (level instanceof Level l && l.isClientSide && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+			Player player = ClientPlayerGetter.get();
+
+			if (player != null && !IDisguisable.shouldPickBlockDisguise(level, pos, player))
+				return super.getCloneItemStack(level, pos, state, includeData);
+		}
+
 		return new ItemStack(blockDisguisedAs);
+	}
+
+	/** Shows the disguised block to connected-texture and similar mods. */
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState();
+	}
+
+	/** Keeps the client class out of this block's own constant pool on a dedicated server. */
+	private static final class ClientPlayerGetter {
+		private static Player get() {
+			return net.minecraft.client.Minecraft.getInstance().player;
+		}
 	}
 
 	@Override
 	public Block getBlockDisguisedAs() {
 		return blockDisguisedAs;
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return new ItemStack(blockDisguisedAs);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return false;
 	}
 }

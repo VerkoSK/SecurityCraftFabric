@@ -94,24 +94,6 @@ public class ClaymoreBlock extends ExplosiveBlock implements SimpleWaterloggedBl
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
-	/**
-	 * Fabric adaptation of the upstream {@code onDestroyedByPlayer}: the same condition tree, but run from the vanilla
-	 * hook, which is also called client-side, hence the level check that Forge's server-only variant did not need.
-	 */
-	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (!player.isCreative() && !level.isClientSide && !level.getBlockState(pos).getValue(ClaymoreBlock.DEACTIVATED)) {
-			if (level.getBlockEntity(pos) instanceof ClaymoreBlockEntity claymore && claymore.getTargetingMode().allowsPlayers() && (!claymore.isOwnedBy(player) || !claymore.ignoresOwner()))
-				explode(level, pos);
-		}
-
-		//prevents dropping twice the amount of modules when breaking the block in creative mode
-		if (player.isCreative() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
-			inv.getInventory().clear();
-
-		return super.playerWillDestroy(level, pos, state, player);
-	}
-
 	@Override
 	public void wasExploded(ServerLevel level, BlockPos pos, Explosion explosion) {
 		if (level.getBlockState(pos).hasProperty(ClaymoreBlock.DEACTIVATED) && !level.getBlockState(pos).getValue(ClaymoreBlock.DEACTIVATED)) {
@@ -162,9 +144,25 @@ public class ClaymoreBlock extends ExplosiveBlock implements SimpleWaterloggedBl
 	}
 
 	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		if (!player.isCreative() && !level.isClientSide && !state.getValue(DEACTIVATED)) {
+			if (level.getBlockEntity(pos) instanceof ClaymoreBlockEntity claymore && claymore.getTargetingMode().allowsPlayers() && (!claymore.isOwnedBy(player) || !claymore.ignoresOwner()))
+				explode(level, pos);
+		}
+
+		//prevents dropping twice the amount of modules when breaking the block in creative mode
+		if (player.isCreative() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
+			inv.getInventory().clear();
+
+		return super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ClaymoreBlockEntity be) {
-			be.dropAllModules();
+			if (!ConfigHandler.SERVER.vanillaToolBlockBreaking.get())
+				be.dropAllModules();
+
 			Containers.dropContents(level, pos, be.getLensContainer());
 		}
 

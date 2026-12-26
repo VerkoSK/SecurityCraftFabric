@@ -12,6 +12,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
+/**
+ * The deepslate mine, which needs the pillar axis of the block it is disguised as.
+ */
 public class DeepslateMineBlock extends BaseFullMineBlock {
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
 

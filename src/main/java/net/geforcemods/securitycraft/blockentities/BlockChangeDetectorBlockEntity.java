@@ -108,7 +108,10 @@ public class BlockChangeDetectorBlockEntity extends DisguisableBlockEntity imple
 		entries.stream().map(ChangeEntry::save).forEach(entryList::add);
 		tag.putInt("mode", mode.ordinal());
 		tag.put("entries", entryList);
-		tag.put("filter", filter.saveOptional(lookupProvider));
+
+		if (!filter.isEmpty())
+			tag.put("filter", filter.saveOptional(lookupProvider));
+
 		tag.putBoolean("ShowHighlights", showHighlights);
 		tag.putInt("Color", color);
 	}
@@ -125,7 +128,7 @@ public class BlockChangeDetectorBlockEntity extends DisguisableBlockEntity imple
 		mode = DetectionMode.values()[modeOrdinal];
 		entries = new ArrayList<>();
 		tag.getList("entries", Tag.TAG_COMPOUND).stream().map(element -> ChangeEntry.load(level, (CompoundTag) element)).forEach(entries::add);
-		filter = tag.contains("filter") ? ItemStack.parse(lookupProvider, tag.getCompound("filter")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+		filter = ItemStack.parseOptional(lookupProvider, tag.getCompound("filter"));
 		showHighlights = tag.getBoolean("ShowHighlights");
 		setColor(tag.getInt("Color"));
 		updateFilteredEntries();

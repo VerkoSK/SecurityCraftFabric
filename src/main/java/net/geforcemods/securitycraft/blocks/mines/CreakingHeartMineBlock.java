@@ -3,10 +3,14 @@ package net.geforcemods.securitycraft.blocks.mines;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IBlockMine;
+import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.api.IExplosive;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.CreakingHeartMineBlockEntity;
+import net.geforcemods.securitycraft.blocks.OwnableBlock;
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
 import net.geforcemods.securitycraft.util.BlockUtils;
+import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -31,25 +35,31 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.CreakingHeartBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class CreakingHeartMineBlock extends CreakingHeartBlock implements IBlockMine, IExplosive {
+public class CreakingHeartMineBlock extends CreakingHeartBlock implements IBlockMine, IExplosive, IOverlayDisplay {
+	private final float destroyTimeForOwner;
 	private final Block blockDisguisedAs;
 
 	public CreakingHeartMineBlock(BlockBehaviour.Properties properties, Block disguisedBlock) {
-		super(properties);
+		super(OwnableBlock.withReinforcedDestroyTime(properties));
+		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
 		blockDisguisedAs = disguisedBlock;
 	}
 
 	@Override
+	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos, true);
+	}
+
+	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (placer instanceof Player player && level.getBlockEntity(pos) instanceof IOwnable ownable)
-			ownable.setOwner(player.getGameProfile().getName(), player.getUUID().toString());
+		super.setPlacedBy(level, pos, state, placer, stack);
+		OwnershipUtils.setPlacedBy(level, pos, placer);
 	}
 
 	@Override
@@ -90,10 +100,6 @@ public class CreakingHeartMineBlock extends CreakingHeartBlock implements IBlock
 		explode(level, pos);
 	}
 
-	/**
-	 * Fabric adaptation of the upstream {@code onDestroyedByPlayer}: the same condition tree, but run from the vanilla
-	 * hook, which is also called client-side, hence the level check that Forge's server-only variant did not need.
-	 */
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		if (!level.isClientSide) {
@@ -152,13 +158,37 @@ public class CreakingHeartMineBlock extends CreakingHeartBlock implements IBlock
 		return new CreakingHeartMineBlockEntity(pos, state);
 	}
 
-	/**
-	 * Upstream gates the disguise on {@code IDisguisable#shouldPickBlockDisguise}, which needs the picking player.
-	 * The vanilla hook does not supply one, so the disguise is always handed out here.
-	 */
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return new ItemStack(blockDisguisedAs);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return false;
+	}
+
 	@Override
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+		if (level instanceof Level l && l.isClientSide && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+			Player player = ClientPlayerGetter.get();
+
+			if (player != null && !IDisguisable.shouldPickBlockDisguise(level, pos, player))
+				return super.getCloneItemStack(level, pos, state, includeData);
+		}
+
 		return new ItemStack(blockDisguisedAs);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState();
+	}
+
+	private static final class ClientPlayerGetter {
+		private static Player get() {
+			return net.minecraft.client.Minecraft.getInstance().player;
+		}
 	}
 
 	@Override

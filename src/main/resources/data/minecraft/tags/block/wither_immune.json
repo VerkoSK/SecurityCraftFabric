@@ -658,7 +658,12 @@
     "securitycraft:reinforced_tuff_wall",
     "securitycraft:reinforced_weathered_chiseled_copper",
     "securitycraft:reinforced_weathered_copper_bulb",
-    "securitycraft:reinforced_weathered_copper_grate"
+    "securitycraft:reinforced_weathered_copper_grate",
+    "securitycraft:reinforced_pale_moss_carpet",
+    "securitycraft:secret_pale_oak_hanging_sign",
+    "securitycraft:secret_pale_oak_sign_standing",
+    "securitycraft:secret_pale_oak_sign_wall",
+    "securitycraft:secret_pale_oak_wall_hanging_sign"
   ],
   "replace": false
 }

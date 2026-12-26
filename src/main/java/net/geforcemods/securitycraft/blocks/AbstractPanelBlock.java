@@ -105,7 +105,7 @@ public abstract class AbstractPanelBlock extends OwnableBlock implements SimpleW
 	@Override
 	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (!state.is(newState.getBlock())) {
-			if (level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+			if (!net.geforcemods.securitycraft.ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
 				inv.dropAllModules();
 
 			if (state.getValue(POWERED)) {

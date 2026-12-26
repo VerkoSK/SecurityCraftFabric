@@ -1,5 +1,12 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.geforcemods.securitycraft.api.IDisguisable;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blockentities.ReinforcedHopperBlockEntity;
@@ -30,14 +37,12 @@ import net.minecraft.world.phys.BlockHitResult;
  * resolves {@code level.getBlockEntity(pos)} generically, so it keeps working once that block entity is a
  * {@link ReinforcedHopperBlockEntity} instead of a plain {@link HopperBlockEntity}.
  *
- * <p>Dropped versus upstream: the {@code IDisguisable}-driven appearance/shape/light/sound overrides and
- * {@code IOverlayDisplay} (no disguise-at-the-block-level or Jade/WAILA equivalent in this port - disguise
- * support here is limited to the block entity's render data, same as {@code KeypadBlockEntity}); the
- * {@code alwaysDrop} config check in {@code canHarvestBlock} (that option isn't ported, so vanilla's own
- * tool-based harvesting rule applies); and the nested {@code ExtractionBlock}, which implemented the
- * (unported) {@code IExtractionBlock} to gate hopper-to-hopper extraction.
+ * <p>Can be disguised: shape, light, sound and pick block follow the disguise module.
+ *
+ * <p>Dropped versus upstream: the nested {@code ExtractionBlock}, which implemented the (unported)
+ * {@code IExtractionBlock} to gate hopper-to-hopper extraction.
  */
-public class ReinforcedHopperBlock extends HopperBlock implements IReinforcedBlock {
+public class ReinforcedHopperBlock extends HopperBlock implements IReinforcedBlock, IDisguisable, IOverlayDisplay {
 	private final float destroyTimeForOwner;
 
 	public ReinforcedHopperBlock(BlockBehaviour.Properties properties) {
@@ -48,6 +53,42 @@ public class ReinforcedHopperBlock extends HopperBlock implements IReinforcedBlo
 	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
 		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
+	}
+
+	@Override
+	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		if (disguisedState.getBlock() != this)
+			return disguisedState.getShape(level, pos, ctx);
+
+		return super.getShape(state, level, pos, ctx);
+	}
+
+	@Override
+	protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		if (disguisedState.getBlock() != this)
+			return disguisedState.getShadeBrightness(level, pos);
+
+		return super.getShadeBrightness(state, level, pos);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState sourceState, BlockPos sourcePos) {
+		return IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+	}
+
+	@Override
+	protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		if (disguisedState.getBlock() != this)
+			return disguisedState.getBlockSupportShape(level, pos);
+
+		//the interaction shape is the inside of the hopper's funnel
+		return Shapes.or(super.getBlockSupportShape(state, level, pos), getInteractionShape(state, level, pos));
 	}
 
 	@Override
@@ -90,5 +131,38 @@ public class ReinforcedHopperBlock extends HopperBlock implements IReinforcedBlo
 	@Override
 	public Block getVanillaBlock() {
 		return Blocks.HOPPER;
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos).getItem() == asItem();
+	}
+
+	public static class ExtractionBlock implements net.geforcemods.securitycraft.api.IExtractionBlock {
+		@Override
+		public boolean canExtract(net.geforcemods.securitycraft.api.IOwnable ownable, Level level, BlockPos pos, BlockState state) {
+			ReinforcedHopperBlockEntity hopperBe = (ReinforcedHopperBlockEntity) level.getBlockEntity(pos);
+
+			if (!hopperBe.getOwner().isValidated())
+				return false;
+			else if (!ownable.getOwner().owns(hopperBe)) {
+				if (ownable instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+					return inv.isAllowed(hopperBe.getOwner().getName()); //hoppers can extract out of e.g. chests if the hopper's owner is on the chest's allowlist module
+
+				return false;
+			}
+			else
+				return true;
+		}
+
+		@Override
+		public Block getBlock() {
+			return SCContent.REINFORCED_BY_NAME.get("reinforced_hopper");
+		}
 	}
 }

@@ -19,14 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /**
- * Attacker-side tool: right-click a passcode-protected block to try to break into it. Each attempt has a fixed success
- * chance ({@link ConfigHandler#codebreakerChance}), costs one durability point and puts the codebreaker on a short
- * cooldown so it cannot be spammed. The port has no NBT tags on 1.21.1, so the last-used timestamp lives in the
- * {@link SCContent#CODEBREAKER_LAST_USED} data component instead of upstream's item NBT tag.
+ * Attacker-side tool: right-click a passcode-protected block to try to break into it. Each attempt has a success chance
+ * ({@link #getSuccessChance}), costs one durability point and puts the codebreaker on a short cooldown so it cannot be
+ * spammed. The last use and its outcome live in the {@link SCContent#CODEBREAKER_DATA} data component.
  */
 public class CodebreakerItem extends Item {
-	private static final long COOLDOWN_MS = 3000L;
-
 	public CodebreakerItem(Item.Properties properties) {
 		super(properties);
 	}
@@ -54,27 +51,22 @@ public class CodebreakerItem extends Item {
 		});
 	}
 
-	public static boolean wasRecentlyUsed(ItemStack codebreaker) {
-		net.geforcemods.securitycraft.components.CodebreakerData data = codebreaker.get(SCContent.CODEBREAKER_DATA);
+	/** The stack's own success chance, or else the configured one. Negative when the codebreaker is disabled. */
+	public static double getSuccessChance(ItemStack codebreaker) {
+		if (!ConfigHandler.allowCodebreakerItem)
+			return -1.0D;
 
-		return data != null && data.wasRecentlyUsed();
-	}
-
-	public static void markUsed(ItemStack codebreaker, boolean isSuccessful) {
-		codebreaker.set(SCContent.CODEBREAKER_DATA, new net.geforcemods.securitycraft.components.CodebreakerData(System.currentTimeMillis(), isSuccessful));
-		codebreaker.set(SCContent.CODEBREAKER_LAST_USED, System.currentTimeMillis());
-	}
-
-	public static void markUsed(ItemStack codebreaker) {
-		markUsed(codebreaker, true);
+		return codebreaker.getOrDefault(SCContent.SUCCESS_CHANCE, ConfigHandler.codebreakerChance);
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-		if (!ConfigHandler.allowCodebreakerItem)
-			tooltip.add(Component.translatable("tooltip.securitycraft.codebreaker.disabled").withStyle(ChatFormatting.RED));
+		double chance = getSuccessChance(stack) * 100;
+
+		if (chance < 0.0D)
+			tooltip.add(Component.translatable("tooltip.securitycraft.component.success_chance.disabled").withStyle(ChatFormatting.RED));
 		else
-			tooltip.add(Component.translatable("tooltip.securitycraft.codebreaker.chance", (int) (ConfigHandler.codebreakerChance * 100) + "%").withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.securitycraft.component.success_chance", chance + "%").withStyle(ChatFormatting.GRAY));
 	}
 
 	@Override

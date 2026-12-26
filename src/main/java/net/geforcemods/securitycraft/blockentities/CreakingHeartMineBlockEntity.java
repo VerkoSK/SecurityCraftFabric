@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.CreakingHeartBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** 1:1 with the upstream {@code blockentities.CreakingHeartMineBlockEntity}. */
 public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity implements IOwnable {
 	private Owner owner = new Owner();
 
@@ -20,7 +19,7 @@ public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity imple
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
+	public void saveAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
 		super.saveAdditional(tag, lookupProvider);
 
 		if (owner != null)
@@ -28,14 +27,15 @@ public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity imple
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
+	public void loadAdditional(CompoundTag tag, HolderLookup.Provider lookupProvider) {
 		super.loadAdditional(tag, lookupProvider);
+
 		owner.load(tag);
 	}
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
-		return saveWithoutMetadata(lookupProvider);
+		return saveCustomOnly(lookupProvider);
 	}
 
 	@Override
@@ -52,6 +52,11 @@ public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity imple
 	public void setOwner(String name, String uuid) {
 		owner.set(name, uuid);
 		setChanged();
+	}
+
+	@Override
+	public boolean isValidBlockState(BlockState state) {
+		return getType().isValid(state);
 	}
 
 	@Override

@@ -313,24 +313,30 @@ public class SecurityCameraBlockEntity extends DisguisableBlockEntity implements
 
 		if (chunkLoadingDistance > maxChunkLoadingRadius) {
 			Set<Long> forceLoadedChunksInDimension = FORCE_LOADED_CAMERA_CHUNKS.computeIfAbsent(level.dimension(), d -> new HashSet<>());
-			ChunkPos cameraChunkPos = new ChunkPos(worldPosition);
-			Long cameraChunkPosLong = cameraChunkPos.toLong();
+			int frameFeedForceloadingLimit = net.geforcemods.securitycraft.ConfigHandler.SERVER.frameFeedForceloadingLimit.get();
 
-			if (!forceLoadedChunksInDimension.contains(cameraChunkPosLong)) {
-				net.geforcemods.securitycraft.util.CameraChunkTickets.forceForFrames((ServerLevel) level, cameraChunkPos.x, cameraChunkPos.z);
-				chunkForceLoadQueue.add(cameraChunkPosLong);
-			}
+			if (frameFeedForceloadingLimit >= 0 && frameFeedForceloadingLimit <= forceLoadedChunksInDimension.size())
+				net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, net.geforcemods.securitycraft.util.Utils.localize(SCContent.FRAME.getDescriptionId()), net.geforcemods.securitycraft.util.Utils.localize("messages.securitycraft:frame.forceloadingLimitReached"), net.minecraft.ChatFormatting.RED);
+			else {
+				ChunkPos cameraChunkPos = new ChunkPos(worldPosition);
+				Long cameraChunkPosLong = cameraChunkPos.toLong();
 
-			for (int x = cameraChunkPos.x - chunkLoadingDistance; x <= cameraChunkPos.x + chunkLoadingDistance; x++) {
-				for (int z = cameraChunkPos.z - chunkLoadingDistance; z <= cameraChunkPos.z + chunkLoadingDistance; z++) {
-					Long forceLoadingPos = ChunkPos.asLong(x, z);
-
-					if (!forceLoadedChunksInDimension.contains(forceLoadingPos))
-						chunkForceLoadQueue.add(forceLoadingPos);
+				if (!forceLoadedChunksInDimension.contains(cameraChunkPosLong)) {
+					net.geforcemods.securitycraft.util.CameraChunkTickets.forceForFrames((ServerLevel) level, cameraChunkPos.x, cameraChunkPos.z);
+					chunkForceLoadQueue.add(cameraChunkPosLong);
 				}
-			}
 
-			maxChunkLoadingRadius = chunkLoadingDistance;
+				for (int x = cameraChunkPos.x - chunkLoadingDistance; x <= cameraChunkPos.x + chunkLoadingDistance; x++) {
+					for (int z = cameraChunkPos.z - chunkLoadingDistance; z <= cameraChunkPos.z + chunkLoadingDistance; z++) {
+						Long forceLoadingPos = ChunkPos.asLong(x, z);
+
+						if (!forceLoadedChunksInDimension.contains(forceLoadingPos))
+							chunkForceLoadQueue.add(forceLoadingPos);
+					}
+				}
+
+				maxChunkLoadingRadius = chunkLoadingDistance;
+			}
 		}
 
 		playerViewedFrames.add(framePos.asLong());
