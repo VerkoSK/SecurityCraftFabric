@@ -227,6 +227,9 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 			Owner owner = ((net.geforcemods.securitycraft.api.IOwnable) level.getBlockEntity(pos)).getOwner();
 			Direction facing = level.getBlockState(pos).getValue(net.geforcemods.securitycraft.blocks.FrameBlock.FACING);
 
+			if (level.getBlockEntity(pos) instanceof IModuleInventory inv)
+				inv.dropAllModules();
+
 			level.setBlockAndUpdate(pos, SCContent.KEYPAD.defaultBlockState().setValue(KeypadBlock.FACING, facing).setValue(KeypadBlock.ROTATION, facing).setValue(KeypadBlock.POWERED, false));
 			((net.geforcemods.securitycraft.api.IOwnable) level.getBlockEntity(pos)).setOwner(owner.getName(), owner.getUUID());
 			return true;

@@ -22,6 +22,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -62,6 +65,9 @@ public interface IModuleInventory {
 			if (!be.getLevel().isClientSide) {
 				be.setChanged();
 				be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
+
+				if (module == ModuleType.DISGUISE)
+					updateWater(be);
 			}
 			else if (module == ModuleType.DISGUISE) {
 				be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 8);
@@ -85,6 +91,9 @@ public interface IModuleInventory {
 			if (!be.getLevel().isClientSide) {
 				be.setChanged();
 				be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
+
+				if (module == ModuleType.DISGUISE)
+					updateWater(be);
 			}
 			else if (module == ModuleType.DISGUISE) {
 				be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 8);
@@ -95,6 +104,18 @@ public interface IModuleInventory {
 					be.getLevel().sendBlockUpdated(above, be.getLevel().getBlockState(above), be.getLevel().getBlockState(above), 8);
 				}
 			}
+		}
+	}
+
+	/** A changed disguise can open or close the way for the water in a waterlogged block. */
+	private static void updateWater(BlockEntity be) {
+		BlockState state = be.getBlockState();
+
+		if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)) {
+			Level level = be.getLevel();
+
+			level.scheduleTick(be.getBlockPos(), Fluids.WATER, Fluids.WATER.getTickDelay(level));
+			level.updateNeighborsAt(be.getBlockPos(), state.getBlock());
 		}
 	}
 

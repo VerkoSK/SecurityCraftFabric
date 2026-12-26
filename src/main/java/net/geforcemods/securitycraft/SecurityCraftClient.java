@@ -621,6 +621,10 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(SCContent.SECURITY_CAMERA_ITEM, new net.geforcemods.securitycraft.renderers.SecurityCameraItemRenderer());
 
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> net.geforcemods.securitycraft.util.DisguiseUpdates.update(be));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
+			if (be instanceof net.geforcemods.securitycraft.blockentities.ProjectorBlockEntity projector)
+				putProjectorRenderDelegate(projector, projector.getProjectedState(), projector.getStackInSlot(36));
+		});
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((be, level) -> {
 			net.geforcemods.securitycraft.util.DisguiseUpdates.remove(be);
 

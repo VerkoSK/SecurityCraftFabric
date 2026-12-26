@@ -104,7 +104,10 @@ public class ScannerDoorBlock extends DoorBlock implements EntityBlock {
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.LOWER && level.getBlockEntity(pos) instanceof IModuleInventory inv)
+		//the block entity lives on the lower half, so breaking the upper half has to drop its modules from here
+		if (state.getValue(HALF) == DoubleBlockHalf.UPPER && !level.isClientSide && level.getBlockEntity(pos.below()) instanceof IModuleInventory inv)
+			inv.dropAllModules();
+		else if (player.isCreative() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
 			inv.getInventory().clear();
 
 		return super.playerWillDestroy(level, pos, state, player);
@@ -112,7 +115,7 @@ public class ScannerDoorBlock extends DoorBlock implements EntityBlock {
 
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && state.getValue(HALF) == DoubleBlockHalf.LOWER && level.getBlockEntity(pos) instanceof IModuleInventory inv)
+		if (!state.is(newState.getBlock()) && !net.geforcemods.securitycraft.ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && state.getValue(HALF) == DoubleBlockHalf.LOWER && level.getBlockEntity(pos) instanceof IModuleInventory inv)
 			inv.dropAllModules();
 
 		super.onRemove(state, level, pos, newState, isMoving);

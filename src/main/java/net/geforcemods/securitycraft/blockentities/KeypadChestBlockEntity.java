@@ -207,8 +207,12 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 
 		KeypadChestBlockEntity otherHalf = findOther();
 
-		if (propagate && otherHalf != null)
+		if (propagate && otherHalf != null && getOwner().owns(otherHalf)) {
 			otherHalf.setPasscode(passcode, false);
+
+			if (level != null)
+				level.sendBlockUpdated(otherHalf.getBlockPos(), otherHalf.getBlockState(), otherHalf.getBlockState(), 2);
+		}
 	}
 
 	/** Copies the salt+hash straight across, so both halves accept the same code without ever exposing the plaintext. */

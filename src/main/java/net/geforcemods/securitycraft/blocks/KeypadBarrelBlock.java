@@ -212,9 +212,7 @@ public class KeypadBarrelBlock extends Block implements EntityBlock {
 	public static class Convertible implements IPasscodeConvertible {
 		@Override
 		public boolean isUnprotectedBlock(BlockState state) {
-			//upstream matches the "barrels/wooden" tag to catch modded wooden barrels too; this port has no such
-			//tag wired up yet, so this is narrowed to vanilla's own barrel
-			return state.is(Blocks.BARREL);
+			return state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.WOODEN_BARRELS);
 		}
 
 		@Override

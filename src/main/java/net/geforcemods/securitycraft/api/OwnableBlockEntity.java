@@ -50,7 +50,12 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return saveWithoutMetadata(registries);
+		CompoundTag tag = saveWithoutMetadata(registries);
+
+		//the passcode data never leaves the server
+		tag.remove("passcodeHash");
+		tag.remove("salt");
+		return tag;
 	}
 
 	@Override

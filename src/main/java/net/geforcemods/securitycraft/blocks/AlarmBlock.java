@@ -127,6 +127,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock, 
 		}
 	}
 
+	/** Called by {@code LevelMixin} when the comparator output of a neighbor changes. */
 	public void onNeighborChange(BlockState state, LevelReader levelReader, BlockPos pos, BlockPos neighbor) {
 		if (levelReader.isClientSide() || !(levelReader instanceof Level level))
 			return;
@@ -188,7 +189,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock, 
 
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof IModuleInventory inv)
+		if (!state.is(newState.getBlock()) && !ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
 			inv.dropAllModules();
 
 		super.onRemove(state, level, pos, newState, isMoving);

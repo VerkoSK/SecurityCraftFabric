@@ -16,6 +16,8 @@
         "DamageTakenMixin",
         "EnderManMixin",
         "EntityMixin",
+        "ItemStackMixin",
+        "LevelMixin",
         "HopperBlockEntityMixin",
         "LivingEntityMixin",
         "MobMixin",
