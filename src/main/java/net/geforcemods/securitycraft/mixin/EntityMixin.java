@@ -11,10 +11,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.blockentities.RiftStabilizerBlockEntity;
+import net.geforcemods.securitycraft.util.BlockUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(Entity.class)
@@ -44,6 +48,31 @@ public class EntityMixin {
 		}
 		finally {
 			RiftStabilizerBlockEntity.popModdedTeleportSuppression();
+		}
+	}
+
+	@Inject(method = "removeVehicle()V", at = @At("HEAD"), cancellable = true)
+	private void securitycraft$preventReinforcedFloorGlitching(CallbackInfo ci) {
+		Entity self = (Entity) (Object) this;
+
+		if (ConfigHandler.preventReinforcedFloorGlitching && self.getVehicle() instanceof Boat boat && self instanceof Player player && !player.getAbilities().invulnerable) {
+			Vec3 incorrectDismountLocation = new Vec3(boat.getX(), boat.getBoundingBox().maxY, boat.getZ());
+			Vec3 dismountLocation = boat.getDismountLocationForPassenger(player);
+			Vec3 newCenterPos = dismountLocation.add(0.0F, player.getBbHeight() / 2, 0.0F);
+			Vec3 newEyePos = dismountLocation.add(0.0F, player.getEyeHeight(), 0.0F);
+
+			if (dismountLocation.equals(incorrectDismountLocation) && (BlockUtils.isInsideUnownedReinforcedBlocks(player.level(), player, newEyePos, player.getBbWidth()) || BlockUtils.isInsideUnownedReinforcedBlocks(player.level(), player, newCenterPos, player.getBbWidth()))) {
+				float oldYRot = player.getYRot();
+
+				player.setYRot(boat.getYRot() + 180.0F % 360.0F);
+				dismountLocation = boat.getDismountLocationForPassenger(player);
+				player.setYRot(oldYRot);
+
+				if (!dismountLocation.equals(incorrectDismountLocation))
+					player.setPos(dismountLocation);
+				else
+					ci.cancel();
+			}
 		}
 	}
 }

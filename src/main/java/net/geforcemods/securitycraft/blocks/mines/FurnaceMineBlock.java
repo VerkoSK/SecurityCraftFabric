@@ -27,8 +27,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 1:1 with the upstream {@code blocks.mines.FurnaceMineBlock}, minus {@code getAppearance} (an {@code IForgeBlock}
- * default with no Fabric equivalent) and minus the {@code newBlockEntity} override: upstream swaps the shared abstract
+ * 1:1 with the upstream {@code blocks.mines.FurnaceMineBlock}, minus the {@code newBlockEntity} override: upstream swaps the shared abstract
  * block entity type for the shared ownable one, which this port does not have, so the inherited
  * {@code BaseFullMineBlock#newBlockEntity} (abstract block entity type) is used instead. Both are a plain
  * {@code OwnableBlockEntity}.
@@ -90,5 +89,10 @@ public class FurnaceMineBlock extends BaseFullMineBlock {
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
 		return state.rotate(mirror.getRotation(state.getValue(FACING)));
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, net.minecraft.core.Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState().setValue(FACING, state.getValue(FACING));
 	}
 }

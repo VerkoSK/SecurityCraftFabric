@@ -92,7 +92,7 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, pos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);

@@ -135,7 +135,6 @@ public class KeypadChestBlock extends ChestBlock {
 				activate(state, level, pos, player);
 			}
 			else {
-				be.setPendingOpener(player);
 				NetworkHandler.openKeypadScreen(serverPlayer, pos, false, be.getOwner().getName());
 			}
 		}

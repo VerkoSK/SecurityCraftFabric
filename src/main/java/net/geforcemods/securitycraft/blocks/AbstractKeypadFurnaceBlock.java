@@ -143,7 +143,6 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 					activate(be, level, pos, player);
 				}
 				else {
-					be.setPendingOpener(player.getUUID());
 					NetworkHandler.openKeypadScreen(serverPlayer, pos, false, be.getOwner().getName());
 				}
 			}
@@ -159,7 +158,7 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, pos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);

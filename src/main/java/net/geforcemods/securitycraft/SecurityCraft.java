@@ -80,8 +80,22 @@ public class SecurityCraft implements ModInitializer {
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SCContent.SENTRY_ENTITY, net.minecraft.world.entity.Mob.createMobAttributes());
 		NetworkHandler.registerPayloads();
 		NetworkHandler.registerServerReceivers();
+		net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry.registerArgumentType(SCContent.id("single_game_profile"), net.geforcemods.securitycraft.commands.SingleGameProfileArgument.class, net.minecraft.commands.synchronization.SingletonArgumentInfo.contextFree(net.geforcemods.securitycraft.commands.SingleGameProfileArgument::singleGameProfile));
+		registerLowercasedEnumArgumentType();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> SCCommand.register(dispatcher));
+		//a player viewing a camera cannot use items
+		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+			net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
+
+			if (net.geforcemods.securitycraft.util.PlayerUtils.isPlayerMountedOnCamera(player) && stack.getItem() != SCContent.CAMERA_MONITOR)
+				return net.minecraft.world.InteractionResultHolder.fail(stack);
+
+			return net.minecraft.world.InteractionResultHolder.pass(stack);
+		});
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+			if (net.geforcemods.securitycraft.util.PlayerUtils.isPlayerMountedOnCamera(player))
+				return net.minecraft.world.InteractionResult.FAIL;
+
 			if (player.isSpectator())
 				return net.minecraft.world.InteractionResult.PASS;
 
@@ -109,10 +123,24 @@ public class SecurityCraft implements ModInitializer {
 				}
 			}
 
+			//right-clicking a shut down block with redstone dust reactivates it
+			if (!level.isClientSide && player.getItemInHand(hand).is(net.minecraft.world.item.Items.REDSTONE) && be instanceof net.geforcemods.securitycraft.api.IEMPAffected empAffected && empAffected.isShutDown()) {
+				empAffected.reactivate();
+
+				if (!player.isCreative())
+					player.getItemInHand(hand).shrink(1);
+
+				player.swing(hand);
+				return net.minecraft.world.InteractionResult.SUCCESS;
+			}
+
 			return net.minecraft.world.InteractionResult.PASS;
 		});
 		net.geforcemods.securitycraft.items.MineRemoteAccessToolItem.registerBindingCallback();
 		net.geforcemods.securitycraft.items.UniversalOwnerChangerItem.registerUseCallback();
+		net.geforcemods.securitycraft.items.UniversalBlockRemoverItem.registerUseCallback();
+		net.geforcemods.securitycraft.items.BlockReinforcerItem.registerAttackCallback();
+		net.geforcemods.securitycraft.items.BlockReinforcerItem.registerEnchantmentRestriction();
 		net.geforcemods.securitycraft.items.UniversalKeyChangerItem.registerUseCallback();
 		net.geforcemods.securitycraft.items.CodebreakerItem.registerUseCallback();
 		net.geforcemods.securitycraft.misc.ContainerLockEnforcement.register();
@@ -174,6 +202,11 @@ public class SecurityCraft implements ModInitializer {
 		LOGGER.info(" Repository: {}", PORT_REPO);
 		LOGGER.info(" Original Forge mod by Geforce, bl4ckscor3, Redstone_Dubstep, ChainmailPickaxe");
 		LOGGER.info("==================================================================");
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void registerLowercasedEnumArgumentType() {
+		net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry.registerArgumentType(SCContent.id("lowercased_enum"), net.geforcemods.securitycraft.commands.LowercasedEnumArgument.class, new net.geforcemods.securitycraft.commands.LowercasedEnumArgument.Info());
 	}
 
 	private static void registerItemStorages() {

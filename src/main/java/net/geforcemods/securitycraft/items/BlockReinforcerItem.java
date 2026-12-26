@@ -3,6 +3,7 @@ package net.geforcemods.securitycraft.items;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
+import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock;
 import net.minecraft.core.BlockPos;
@@ -11,10 +12,8 @@ import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -23,10 +22,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /**
- * Reinforces a vanilla block into its reinforced counterpart in place, or - in remove mode - instantly destroys a
- * reinforced block and drops it, bypassing its normal (much slower) break time, matching upstream's
- * UniversalBlockRemoverItem. Lvl1 always reinforces, the remover always removes, and Lvl2/Lvl3 default to
- * reinforcing but can be toggled to remove mode (stored in the {@link SCContent#UNREINFORCING} data component). Damages the tool per use when it has durability.
+ * Reinforces a vanilla block into its reinforced counterpart in place by left-clicking it, or - in un-reinforce mode - turns a
+ * reinforced block back into its vanilla counterpart. Lvl1 always reinforces, and Lvl2/Lvl3 default to reinforcing but can be
+ * toggled to un-reinforce mode (stored in the {@link SCContent#UNREINFORCING} data component). Damages the tool per use when it has durability.
  */
 public class BlockReinforcerItem extends Item {
 	/** The item's base capability: true = a reinforcer (Lvl1/2/3), false = the remover. */
@@ -114,53 +112,39 @@ public class BlockReinforcerItem extends Item {
 		}
 	}
 
-	@Override
-	public InteractionResult useOn(UseOnContext ctx) {
-		Level level = ctx.getLevel();
-		BlockPos pos = ctx.getClickedPos();
-		BlockState state = level.getBlockState(pos);
-		ItemStack stack = ctx.getItemInHand();
-		net.minecraft.world.entity.player.Player player = ctx.getPlayer();
-		Block target = isReinforcing(stack) ? SCContent.reinforcedCounterpart(state.getBlock()) : SCContent.vanillaCounterpart(state.getBlock());
+	/** Left-click conversion: reinforces or un-reinforces the clicked block while the tool is held in the main hand. */
+	public static void registerAttackCallback() {
+		net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+			if (player.isSpectator())
+				return net.minecraft.world.InteractionResult.PASS;
 
-		if (target == null || player == null || !level.mayInteract(player, pos))
-			return InteractionResult.PASS;
+			if (net.geforcemods.securitycraft.ConfigHandler.SERVER.inWorldUnReinforcing.get()) {
+				if (net.geforcemods.securitycraft.util.PlayerUtils.isPlayerMountedOnCamera(player))
+					return net.minecraft.world.InteractionResult.FAIL;
 
-		//removing reinforcement strips the block's protection entirely, so this must respect ownership just like
-		//breaking the block would (OwnershipUtils#getDestroyProgress) - otherwise anyone could un-reinforce (and
-		//thus bypass) somebody else's blocks.
-		if (!isReinforcing(stack)) {
-			BlockPos checkPos = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
-			net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(checkPos);
+				ItemStack stack = player.getMainHandItem();
 
-			if (be instanceof net.geforcemods.securitycraft.api.IOwnable ownable) {
-				if (!net.geforcemods.securitycraft.ConfigHandler.allowBreakingNonOwnedBlocks && !ownable.isOwnedBy(player)) {
-					net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, net.geforcemods.securitycraft.util.Utils.localize(stack.getDescriptionId()), net.geforcemods.securitycraft.util.Utils.localize("messages.securitycraft:notOwned", net.geforcemods.securitycraft.util.PlayerUtils.getOwnerComponent(ownable.getOwner())), net.minecraft.ChatFormatting.RED);
-					return InteractionResult.FAIL;
+				if (stack.getItem() instanceof BlockReinforcerItem item && item.reinforcing) {
+					maybeRemoveMending(level.registryAccess(), stack);
+
+					//when the client knows that a block will be converted on the server, it must not start breaking that block; SUCCESS still sends the click to the server, FAIL would not
+					if (convertBlock(level.getBlockState(pos), level, stack, pos, player))
+						return net.minecraft.world.InteractionResult.SUCCESS;
 				}
 			}
-			else if (!net.geforcemods.securitycraft.ConfigHandler.allowBreakingNonOwnedBlocks) {
-				return InteractionResult.FAIL;
-			}
-		}
 
-		if (level instanceof ServerLevel) {
-			if (isReinforcing(stack))
-				convertBlock(level, pos, state, target, new Owner(player));
-			else {
-				//matches upstream's remover: it doesn't downgrade the block to its vanilla counterpart in place,
-				//it instantly removes the reinforced block and drops it (bypassing the normal, much slower break
-				//time), same as the original UniversalBlockRemoverItem#onItemUseFirst
-				BlockPos destroyPos = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+	}
 
-				level.destroyBlock(destroyPos, true);
-			}
+	/** Mending must not be applied to the consumable reinforcer in an anvil. */
+	public static void registerEnchantmentRestriction() {
+		net.fabricmc.fabric.api.item.v1.EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, target, context) -> {
+			if (target.getItem() instanceof BlockReinforcerItem && enchantment.is(net.minecraft.world.item.enchantment.Enchantments.MENDING))
+				return net.fabricmc.fabric.api.util.TriState.FALSE;
 
-			if (!player.isCreative())
-				stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(ctx.getHand()));
-		}
-
-		return InteractionResult.SUCCESS;
+			return net.fabricmc.fabric.api.util.TriState.DEFAULT;
+		});
 	}
 
 	/**
@@ -170,20 +154,60 @@ public class BlockReinforcerItem extends Item {
 	 * @return false if there is nothing to convert, or if the block belongs to somebody else
 	 */
 	public boolean convertBlock(Level level, BlockPos pos, ItemStack stack, Owner owner) {
-		BlockState state = level.getBlockState(pos);
-		Block target = isReinforcing(stack) ? SCContent.reinforcedCounterpart(state.getBlock()) : SCContent.vanillaCounterpart(state.getBlock());
-
-		if (target == null || (level.getBlockEntity(pos) instanceof IOwnable ownable && !ownable.isOwnedBy(owner)))
-			return false;
-
-		convertBlock(level, pos, state, target, owner);
-		return true;
+		return convertBlock(level.getBlockState(pos), level, stack, pos, null, owner);
 	}
 
-	/** Replaces the block, and the other half of a two block high one, with {@code target} and keeps the block entity data. */
-	private static void convertBlock(Level level, BlockPos pos, BlockState state, Block target, Owner owner) {
+	public static boolean convertBlock(BlockState state, Level level, ItemStack stack, BlockPos pos, net.minecraft.world.entity.player.Player player) {
+		if (!player.isCreative() && level.mayInteract(player, pos)) {
+			boolean result = convertBlock(state, level, stack, pos, player, new Owner(player));
+
+			if (result && !level.isClientSide)
+				stack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+
+			return result;
+		}
+
+		return false;
+	}
+
+	public static boolean convertBlock(BlockState state, Level level, ItemStack stack, BlockPos pos, net.minecraft.world.entity.player.Player player, Owner owner) {
+		boolean isReinforcing = stack.getItem() instanceof BlockReinforcerItem item && item.isReinforcing(stack);
+		BlockState convertedState = getConvertedState(state, isReinforcing);
+
+		if (convertedState != null) {
+			BlockPos ownerPos = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+
+			if (level.getBlockEntity(ownerPos) instanceof IOwnable ownable && ((player != null && !ownable.isOwnedBy(player)) || !ownable.isOwnedBy(owner)))
+				return false;
+
+			if (!level.isClientSide)
+				convertBlock(level, pos, state, convertedState, isReinforcing, owner);
+
+			return true;
+		}
+
+		return false;
+	}
+
+	/** The state the block turns into when reinforced or un-reinforced, or null if it cannot be converted. */
+	public static BlockState getConvertedState(BlockState state, boolean isReinforcing) {
+		Block block = state.getBlock();
+
+		if (isReinforcing)
+			return SCContent.reinforcedCounterpart(block) instanceof IReinforcedBlock rb ? rb.convertToReinforced(state) : null;
+
+		return block instanceof IReinforcedBlock rb && SCContent.vanillaCounterpart(block) != null ? rb.convertToVanilla(state) : null;
+	}
+
+	/** Replaces the block at {@code pos} with {@code convertedState} and keeps its block entity data. The owner is left as it is. */
+	public static void convertStateWhileRetainingData(Level level, BlockPos pos, BlockState convertedState) {
+		convertSingleBlock(level, pos, convertedState, false, null, Block.UPDATE_ALL);
+	}
+
+	/** Replaces the block, and the other half of a two block high one, with its converted state and keeps the block entity data. */
+	private static void convertBlock(Level level, BlockPos pos, BlockState state, BlockState convertedState, boolean isReinforcing, Owner owner) {
 		if (!state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
-			convertSingleBlock(level, pos, state, target, owner, Block.UPDATE_ALL);
+			convertSingleBlock(level, pos, convertedState, isReinforcing, owner, Block.UPDATE_ALL);
 			return;
 		}
 
@@ -191,13 +215,17 @@ public class BlockReinforcerItem extends Item {
 		BlockState otherHalfState = level.getBlockState(otherHalfPos);
 		int flags = Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE; //the halves would break each other while only one of them is converted
 
-		convertSingleBlock(level, pos, state, target, owner, flags);
+		convertSingleBlock(level, pos, convertedState, isReinforcing, owner, flags);
 
-		if (otherHalfState.is(state.getBlock()))
-			convertSingleBlock(level, otherHalfPos, otherHalfState, target, owner, flags);
+		if (otherHalfState.is(state.getBlock())) {
+			BlockState otherHalfConverted = getConvertedState(otherHalfState, isReinforcing);
+
+			if (otherHalfConverted != null)
+				convertSingleBlock(level, otherHalfPos, otherHalfConverted, isReinforcing, owner, flags);
+		}
 	}
 
-	private static void convertSingleBlock(Level level, BlockPos pos, BlockState state, Block target, Owner owner, int flags) {
+	private static void convertSingleBlock(Level level, BlockPos pos, BlockState convertedState, boolean isReinforcing, Owner owner, int flags) {
 		net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
 		net.minecraft.nbt.CompoundTag tag = null;
 
@@ -211,12 +239,12 @@ public class BlockReinforcerItem extends Item {
 				clearable.clearContent();
 		}
 
-		level.setBlock(pos, target.withPropertiesOf(state), flags);
+		level.setBlock(pos, convertedState, flags);
 
 		if (tag != null && level.getBlockEntity(pos) != null)
 			level.getBlockEntity(pos).loadWithComponents(tag, level.registryAccess());
 
-		if (level.getBlockEntity(pos) instanceof IOwnable ownable)
+		if (isReinforcing && level.getBlockEntity(pos) instanceof IOwnable ownable)
 			ownable.setOwner(owner.getName(), owner.getUUID());
 	}
 }

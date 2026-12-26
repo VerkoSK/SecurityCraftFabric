@@ -17,6 +17,8 @@ public final class SCClientConfig {
 	public static TintMode tintMode = TintMode.ALL;
 	/** Whether to check for a newer SecurityCraft release on join and show a chat notification. */
 	public static boolean checkForUpdates = true;
+	/** Whether to send the welcome message when joining a world. */
+	public static boolean sayThanksMessage = true;
 
 	private SCClientConfig() {}
 
@@ -34,6 +36,9 @@ public final class SCClientConfig {
 
 				if (json.has("check_for_updates"))
 					checkForUpdates = json.get("check_for_updates").getAsBoolean();
+
+				if (json.has("sayThanksMessage"))
+					sayThanksMessage = json.get("sayThanksMessage").getAsBoolean();
 			}
 		}
 		catch (Exception e) {
@@ -54,6 +59,7 @@ public final class SCClientConfig {
 		json.addProperty("reinforced_block_tint_color", tintColor);
 		json.addProperty("reinforced_block_tint_mode", tintMode.name());
 		json.addProperty("check_for_updates", checkForUpdates);
+		json.addProperty("sayThanksMessage", sayThanksMessage);
 
 		try {
 			Files.writeString(FILE, new GsonBuilder().setPrettyPrinting().create().toJson(json));

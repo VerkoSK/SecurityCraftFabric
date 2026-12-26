@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
  * The deepslate mine, which needs the pillar axis of the block it is disguised as. 1:1 with the upstream
- * {@code blocks.mines.DeepslateMineBlock}, minus the Forge-only {@code getAppearance}.
+ * {@code blocks.mines.DeepslateMineBlock}.
  */
 public class DeepslateMineBlock extends BaseFullMineBlock {
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
@@ -42,5 +42,10 @@ public class DeepslateMineBlock extends BaseFullMineBlock {
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		return defaultBlockState().setValue(AXIS, context.getClickedFace().getAxis());
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction side, BlockState queryState, net.minecraft.core.BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState().setValue(AXIS, state.getValue(AXIS));
 	}
 }

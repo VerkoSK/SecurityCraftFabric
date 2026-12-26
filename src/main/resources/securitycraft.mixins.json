@@ -14,6 +14,7 @@
         "MobMixin",
         "PoiTypeMixin",
         "PoiTypesAccessor",
+        "ResultSlotMixin",
         "ShulkerMixin",
         "ThrownEnderpearlMixin",
         "camera.ChunkMapMixin",

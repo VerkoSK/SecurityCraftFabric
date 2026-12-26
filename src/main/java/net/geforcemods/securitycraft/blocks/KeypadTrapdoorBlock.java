@@ -79,7 +79,7 @@ public class KeypadTrapdoorBlock extends TrapDoorBlock implements EntityBlock {
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, pos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
@@ -153,5 +153,41 @@ public class KeypadTrapdoorBlock extends TrapDoorBlock implements EntityBlock {
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new KeypadTrapdoorBlockEntity(pos, state);
+	}
+
+	public static class Convertible implements net.geforcemods.securitycraft.api.IPasscodeConvertible {
+		@Override
+		public boolean isUnprotectedBlock(BlockState state) {
+			return state.is(net.geforcemods.securitycraft.SCContent.REINFORCED_BY_NAME.get("reinforced_iron_trapdoor"));
+		}
+
+		@Override
+		public boolean isProtectedBlock(BlockState state) {
+			return state.is(net.geforcemods.securitycraft.SCContent.KEYPAD_TRAPDOOR);
+		}
+
+		@Override
+		public boolean protect(Player player, Level level, BlockPos pos) {
+			return convert(level, pos, net.geforcemods.securitycraft.SCContent.KEYPAD_TRAPDOOR);
+		}
+
+		@Override
+		public boolean unprotect(Player player, Level level, BlockPos pos) {
+			return convert(level, pos, net.geforcemods.securitycraft.SCContent.REINFORCED_BY_NAME.get("reinforced_iron_trapdoor"));
+		}
+
+		private boolean convert(Level level, BlockPos pos, Block convertedBlock) {
+			BlockState state = level.getBlockState(pos);
+			BlockEntity be = level.getBlockEntity(pos);
+			net.minecraft.nbt.CompoundTag tag;
+
+			if (be instanceof IModuleInventory moduleInv)
+				moduleInv.dropAllModules();
+
+			tag = be.saveWithFullMetadata(level.registryAccess());
+			level.setBlockAndUpdate(pos, convertedBlock.defaultBlockState().setValue(FACING, state.getValue(FACING)).setValue(OPEN, false).setValue(HALF, state.getValue(HALF)).setValue(POWERED, false).setValue(WATERLOGGED, state.getValue(WATERLOGGED)));
+			level.getBlockEntity(pos).loadWithComponents(tag, level.registryAccess());
+			return true;
+		}
 	}
 }

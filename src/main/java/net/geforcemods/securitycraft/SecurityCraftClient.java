@@ -541,6 +541,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		}));
 
+		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.OpenKeyChangerScreenPayload.TYPE, (payload, context) -> context.client().execute(() -> context.client().setScreen(new net.geforcemods.securitycraft.screen.KeyChangerScreen(payload.pos()))));
+
 		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.BLOCK_REINFORCER_MENU, net.geforcemods.securitycraft.screen.BlockReinforcerScreen::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.SyncLockedContainersPayload.TYPE, (payload, context) -> context.client().execute(() -> {

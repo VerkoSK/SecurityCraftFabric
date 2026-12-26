@@ -27,9 +27,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A mine disguised as a full vanilla block. 1:1 with the upstream {@code blocks.mines.BaseFullMineBlock}, minus the
- * Forge-only {@code getAppearance} and the Jade/WAILA {@code IOverlayDisplay} implementation (neither has a Fabric
- * counterpart in this port), and with {@code onDestroyedByPlayer}/the 5-arg {@code getCloneItemStack} expressed
- * through their vanilla equivalents.
+ * Jade/WAILA {@code IOverlayDisplay} implementation (which has no Fabric counterpart in this port), and with
+ * {@code onDestroyedByPlayer}/the 5-arg {@code getCloneItemStack} expressed through their vanilla equivalents.
  */
 public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 	private final Block blockDisguisedAs;
@@ -128,12 +127,32 @@ public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 
 	/**
 	 * Upstream picks the disguise only when {@code IDisguisable.shouldPickBlockDisguise} holds, i.e. for players that
-	 * are neither in creative mode nor the owner. That check needs the player, which the Forge-only 5-arg overload
-	 * supplies and the vanilla hook does not, so the disguise is always handed out here.
+	 * are neither in creative mode nor the owner. The vanilla hook has no player, so on the client the local player (the
+	 * only one who can pick a block) is used.
 	 */
 	@Override
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+		if (level instanceof Level l && l.isClientSide && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+			Player player = ClientPlayerGetter.get();
+
+			if (player != null && !net.geforcemods.securitycraft.api.IDisguisable.shouldPickBlockDisguise(level, pos, player))
+				return super.getCloneItemStack(level, pos, state);
+		}
+
 		return new ItemStack(blockDisguisedAs);
+	}
+
+	/** Shows the disguised block to connected-texture and similar mods. */
+	@Override
+	public BlockState getAppearance(BlockState state, net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, net.minecraft.core.Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState();
+	}
+
+	/** Keeps the client class out of this block's own constant pool on a dedicated server. */
+	private static final class ClientPlayerGetter {
+		private static Player get() {
+			return net.minecraft.client.Minecraft.getInstance().player;
+		}
 	}
 
 	public Block getBlockDisguisedAs() {

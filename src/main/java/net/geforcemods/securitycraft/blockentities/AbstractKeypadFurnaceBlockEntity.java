@@ -58,7 +58,6 @@ public abstract class AbstractKeypadFurnaceBlockEntity extends AbstractFurnaceBl
 	private Owner owner = new Owner();
 	private String salt = UUID.randomUUID().toString();
 	private String passcodeHash = null;
-	private UUID pendingOpener;
 	private NonNullList<ItemStack> modules = NonNullList.<ItemStack>withSize(getMaxNumberOfModules(), ItemStack.EMPTY);
 	private BooleanOption sendAllowlistMessage = new SendAllowlistMessageOption(false);
 	private BooleanOption sendDenylistMessage = new SendDenylistMessageOption(true);
@@ -135,23 +134,12 @@ public abstract class AbstractKeypadFurnaceBlockEntity extends AbstractFurnaceBl
 		return hasPasscode() && PasscodeUtils.matches(passcodeHash, PasscodeUtils.hash(attempt, salt));
 	}
 
-	/** Remembers who is mid-passcode-entry so {@link #activate(ServerLevel)} knows whose screen to open. */
-	public void setPendingOpener(UUID playerId) {
-		pendingOpener = playerId;
-	}
+	@Override
+	public void activate(ServerLevel level) {}
 
 	@Override
-	public void activate(ServerLevel level) {
-		UUID playerId = pendingOpener;
-
-		pendingOpener = null;
-
-		if (playerId == null)
-			return;
-
-		ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);
-
-		if (player != null && getBlockState().getBlock() instanceof AbstractKeypadFurnaceBlock block)
+	public void activate(ServerLevel level, ServerPlayer player) {
+		if (getBlockState().getBlock() instanceof AbstractKeypadFurnaceBlock block)
 			block.activate(this, level, worldPosition, player);
 	}
 

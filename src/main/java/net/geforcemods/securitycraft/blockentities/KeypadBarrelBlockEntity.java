@@ -94,8 +94,6 @@ public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity im
 	private long cooldownEnd = 0;
 	private Map<ModuleType, Boolean> moduleStates = new EnumMap<>(ModuleType.class);
 	private ResourceLocation previousBarrel;
-	/** The player whose passcode attempt is currently being verified, so {@link #activate(ServerLevel)} knows who to open the menu for. */
-	private UUID pendingOpener;
 
 	public KeypadBarrelBlockEntity(BlockPos pos, BlockState state) {
 		super(SCContent.KEYPAD_BARREL_BLOCK_ENTITY, pos, state);
@@ -207,21 +205,12 @@ public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity im
 		return slot >= 100 ? getModuleInSlot(slot) : super.getItem(slot);
 	}
 
-	/** Remembers who is currently attempting the passcode, so a correct attempt opens the menu for them (see {@link #activate(ServerLevel)}). */
-	public void setPendingOpener(Player player) {
-		pendingOpener = player.getUUID();
-	}
+	@Override
+	public void activate(ServerLevel level) {}
 
 	@Override
-	public void activate(ServerLevel level) {
-		if (pendingOpener == null)
-			return;
-
-		Player player = level.getPlayerByUUID(pendingOpener);
-
-		pendingOpener = null;
-
-		if (player instanceof ServerPlayer && getBlockState().getBlock() instanceof KeypadBarrelBlock block)
+	public void activate(ServerLevel level, ServerPlayer player) {
+		if (getBlockState().getBlock() instanceof KeypadBarrelBlock block)
 			block.activate(getBlockState(), level, worldPosition, player);
 	}
 

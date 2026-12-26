@@ -3,6 +3,8 @@ package net.geforcemods.securitycraft.misc;
 import java.util.function.Consumer;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.geforcemods.securitycraft.ConfigHandler;
+import net.geforcemods.securitycraft.SCClientConfig;
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
@@ -22,7 +24,7 @@ public final class WelcomeMessage {
 
 	/** Called on client join; shows the message at most once per session. */
 	public static void show(Consumer<Component> messageSink) {
-		if (shown)
+		if (shown || ConfigHandler.disableThanksMessage || !SCClientConfig.sayThanksMessage)
 			return;
 
 		shown = true;

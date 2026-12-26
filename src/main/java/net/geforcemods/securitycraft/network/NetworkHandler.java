@@ -22,6 +22,7 @@ public final class NetworkHandler {
 	/** Registers all payload codecs. Must run on both sides, so it is called from the common initializer. */
 	public static void registerPayloads() {
 		PayloadTypeRegistry.playS2C().register(OpenKeypadScreenPayload.TYPE, OpenKeypadScreenPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(OpenKeyChangerScreenPayload.TYPE, OpenKeyChangerScreenPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(SetPasscodePayload.TYPE, SetPasscodePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(CheckPasscodePayload.TYPE, CheckPasscodePayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(SyncBlockReinforcerPayload.TYPE, SyncBlockReinforcerPayload.CODEC);
@@ -411,6 +412,10 @@ public final class NetworkHandler {
 			net.geforcemods.securitycraft.items.BlockReinforcerItem.setReinforcing(held, payload.isReinforcing());
 	}
 
+	public static void openKeyChangerScreen(ServerPlayer player, BlockPos pos) {
+		ServerPlayNetworking.send(player, new OpenKeyChangerScreenPayload(pos));
+	}
+
 	public static void openKeypadScreen(ServerPlayer player, BlockPos pos, boolean setup, String ownerName) {
 		ServerPlayNetworking.send(player, new OpenKeypadScreenPayload(pos, setup, ownerName));
 	}
@@ -421,9 +426,15 @@ public final class NetworkHandler {
 
 		net.geforcemods.securitycraft.api.PasscodeProtected keypad = resolvePasscodeProtected(player, payload.pos());
 
-		if (keypad != null && keypad.getOwner().isOwner(player)) {
+		if (!player.isSpectator() && keypad != null && (keypad instanceof net.geforcemods.securitycraft.api.IOwnable ownable ? ownable.isOwnedBy(player) : keypad.getOwner().isOwner(player))) {
 			keypad.setPasscode(payload.passcode());
-			player.displayClientMessage(Component.translatable("messages.securitycraft:passcode.set"), true);
+			//the Universal Key Changer's screen sends its own message
+			if (!player.isHolding(net.geforcemods.securitycraft.SCContent.UNIVERSAL_KEY_CHANGER))
+				player.displayClientMessage(Component.translatable("messages.securitycraft:passcode.set"), true);
+
+			//the passcode entry screen opens after every (re)set of a passcode, except for a blocked chest
+			if (!(keypad instanceof net.geforcemods.securitycraft.blockentities.KeypadChestBlockEntity chest && chest.isBlocked()) && keypad.hasPasscode())
+				openKeypadScreen(player, payload.pos(), false, keypad.getOwner().getName());
 		}
 	}
 
@@ -436,7 +447,7 @@ public final class NetworkHandler {
 		if (keypad != null && keypad.hasPasscode() && !keypad.isOnCooldown()) {
 			if (keypad.checkPasscode(payload.passcode())) {
 				player.closeContainer();
-				keypad.activate((ServerLevel) player.level());
+				keypad.activate((ServerLevel) player.level(), player);
 				player.displayClientMessage(Component.translatable("messages.securitycraft:passcode.correct"), true);
 			}
 			else {

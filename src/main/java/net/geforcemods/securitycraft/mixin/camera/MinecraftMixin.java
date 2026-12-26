@@ -38,6 +38,12 @@ public class MinecraftMixin {
 		}
 	}
 
+	@Inject(method = "pickBlock", at = @At("HEAD"), cancellable = true)
+	private void securitycraft$onPickBlock(CallbackInfo ci) {
+		if (SecurityCraftClient.isPlayerMountedOnCamera())
+			ci.cancel();
+	}
+
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void securitycraft$onStartAttack(CallbackInfoReturnable<Boolean> cir) {
 		if (SecurityCraftClient.isPlayerMountedOnCamera()) {

@@ -67,8 +67,6 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 	private long cooldownEnd = 0;
 	private Map<ModuleType, Boolean> moduleStates = new EnumMap<>(ModuleType.class);
 	private ResourceLocation previousChest;
-	/** The player whose passcode attempt is currently being verified, so {@link #activate(ServerLevel)} knows who to open the menu for. */
-	private UUID pendingOpener;
 
 	public KeypadChestBlockEntity(BlockPos pos, BlockState state) {
 		super(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, pos, state);
@@ -177,21 +175,12 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 		return slot >= 100 ? getModuleInSlot(slot) : super.getItem(slot);
 	}
 
-	/** Remembers who is currently attempting the passcode, so a correct attempt opens the menu for them (see {@link #activate(ServerLevel)}). */
-	public void setPendingOpener(Player player) {
-		pendingOpener = player.getUUID();
-	}
+	@Override
+	public void activate(ServerLevel level) {}
 
 	@Override
-	public void activate(ServerLevel level) {
-		if (pendingOpener == null)
-			return;
-
-		Player player = level.getPlayerByUUID(pendingOpener);
-
-		pendingOpener = null;
-
-		if (!isBlocked() && player instanceof ServerPlayer && getBlockState().getBlock() instanceof KeypadChestBlock block)
+	public void activate(ServerLevel level, ServerPlayer player) {
+		if (!isBlocked() && getBlockState().getBlock() instanceof KeypadChestBlock block)
 			block.activate(getBlockState(), level, worldPosition, player);
 	}
 
