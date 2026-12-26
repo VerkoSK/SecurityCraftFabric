@@ -31,10 +31,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 /**
  * Let your object implement this to be able to add modules to it.
  *
- * <p>The upstream mod additionally extends NeoForge's {@code IItemHandlerModifiable} so modules can be
- * inserted by hoppers; Fabric has no such capability interface, so it is dropped (the slot methods are
- * kept for internal use / a future Transfer-API wrapper). Automation of the module inventory is the only
- * behaviour lost by this adaptation.
+ * <p>The upstream mod additionally extends NeoForge's {@code IItemHandlerModifiable}, but never registers it as an
+ * item capability of a block, so neither there nor here can hoppers reach the module slots.
  *
  * @author bl4ckscor3
  */

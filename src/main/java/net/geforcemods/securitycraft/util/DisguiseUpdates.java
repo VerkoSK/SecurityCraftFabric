@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.util;
 
+import net.minecraft.world.level.block.DoorBlock;
 import net.geforcemods.securitycraft.blockentities.DisguisableBlockEntity;
 import net.geforcemods.securitycraft.SecurityCraftClient;
 import java.util.Collections;
@@ -36,9 +37,18 @@ public class DisguiseUpdates {
 			return;
 
 		BlockPos pos = be.getBlockPos();
+		BlockState state = be.getBlockState();
+
+		//the lower half lights up the whole door
+		if (!IDisguisable.getDisguisePos(state, pos).equals(pos))
+			return;
+
 		int light = IDisguisable.getDisguisedBlockState(be).map(BlockState::getLightEmission).orElse(0);
 
 		set(level, pos, light);
+
+		if (state.getBlock() instanceof DoorBlock && state.getBlock() instanceof IDisguisable)
+			set(level, pos.above(), light);
 
 		//disguisable block entities take care of this themselves
 		if (level.isClientSide && !(be instanceof DisguisableBlockEntity)) {
@@ -49,7 +59,12 @@ public class DisguiseUpdates {
 
 	public static void remove(BlockEntity be) {
 		if (be.getLevel() != null && be instanceof IModuleInventory)
+		{
 			set(be.getLevel(), be.getBlockPos(), 0);
+
+			if (be.getBlockState().getBlock() instanceof DoorBlock && IDisguisable.getDisguisePos(be.getBlockState(), be.getBlockPos()).equals(be.getBlockPos()))
+				set(be.getLevel(), be.getBlockPos().above(), 0);
+		}
 	}
 
 	private static void set(Level level, BlockPos pos, int light) {

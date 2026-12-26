@@ -46,7 +46,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * gating, configurable signal length, no weak power passing through), minus the
  * Frame-conversion / Codebreaker subsystems (separate blocks/items not present in this port).
  */
-public class KeypadBlock extends Block implements EntityBlock, SimpleWaterloggedBlock, net.geforcemods.securitycraft.api.IDoorActivator, INoWeakPower {
+public class KeypadBlock extends DisguisableBlock implements net.geforcemods.securitycraft.api.IDoorActivator, INoWeakPower {
 	public static final DirectionProperty FACING = BlockStateProperties.FACING;
 	public static final DirectionProperty ROTATION = DirectionProperty.create("rotation", Direction.Plane.HORIZONTAL);
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -170,19 +170,6 @@ public class KeypadBlock extends Block implements EntityBlock, SimpleWaterlogged
 			return state.setValue(ROTATION, ctx.getHorizontalDirection().getOpposite());
 		else
 			return state.setValue(ROTATION, facing);
-	}
-
-	@Override
-	protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos pos, BlockPos facingPos) {
-		if (state.getValue(WATERLOGGED))
-			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-
-		return super.updateShape(state, facing, facingState, level, pos, facingPos);
-	}
-
-	@Override
-	protected FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override

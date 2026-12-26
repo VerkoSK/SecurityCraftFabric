@@ -6,7 +6,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.fabricmc.fabric.api.block.BlockPickInteractionAware;
 import net.geforcemods.securitycraft.api.IDisguisable;
-import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +16,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -54,36 +52,8 @@ public abstract class DisguisableBlock extends OwnableBlock implements SimpleWat
 	}
 
 	@Override
-	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
-
-		if (disguisedState.getBlock() != this)
-			return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, disguisedState, player, level, pos);
-		else
-			return super.getDestroyProgress(state, player, level, pos);
-	}
-
-	public final int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
-		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
-
-		if (disguisedState.getBlock() != this)
-			return disguisedState.getLightEmission();
-		else
-			return state.getLightEmission();
-	}
-
-	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		return defaultBlockState().setValue(WATERLOGGED, ctx.getLevel().getFluidState(ctx.getClickedPos()).getType() == Fluids.WATER);
-	}
-
-	public SoundType getSoundType(BlockState state, LevelAccessor level, BlockPos pos) {
-		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
-
-		if (disguisedState.getBlock() != this)
-			return disguisedState.getSoundType();
-		else
-			return super.getSoundType(state);
 	}
 
 	@Override

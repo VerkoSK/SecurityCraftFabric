@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * it. A correct card/hack pulses redstone. Ported from upstream's {@code KeycardReaderBlockEntity}, minus the
  * disguise module and the Sonic Security System lock (not ported).
  */
-public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements MenuProvider, ExtendedScreenHandlerFactory<BlockPos>, Codebreakable, ITickingBlockEntity {
+public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements MenuProvider, ExtendedScreenHandlerFactory<BlockPos>, Codebreakable, ITickingBlockEntity, net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity {
 	protected boolean[] acceptedLevels = {
 			true, false, false, false, false
 	};
@@ -259,9 +259,14 @@ public class KeycardReaderBlockEntity extends CustomizableBlockEntity implements
 	}
 
 	@Override
+	public Object getRenderData() {
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
-				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.SMART
+				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.SMART, ModuleType.DISGUISE
 		};
 	}
 

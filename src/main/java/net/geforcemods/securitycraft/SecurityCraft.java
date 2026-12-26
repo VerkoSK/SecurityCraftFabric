@@ -62,6 +62,7 @@ public class SecurityCraft implements ModInitializer {
 	public void onInitialize() {
 		ConfigHandler.load();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(server -> net.geforcemods.securitycraft.blockentities.SecurityCameraBlockEntity.resetForceLoadingCounter());
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(net.geforcemods.securitycraft.commands.OwnerCommand::resendTints);
 		//a player who leaves a level (disconnect, dimension change, respawn) stops viewing cameras and frame feeds
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			if (entity instanceof net.minecraft.server.level.ServerPlayer player)

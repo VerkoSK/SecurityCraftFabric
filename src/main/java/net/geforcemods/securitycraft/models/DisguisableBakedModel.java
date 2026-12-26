@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.models;
 
+import net.geforcemods.securitycraft.api.IDisguisable;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -38,7 +39,7 @@ public class DisguisableBakedModel implements BakedModel, FabricBakedModel {
 
 	@Override
 	public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, RenderContext context) {
-		Object data = ((FabricBlockView) blockView).getBlockEntityRenderData(pos);
+		Object data = ((FabricBlockView) blockView).getBlockEntityRenderData(IDisguisable.getDisguisePos(state, pos));
 
 		if (data instanceof BlockState disguised) {
 			BakedModel disguiseModel = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(disguised);

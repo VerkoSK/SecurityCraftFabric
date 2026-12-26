@@ -19,6 +19,8 @@ public final class SCClientConfig {
 	public static boolean checkForUpdates = true;
 	/** Whether to send the welcome message when joining a world. */
 	public static boolean sayThanksMessage = true;
+	/** Whether to report mods that reset the camera entity right after a Security Camera has been mounted. */
+	public static boolean debugCameraResetTracing = false;
 
 	private SCClientConfig() {}
 
@@ -39,6 +41,9 @@ public final class SCClientConfig {
 
 				if (json.has("sayThanksMessage"))
 					sayThanksMessage = json.get("sayThanksMessage").getAsBoolean();
+
+				if (json.has("debug_camera_reset_tracing"))
+					debugCameraResetTracing = json.get("debug_camera_reset_tracing").getAsBoolean();
 			}
 		}
 		catch (Exception e) {
@@ -60,6 +65,7 @@ public final class SCClientConfig {
 		json.addProperty("reinforced_block_tint_mode", tintMode.name());
 		json.addProperty("check_for_updates", checkForUpdates);
 		json.addProperty("sayThanksMessage", sayThanksMessage);
+		json.addProperty("debug_camera_reset_tracing", debugCameraResetTracing);
 
 		try {
 			Files.writeString(FILE, new GsonBuilder().setPrettyPrinting().create().toJson(json));

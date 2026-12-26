@@ -56,7 +56,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
  * own per-block-entity salt, so passcodes are copied directly between the two chest halves' salt+hash fields instead
  * (see {@link #copyPasscodeFrom}). NeoForge item-handler capabilities are dropped per the port's Container-only rule.
  */
-public class KeypadChestBlockEntity extends ChestBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable, ISentryBulletContainer {
+public class KeypadChestBlockEntity extends ChestBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable, ISentryBulletContainer, net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity {
 	private String salt = UUID.randomUUID().toString();
 	private String passcodeHash = null;
 	private Owner owner = new Owner();
@@ -107,6 +107,10 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 
 		passcodeHash = tag.contains("passcodeHash") ? tag.getString("passcodeHash") : null;
 		owner.load(tag);
+
+		//the model has to be rebuilt when the disguise changes
+		if (level != null && level.isClientSide)
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
 
 		if (tag.contains("previous_chest")) {
 			String savedPreviousChest = tag.getString("previous_chest");
@@ -402,9 +406,14 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 	}
 
 	@Override
+	public Object getRenderData() {
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
-				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.REDSTONE, ModuleType.SMART, ModuleType.HARMING
+				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.REDSTONE, ModuleType.SMART, ModuleType.HARMING, ModuleType.DISGUISE
 		};
 	}
 

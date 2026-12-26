@@ -1,5 +1,13 @@
 package net.geforcemods.securitycraft.commands;
 
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.ResourceKey;
+import java.util.Map;
+import java.util.List;
+import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -29,7 +37,19 @@ public class OwnerCommand {
 	private static final SimpleCommandExceptionType ERROR_FILL_FAILED = new SimpleCommandExceptionType(Component.translatableWithFallback("commands.securitycraft.owner.fill.failed", "There are no ownable blocks in the given area or they are already owned by the given player"));
 	private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType((max, specified) -> Component.translatable("commands.fill.toobig", max, specified));
 
+	//chunks whose reinforced block tints have to be rebuilt on the clients after an owner change
+	private static final Map<ResourceKey<Level>, List<ChunkAccess>> TINT_UPDATE_QUEUE = new HashMap<>();
+
 	private OwnerCommand() {}
+
+	public static void resendTints(MinecraftServer server) {
+		TINT_UPDATE_QUEUE.forEach((dimension, chunks) -> {
+			if (!chunks.isEmpty()) {
+				server.getLevel(dimension).getChunkSource().chunkMap.resendBiomesForChunks(chunks);
+				chunks.clear();
+			}
+		});
+	}
 
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		//@formatter:off
@@ -107,6 +127,7 @@ public class OwnerCommand {
 				ownable.onOwnerChanged(state, level, pos, null, oldOwner, ownable.getOwner());
 
 			level.sendBlockUpdated(pos, state, state, 3);
+			TINT_UPDATE_QUEUE.computeIfAbsent(level.dimension(), r -> new ArrayList<>()).add(level.getChunk(pos));
 			source.sendSuccess(() -> Component.translatableWithFallback("commands.securitycraft.owner.set.success", "Set the owner at %s, %s, %s", pos.getX(), pos.getY(), pos.getZ()), true);
 			return 1;
 		}
@@ -133,6 +154,7 @@ public class OwnerCommand {
 			throw ERROR_AREA_TOO_LARGE.create(commandModificationBlockLimit, blockCount);
 		else {
 			int blocksModified = 0;
+			List<ChunkAccess> modifiedChunks = new ArrayList<>();
 
 			for (BlockPos pos : BlockPos.betweenClosed(area.minX(), area.minY(), area.minZ(), area.maxX(), area.maxY(), area.maxZ())) {
 				BlockEntity be = level.getBlockEntity(pos);
@@ -150,6 +172,7 @@ public class OwnerCommand {
 							ownable.onOwnerChanged(state, level, pos, null, oldOwner, ownable.getOwner());
 
 						level.sendBlockUpdated(pos, state, state, 3);
+						modifiedChunks.add(level.getChunk(pos));
 						blocksModified++;
 					}
 				}
@@ -160,6 +183,7 @@ public class OwnerCommand {
 			else {
 				int finalBlocksModified = blocksModified;
 
+				TINT_UPDATE_QUEUE.computeIfAbsent(level.dimension(), r -> new ArrayList<>()).addAll(modifiedChunks);
 				source.sendSuccess(() -> Component.translatableWithFallback("commands.securitycraft.owner.fill.success", "Successfully set the owner of %s block(s)", finalBlocksModified), true);
 				return blocksModified;
 			}

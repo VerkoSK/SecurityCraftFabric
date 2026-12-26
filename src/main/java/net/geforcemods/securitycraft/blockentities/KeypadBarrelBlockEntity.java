@@ -58,7 +58,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * ported), and the {@code SaltData} salt registry, exactly as in {@link KeypadChestBlockEntity} — see that class'
  * javadoc for why. NeoForge item-handler capabilities are dropped per the port's Container-only rule.
  */
-public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable, ISentryBulletContainer {
+public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable, ISentryBulletContainer, net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity {
 	private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
 	private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
 		@Override
@@ -143,6 +143,10 @@ public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity im
 
 		passcodeHash = tag.contains("passcodeHash") ? tag.getString("passcodeHash") : null;
 		owner.load(tag);
+
+		//the model has to be rebuilt when the disguise changes
+		if (level != null && level.isClientSide)
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
 
 		if (tag.contains("previous_barrel")) {
 			String savedPreviousBarrel = tag.getString("previous_barrel");
@@ -292,9 +296,14 @@ public class KeypadBarrelBlockEntity extends RandomizableContainerBlockEntity im
 	}
 
 	@Override
+	public Object getRenderData() {
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
-				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.SMART, ModuleType.HARMING
+				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.SMART, ModuleType.HARMING, ModuleType.DISGUISE
 		};
 	}
 
