@@ -7,8 +7,7 @@ Everything is measured against the original mod's own branch for the same Minecr
 (`Geforce132/SecurityCraft`), so "done" always means *behaves like the original*, not *behaves
 plausibly*.
 
-Development happens on **1.20.1** first. A release is only propagated to the other 15 branches once
-it has been tested there.
+The latest release is **V0.7.3**. V0.8 also brings the mod to Minecraft 26.4 and 26.4.1.
 
 ---
 
@@ -42,6 +41,10 @@ with its update notification.
 rotation, zooming, redstone module, and player view mounting), the Secure Trading Station, Projector,
 Block Change Detector, Username Logger, Motion Activated Light, Panic Button, and Alarm.
 
+---
+
+## In development
+
 **V0.8** — defence: the Sentry and Sentry Remote Access Tool (with targeting modes, disguise, and
 three sentry modes), the Taser and Powered Taser (plus the bullet entity), the Trophy System,
 Protecto, Floor Trap, Cage Trap (with Horizontal Reinforced Iron Bars), Rift Stabilizer, and the
@@ -71,7 +74,7 @@ What is left of the original's own blocks once the reinforced set is complete.
 | Briefcase | its own passcode and inventory |
 | Incognito Mask, Admin Tool | |
 
-Then: bring V1.0 to all 16 supported Minecraft versions, and a full pass comparing this port's
+Then: bring V1.0 to all supported Minecraft versions, and a full pass comparing this port's
 behaviour against the original's branch for each of them.
 
 ---
