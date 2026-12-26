@@ -562,10 +562,15 @@ public class SecurityCraftClient implements ClientModInitializer {
 		}));
 
 		ClientPlayNetworking.registerGlobalReceiver(OpenKeypadScreenPayload.TYPE, (payload, context) -> context.client().execute(() -> {
+			net.minecraft.network.chat.Component title;
 
-			net.minecraft.network.chat.Component title = context.client().level != null ? context.client().level.getBlockState(payload.pos()).getBlock().getName() : net.minecraft.network.chat.Component.empty();
+			if (context.client().level != null) {
+				net.minecraft.world.level.block.entity.BlockEntity be = context.client().level.getBlockEntity(payload.pos());
 
-
+				title = be instanceof net.minecraft.world.Nameable nameable ? nameable.getDisplayName() : context.client().level.getBlockState(payload.pos()).getBlock().getName();
+			}
+			else
+				title = net.minecraft.network.chat.Component.empty();
 
 			context.client().setScreen(payload.setup() ? new SetPasscodeScreen(payload.pos(), title) : new CheckPasscodeScreen(payload.pos(), title));
 
@@ -745,8 +750,19 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 				if (isMountingCamera) {
 					net.geforcemods.securitycraft.entity.camera.CameraController.setCameraMountedTimestamp();
+					net.geforcemods.securitycraft.entity.camera.CameraController.previousCameraType = mc.options.getCameraType();
+					mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+					mc.gui.setOverlayMessage(net.geforcemods.securitycraft.util.Utils.localize("mount.onboard", mc.options.keyShift.getTranslatedKeyMessage()), false);
 					resetCameraInfoMessageTime();
 				}
+				else {
+					if (net.geforcemods.securitycraft.entity.camera.CameraController.previousCameraType != null)
+						mc.options.setCameraType(net.geforcemods.securitycraft.entity.camera.CameraController.previousCameraType);
+
+					net.geforcemods.securitycraft.entity.camera.CameraController.resetOverlaysAfterDismount = true;
+				}
+
+				mc.levelRenderer.allChanged();
 			}
 
 		}));
