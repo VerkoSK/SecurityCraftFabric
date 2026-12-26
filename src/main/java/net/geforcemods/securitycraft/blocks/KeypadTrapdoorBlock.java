@@ -195,22 +195,6 @@ public class KeypadTrapdoorBlock extends TrapDoorBlock implements EntityBlock, I
 	}
 
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (player.isCreative() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
-			inv.getInventory().clear();
-
-		return super.playerWillDestroy(level, pos, state, player);
-	}
-
-	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IModuleInventory inv)
-			inv.dropAllModules();
-
-		super.onRemove(state, level, pos, newState, isMoving);
-	}
-
-	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new KeypadTrapdoorBlockEntity(pos, state);
 	}

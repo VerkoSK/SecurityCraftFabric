@@ -364,20 +364,22 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 	}
 
 	@Override
-	public void setOwner(String name, String uuid) {
-		if (owner.getName().equals(name) && owner.getUUID().equals(uuid))
-			return; //already applied; also breaks the recursion below
+	public void onOwnerChanged(BlockState state, Level level, BlockPos pos, Player player, Owner oldOwner, Owner newOwner) {
+		KeypadChestBlockEntity otherHalf = findOther();
 
+		if (otherHalf != null)
+			otherHalf.setOwner(getOwner().getName(), getOwner().getUUID());
+
+		IOwnable.super.onOwnerChanged(state, level, pos, player, oldOwner, newOwner);
+	}
+
+	@Override
+	public void setOwner(String name, String uuid) {
 		owner.set(name, uuid);
 		setChanged();
 
 		if (level != null)
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-
-		KeypadChestBlockEntity otherHalf = findOther();
-
-		if (otherHalf != null)
-			otherHalf.setOwner(name, uuid);
 	}
 
 	public boolean isBlocked() {

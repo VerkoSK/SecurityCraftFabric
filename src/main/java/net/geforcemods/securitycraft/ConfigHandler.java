@@ -123,8 +123,8 @@ public final class ConfigHandler {
 	public static double sentryBulletDamage = 2.0D;
 	public static List<String> sentryAttackableEntitiesAllowlist = List.of();
 	public static List<String> sentryAttackableEntitiesDenylist = List.of();
-	public static List<String> taserEffects = List.of("minecraft:weakness|1|200", "minecraft:nausea|1|200", "minecraft:slowness|1|200");
-	public static List<String> poweredTaserEffects = List.of("minecraft:weakness|3|400", "minecraft:nausea|3|400", "minecraft:slowness|3|400");
+	public static List<String> taserEffects = List.of("minecraft:weakness|2|200", "minecraft:nausea|2|200", "minecraft:slowness|2|200");
+	public static List<String> poweredTaserEffects = List.of("minecraft:weakness|5|400", "minecraft:nausea|5|400", "minecraft:slowness|5|400");
 
 	/** Set this to false to disable viewing camera feeds in frames (it loads chunks around every active frame camera). */
 	public static boolean frameFeedViewingEnabled = true;

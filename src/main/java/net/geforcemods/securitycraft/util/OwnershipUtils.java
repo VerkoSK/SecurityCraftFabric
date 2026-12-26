@@ -95,7 +95,7 @@ public final class OwnershipUtils {
 
 	/** Shared break handling of the reinforced buttons, levers and pressure plates: their Allowlist Module drops. */
 	public static void dropModulesOnRemove(BlockState state, Level level, BlockPos pos, BlockState newState) {
-		if (!state.is(newState.getBlock()) && ConfigHandler.alwaysDrop && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+		if (!state.is(newState.getBlock()) && !ConfigHandler.vanillaToolBlockBreaking && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
 			inv.dropAllModules();
 	}
 

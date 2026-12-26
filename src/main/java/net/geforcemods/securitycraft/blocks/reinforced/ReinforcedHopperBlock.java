@@ -163,4 +163,27 @@ public class ReinforcedHopperBlock extends HopperBlock implements IReinforcedBlo
 	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
 		return getDisguisedStack(level, pos).getItem() == asItem();
 	}
+
+	public static class ExtractionBlock implements net.geforcemods.securitycraft.api.IExtractionBlock {
+		@Override
+		public boolean canExtract(net.geforcemods.securitycraft.api.IOwnable ownable, Level level, BlockPos pos, BlockState state) {
+			ReinforcedHopperBlockEntity hopperBe = (ReinforcedHopperBlockEntity) level.getBlockEntity(pos);
+
+			if (!hopperBe.getOwner().isValidated())
+				return false;
+			else if (!ownable.getOwner().owns(hopperBe)) {
+				if (ownable instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+					return inv.isAllowed(hopperBe.getOwner().getName()); //hoppers can extract out of e.g. chests if the hopper's owner is on the chest's allowlist module
+
+				return false;
+			}
+			else
+				return true;
+		}
+
+		@Override
+		public Block getBlock() {
+			return SCContent.REINFORCED_BY_NAME.get("reinforced_hopper");
+		}
+	}
 }

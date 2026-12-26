@@ -249,16 +249,6 @@ public class KeypadChestBlock extends ChestBlock implements IDisguisable, BlockP
 	//such hook, and neighborChanged below already covers the case this port needs
 
 	@Override
-	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		//replaces upstream's un-ported SCEventHandler#onBlockEventBreak generic module-drop hook, matching the
-		//inline onRemove pattern this port already uses for KeypadBlock
-		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof IModuleInventory inv && inv.shouldDropModules())
-			inv.dropAllModules();
-
-		super.onRemove(state, level, pos, newState, isMoving);
-	}
-
-	@Override
 	public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
 		return combine(state, level, pos, false).apply(CONTAINER_MERGER).orElse(null);
 	}

@@ -39,7 +39,7 @@ public interface Codebreakable {
 
 		if (chance < 0.0D) {
 			PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.CODEBREAKER.getDescriptionId()), Utils.localize("messages.securitycraft:codebreakerDisabled"), ChatFormatting.RED);
-			return false;
+			return true;
 		}
 
 		if (!shouldAttemptCodebreak(player))

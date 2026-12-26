@@ -27,6 +27,7 @@ public class SCTags {
 		private Items() {}
 
 		public static final TagKey<Item> CAN_INTERACT_WITH_DOORS = tag("can_interact_with_doors");
+		public static final TagKey<Item> KEYCARD_HOLDER_CAN_HOLD = tag("keycard_holder_can_hold");
 
 		private static TagKey<Item> tag(String name) {
 			return TagKey.create(Registries.ITEM, SCContent.id(name));

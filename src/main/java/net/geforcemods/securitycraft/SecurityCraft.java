@@ -90,6 +90,8 @@ public class SecurityCraft implements ModInitializer {
 				net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.remove(block);
 		}
 		registerItemStorages();
+		net.geforcemods.securitycraft.api.SecurityCraftAPI.registerExtractionBlock(new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock.ExtractionBlock());
+		net.geforcemods.securitycraft.api.SecurityCraftAPI.registerExtractionBlock(new net.geforcemods.securitycraft.blocks.mines.IMSBlock.ExtractionBlock());
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(SCContent.SENTRY_ENTITY, net.minecraft.world.entity.Mob.createMobAttributes());
 		NetworkHandler.registerPayloads();
 		NetworkHandler.registerServerReceivers();

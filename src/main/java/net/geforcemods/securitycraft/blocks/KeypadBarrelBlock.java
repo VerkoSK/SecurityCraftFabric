@@ -1,7 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
 import net.geforcemods.securitycraft.SCContent;
-import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.IPasscodeConvertible;
 import net.geforcemods.securitycraft.api.Owner;
@@ -148,11 +147,6 @@ public class KeypadBarrelBlock extends DisguisableBlock {
 				Containers.dropContents(level, pos, container);
 				level.updateNeighbourForOutputSignal(pos, this);
 			}
-
-			//replaces upstream's un-ported SCEventHandler#onBlockEventBreak generic module-drop hook, matching the
-			//inline onRemove pattern this port already uses for KeypadBlock
-			if (be instanceof IModuleInventory inv)
-				inv.dropAllModules();
 		}
 
 		super.onRemove(state, level, pos, newState, isMoving);

@@ -119,11 +119,6 @@ public abstract class AbstractKeypadFurnaceBlock extends DisguisableBlock {
 				Containers.dropContents(level, pos, container);
 				level.updateNeighbourForOutputSignal(pos, this);
 			}
-
-			//upstream drops modules through a global BlockEvent.BreakEvent handler that isn't ported yet, so (like
-			//KeypadBlock) this drops them itself
-			if (level.getBlockEntity(pos) instanceof AbstractKeypadFurnaceBlockEntity be)
-				be.dropAllModules();
 		}
 
 		super.onRemove(state, level, pos, newState, isMoving);

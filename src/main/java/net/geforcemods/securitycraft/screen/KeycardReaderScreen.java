@@ -127,7 +127,6 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 		usableByField = addRenderableWidget(new EditBox(font, leftPos + 8, topPos + 66, 70, 15, Component.empty()));
 		usableByField.setHint(Utils.localize("gui.securitycraft:keycard_reader.usable_by.hint"));
 		usableByField.setMaxLength(16);
-		usableByField.setEditable(isOwner);
 
 		linkButton = addRenderableWidget(Button.builder(Utils.localize("gui.securitycraft:keycard_reader.link"), b -> {
 			ClientPlayNetworking.send(new SyncKeycardSettingsPayload(be.getBlockPos(), acceptedLevels, signature, true, getUsableBy()));
@@ -249,7 +248,7 @@ public class KeycardReaderScreen extends AbstractContainerScreen<KeycardReaderMe
 			return;
 		}
 
-		linkButton.active = isOwner && !isEmpty;
+		linkButton.active = !isEmpty;
 		setUsesButton.active = isLimited && !usesField.getValue().isEmpty();
 	}
 
