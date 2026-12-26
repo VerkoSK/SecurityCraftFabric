@@ -7,8 +7,7 @@ Everything is measured against the original mod's own branch for the same Minecr
 (`Geforce132/SecurityCraft`), so "done" always means *behaves like the original*, not *behaves
 plausibly*.
 
-Development happens on **1.20.1** first. A release is only propagated to the other 15 branches once
-it has been tested there.
+The latest release is **V0.7.3**. V0.8 also brings the mod to Minecraft 26.4 and 26.4.1.
 
 ---
 
@@ -38,43 +37,19 @@ Universal Key Changer, the Codebreaker, Keypad Door and Keypad Trapdoor on top o
 door work, the Retinal Scanner with the Scanner Door and Scanner Trapdoor, and the version checker
 with its update notification.
 
----
-
-## V0.7 — Surveillance
-
-Everything that watches and reports. The Portable Radar already covers the "who walked past" case;
-this release adds the rest of the original's detection blocks and the camera system.
-
-| Content | Notes |
-| --- | --- |
-| Security Camera + Camera Monitor | includes the camera entity the player's view is mounted on |
-| Username Logger | |
-| Motion Activated Light | |
-| Block Change Detector | |
-| Projector | |
-| Alarm, Panic Button | |
-| Secure Trading Station | |
-
-**Depends on:** the camera system needs its own view-mounting entity and a packet to enter and leave
-it; that is the bulk of the release.
+**V0.7** — surveillance (released across all 16 supported Minecraft versions): the Security Camera and Camera Monitor (with chunk loading, night vision,
+rotation, zooming, redstone module, and player view mounting), the Secure Trading Station, Projector,
+Block Change Detector, Username Logger, Motion Activated Light, Panic Button, and Alarm.
 
 ---
 
-## V0.8 — Defence
+## In development
 
-The blocks that shoot back.
-
-| Content | Notes |
-| --- | --- |
-| Sentry + Sentry Remote Access Tool | its own entity, targeting modes, disguise, three sentry modes |
-| Taser (and the powered variant) | plus the bullet entity |
-| Trophy System | shoots projectiles down |
-| Protecto | |
-| Floor Trap, Cage Trap | |
-| Rift Stabilizer | |
-| Inventory Scanner + scanner field | its prohibited-item list and the storage mode |
-
-**Depends on:** V0.7's module and targeting groundwork.
+**V0.8** — defence: the Sentry and Sentry Remote Access Tool (with targeting modes, disguise, and
+three sentry modes), the Taser and Powered Taser (plus the bullet entity), the Trophy System,
+Protecto, Floor Trap, Cage Trap (with Horizontal Reinforced Iron Bars), Rift Stabilizer, and the
+Inventory Scanner + scanner field (with prohibited-item list, confiscation storage, redstone output,
+and JEI drag-and-drop).
 
 ---
 
@@ -98,9 +73,8 @@ What is left of the original's own blocks once the reinforced set is complete.
 | Security Sea Boats (9 types) | |
 | Briefcase | its own passcode and inventory |
 | Incognito Mask, Admin Tool | |
-| Horizontal reinforced iron bars | |
 
-Then: bring V1.0 to all 16 supported Minecraft versions, and a full pass comparing this port's
+Then: bring V1.0 to all supported Minecraft versions, and a full pass comparing this port's
 behaviour against the original's branch for each of them.
 
 ---
@@ -128,5 +102,3 @@ They get folded into whichever release touches the same area.
 - **Lens colouring on 1.20.6** — the recipe does not apply the dye there.
 - **Module automation** — the original lets hoppers insert modules through a Forge capability. Fabric's
   equivalent is the Transfer API; nothing in the port exposes one yet.
-- **Disguise module** — works on the keypad and laser block. Every further disguisable block added
-  from V0.6 onwards has to be wired into the same baked-model wrapper.
