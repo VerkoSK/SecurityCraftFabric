@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.PasscodeProtected;
+import net.geforcemods.securitycraft.misc.StillValid;
 import net.geforcemods.securitycraft.network.SetPasscodePayload;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,13 +16,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** The passcode-setting screen (owner sets/replaces the code). 1:1 with upstream SetPasscodeScreen. */
-public class SetPasscodeScreen extends Screen {
+public class SetPasscodeScreen extends Screen implements StillValid {
 	private static final ResourceLocation TEXTURE = SCContent.id("textures/gui/container/blank.png");
 	private final int imageWidth = 176;
 	private final int imageHeight = 166;
 	private final BlockPos pos;
+	private BlockEntity be;
 	private final Component setup;
 	private final MutableComponent combined;
 	private int leftPos;
@@ -33,6 +39,15 @@ public class SetPasscodeScreen extends Screen {
 		this.pos = pos;
 		setup = Utils.localize("gui.securitycraft:passcode.setup");
 		combined = title.plainCopy().append(Component.literal(" ")).append(setup);
+	}
+
+	@Override
+	public boolean stillValid(Player player) {
+		//the block entity of a block that was just converted may arrive after the screen was opened
+		if (be == null && player.level().getBlockEntity(pos) instanceof PasscodeProtected passcodeProtected)
+			be = (BlockEntity) passcodeProtected;
+
+		return be == null || Container.stillValidBlockEntity(be, player);
 	}
 
 	@Override

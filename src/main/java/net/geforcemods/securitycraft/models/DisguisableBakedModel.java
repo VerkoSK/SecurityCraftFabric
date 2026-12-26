@@ -5,9 +5,12 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import net.fabricmc.fabric.api.blockview.v2.FabricBlockView;
+import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
+import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
 import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -44,7 +47,17 @@ public class DisguisableBakedModel implements BakedModel, FabricBakedModel {
 		if (data instanceof BlockState disguised) {
 			BakedModel disguiseModel = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(disguised);
 
+			BlendMode blendMode = BlendMode.fromRenderLayer(ItemBlockRenderTypes.getChunkRenderType(disguised));
+
+			//the disguise has to be drawn in its own render layer instead of the one of the disguised block
+			context.pushTransform(quad -> {
+				if (quad.material().blendMode() == BlendMode.DEFAULT)
+					quad.material(RendererAccess.INSTANCE.getRenderer().materialFinder().copyFrom(quad.material()).blendMode(blendMode).find());
+
+				return true;
+			});
 			((FabricBakedModel) disguiseModel).emitBlockQuads(blockView, disguised, pos, randomSupplier, context);
+			context.popTransform();
 		}
 		else
 			((FabricBakedModel) base).emitBlockQuads(blockView, state, pos, randomSupplier, context);

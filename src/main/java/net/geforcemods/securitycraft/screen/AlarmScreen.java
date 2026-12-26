@@ -18,6 +18,7 @@ import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.misc.StillValid;
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.geforcemods.securitycraft.blockentities.AlarmBlockEntity;
 import net.geforcemods.securitycraft.misc.ModuleType;
@@ -40,8 +41,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 
-public class AlarmScreen extends Screen {
+public class AlarmScreen extends Screen implements StillValid {
 	private static final ResourceLocation GUI_TEXTURE = SCContent.id("textures/gui/container/alarm.png");
 	private static final ResourceLocation PLAY_SOUND_SPRITE = SCContent.id("alarm/play_sound");
 	private static final ResourceLocation PLAY_SOUND_HIGHLIGHTED_SPRITE = SCContent.id("alarm/play_sound_highlighted");
@@ -156,6 +159,11 @@ public class AlarmScreen extends Screen {
 	@Override
 	public boolean isPauseScreen() {
 		return false;
+	}
+
+	@Override
+	public boolean stillValid(Player player) {
+		return Container.stillValidBlockEntity(be, player);
 	}
 
 	public class SoundScrollList extends ScrollPanel {
