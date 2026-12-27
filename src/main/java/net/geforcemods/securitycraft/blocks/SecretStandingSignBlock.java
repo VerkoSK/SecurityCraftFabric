@@ -65,9 +65,4 @@ public class SecretStandingSignBlock extends StandingSignBlock {
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new SecretSignBlockEntity(pos, state);
 	}
-
-	@Override
-	public net.minecraft.network.chat.MutableComponent getName() {
-		return net.minecraft.network.chat.Component.translatable(getDescriptionId().replace("_standing", ""));
-	}
 }
