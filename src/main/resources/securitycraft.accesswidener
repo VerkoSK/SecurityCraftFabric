@@ -101,3 +101,6 @@ mutable	field	net/minecraft/world/level/block/entity/BlockEntity	worldPosition	L
 # The disguise preview submits block entities itself and needs the level's camera state, which NeoForge opens up too.
 accessible	field	net/minecraft/client/renderer/LevelRenderer	levelRenderState	Lnet/minecraft/client/renderer/state/level/LevelRenderState;
 accessible	method	net/minecraft/client/renderer/feature/BlockFeatureRenderer	putBakedQuad	(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;FFFLnet/minecraft/client/resources/model/geometry/BakedQuad;Lcom/mojang/blaze3d/vertex/QuadInstance;Lnet/minecraft/client/renderer/chunk/ChunkSectionLayer;)V
+
+# DataFixHandler converts SecurityCraft's old item tags into data components.
+accessible	class	net/minecraft/util/datafix/fixes/ItemStackComponentizationFix$ItemStackData
