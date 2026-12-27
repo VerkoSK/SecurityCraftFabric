@@ -1,42 +1,51 @@
 package net.geforcemods.securitycraft.renderers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.geforcemods.securitycraft.SecurityCraftClient;
 import net.geforcemods.securitycraft.models.SecurityCameraModel;
-import net.minecraft.client.Minecraft;
+
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 
-public class SecurityCameraSpecialModelRenderer implements NoDataSpecialModelRenderer {
-	public static final SecurityCameraSpecialModelRenderer INSTANCE = new SecurityCameraSpecialModelRenderer();
-	private SecurityCameraModel model;
-
-	private SecurityCameraSpecialModelRenderer() {}
-
+public record SecurityCameraSpecialModelRenderer(SecurityCameraModel model, ResourceLocation texture) implements NoDataSpecialModelRenderer {
 	@Override
 	public void submit(ItemDisplayContext displayContext, PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean hasFoil, int seed) {
-		if (model == null) {
-			model = new SecurityCameraModel(Minecraft.getInstance().getEntityModels().bakeLayer(SecurityCraftClient.SECURITY_CAMERA_LOCATION));
-			model.cameraRotationPoint2.visible = false;
-			model.rotateCameraY(0.0F);
-			model.rotateCameraX(SecurityCameraModel.DEFAULT_X_ROT);
-		}
-
-		collector.submitModelPart(model.root(), pose, RenderType.entitySolid(SecurityCameraRenderer.TEXTURE), light, overlay, null, false, hasFoil, -1, null, seed);
+		collector.submitModelPart(model.root(), pose, RenderType.entitySolid(texture), light, overlay, null, false, hasFoil, -1, null, seed);
 	}
 
 	@Override
 	public void getExtents(java.util.Set<org.joml.Vector3f> extents) {
-		if (model == null) {
-			model = new SecurityCameraModel(Minecraft.getInstance().getEntityModels().bakeLayer(SecurityCraftClient.SECURITY_CAMERA_LOCATION));
+		model.root().getExtentsForGui(new PoseStack(), extents);
+	}
+
+	public record Unbaked(ResourceLocation texture) implements SpecialModelRenderer.Unbaked {
+		//@formatter:off
+		public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
+				i -> i.group(
+						ResourceLocation.CODEC.fieldOf("texture").forGetter(Unbaked::texture))
+				.apply(i, Unbaked::new));
+		//@formatter:on
+
+		@Override
+		public MapCodec<Unbaked> type() {
+			return MAP_CODEC;
+		}
+
+		@Override
+		public SpecialModelRenderer<?> bake(BakingContext ctx) {
+			SecurityCameraModel model = new SecurityCameraModel(ctx.entityModelSet().bakeLayer(SecurityCraftClient.SECURITY_CAMERA_LOCATION));
+
 			model.cameraRotationPoint2.visible = false;
 			model.rotateCameraY(0.0F);
 			model.rotateCameraX(SecurityCameraModel.DEFAULT_X_ROT);
+			return new SecurityCameraSpecialModelRenderer(model, texture.withPrefix("textures/entity/security_camera/").withSuffix(".png"));
 		}
-
-		PoseStack pose = new PoseStack();
-		model.root().getExtentsForGui(pose, extents);
 	}
 }
