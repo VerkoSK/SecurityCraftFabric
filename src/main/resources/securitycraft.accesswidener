@@ -110,3 +110,4 @@ accessible	method	net/minecraft/core/dispenser/DefaultDispenseItemBehavior	playS
 accessible	method	net/minecraft/core/dispenser/ProjectileDispenseBehavior	playSound	(Lnet/minecraft/core/dispenser/BlockSource;)V
 accessible	class	net/minecraft/client/renderer/ItemInHandRenderer$HandRenderSelection
 accessible	field	net/minecraft/world/entity/animal/horse/AbstractHorse	inventory	Lnet/minecraft/world/SimpleContainer;
+accessible	class	net/minecraft/util/datafix/fixes/ItemStackComponentizationFix$ItemStackData
