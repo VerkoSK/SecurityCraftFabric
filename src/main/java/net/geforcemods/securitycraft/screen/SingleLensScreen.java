@@ -2,6 +2,7 @@ package net.geforcemods.securitycraft.screen;
 
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.inventory.SingleLensMenu;
+import net.geforcemods.securitycraft.inventory.SingleLensMenu.SingleLensContainer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1:1 with the upstream {@code screen.SingleLensScreen}. */
 public class SingleLensScreen extends AbstractContainerScreen<SingleLensMenu> {
 	private static final Identifier TEXTURE = SCContent.id("textures/gui/container/single_lens.png");
+	private static final Identifier LENS_SLOT = SCContent.id("slot/lens");
 
 	public SingleLensScreen(SingleLensMenu menu, Inventory inv, Component title) {
 		super(menu, inv, title);
@@ -32,5 +34,8 @@ public class SingleLensScreen extends AbstractContainerScreen<SingleLensMenu> {
 	@Override
 	protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+
+		if (((SingleLensContainer) menu.be).getLensContainer().getItem(0).isEmpty())
+			guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, LENS_SLOT, leftPos + 80, topPos + 20, 16, 16);
 	}
 }
