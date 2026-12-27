@@ -89,6 +89,20 @@ public class PlayerUtils {
 		return Component.literal(owner.getName());
 	}
 
+	/** The owner named by the player head worn by the player, or the player themselves if the head names nobody. */
+	public static Owner getSkullOwner(Player player) {
+		ItemStack stack = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+
+		if (stack.getItem() == net.minecraft.world.item.Items.PLAYER_HEAD) {
+			net.minecraft.world.item.component.ResolvableProfile profile = stack.get(net.minecraft.core.component.DataComponents.PROFILE);
+
+			if (profile != null)
+				return new Owner(profile.name().orElse("ownerName"), profile.partialProfile().id() == null || profile.partialProfile().id().equals(net.minecraft.util.Util.NIL_UUID) ? "ownerUUID" : profile.partialProfile().id().toString());
+		}
+
+		return new Owner(player);
+	}
+
 	public static ItemStack getItemStackFromAnyHand(Player player, Item item) {
 		if (player.getMainHandItem().is(item))
 			return player.getMainHandItem();

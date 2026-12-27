@@ -1,5 +1,10 @@
 package net.geforcemods.securitycraft.fluids;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.ParticleOptions;
+import net.geforcemods.securitycraft.SecurityCraft;
 import java.util.Optional;
 
 import net.geforcemods.securitycraft.SCContent;
@@ -46,8 +51,23 @@ public abstract class FakeWaterFluid extends FlowingFluid {
 	}
 
 	@Override
+	public void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
+		if (!state.isSource() && !state.getValue(FALLING)) {
+			if (random.nextInt(64) == 0)
+				level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, random.nextFloat() * 0.25F + 0.75F, random.nextFloat() + 0.5F, false);
+		}
+		else if (random.nextInt(10) == 0)
+			level.addParticle(ParticleTypes.UNDERWATER, pos.getX() + random.nextFloat(), pos.getY() + random.nextFloat(), pos.getZ() + random.nextFloat(), 0.0D, 0.0D, 0.0D);
+	}
+
+	@Override
+	public ParticleOptions getDripParticle() {
+		return ParticleTypes.DRIPPING_WATER;
+	}
+
+	@Override
 	protected boolean canConvertToSource(ServerLevel level) {
-		return false;
+		return level.getGameRules().get(SecurityCraft.RULE_FAKE_WATER_SOURCE_CONVERSION);
 	}
 
 	@Override

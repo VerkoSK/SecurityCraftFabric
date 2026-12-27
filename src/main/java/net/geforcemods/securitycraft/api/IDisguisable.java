@@ -1,5 +1,8 @@
 package net.geforcemods.securitycraft.api;
 
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.SoundType;
 import java.util.Optional;
 
 import net.geforcemods.securitycraft.SCContent;
@@ -17,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public interface IDisguisable {
 	public default ItemStack getDisguisedStack(BlockGetter level, BlockPos pos) {
-		if (level != null && pos != null && level.getBlockEntity(pos) instanceof IModuleInventory be) {
+		if (level != null && pos != null && level.getBlockEntity(getDisguisePos(level.getBlockState(pos), pos)) instanceof IModuleInventory be) {
 			ItemStack stack = be.isModuleEnabled(ModuleType.DISGUISE) ? be.getModule(ModuleType.DISGUISE) : ItemStack.EMPTY;
 
 			if (!stack.isEmpty()) {
@@ -35,6 +38,28 @@ public interface IDisguisable {
 		return new ItemStack((Block) this);
 	}
 
+	/** The sound type of the disguise at the given position, or the given one if nothing is disguised there. */
+	public static SoundType getDisguisedSoundType(BlockGetter level, BlockPos pos, SoundType original) {
+		BlockState state = level.getBlockState(pos);
+
+		if (state.getBlock() instanceof IDisguisable) {
+			BlockState disguisedState = getDisguisedStateOrDefault(state, level, pos);
+
+			if (disguisedState.getBlock() != state.getBlock())
+				return disguisedState.getSoundType();
+		}
+
+		return original;
+	}
+
+	/** Where the disguise module of the given block is kept: both halves of a door use the lower one's. */
+	public static BlockPos getDisguisePos(BlockState state, BlockPos pos) {
+		if (state.getBlock() instanceof DoorBlock && state.getBlock() instanceof IDisguisable && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
+			return pos.below();
+
+		return pos;
+	}
+
 	public static boolean shouldPickBlockDisguise(BlockGetter level, BlockPos pos, Player player) {
 		return !player.isCreative() && !(level != null && level.getBlockEntity(pos) instanceof IOwnable ownable && ownable.isOwnedBy(player));
 	}
@@ -43,7 +68,7 @@ public interface IDisguisable {
 		if (level == null || pos == null)
 			return state;
 
-		return getDisguisedBlockState(level.getBlockEntity(pos)).orElse(state);
+		return getDisguisedBlockState(level.getBlockEntity(getDisguisePos(state, pos))).orElse(state);
 	}
 
 	public static Optional<BlockState> getDisguisedBlockState(BlockEntity be) {

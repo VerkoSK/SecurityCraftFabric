@@ -35,6 +35,12 @@ public final class ConfigHandler {
 		public final ConfigListValue poweredTaserEffects = new ConfigListValue(() -> ConfigHandler.poweredTaserEffects);
 		public final BooleanValue frameFeedViewingEnabled = new BooleanValue(() -> ConfigHandler.frameFeedViewingEnabled);
 		public final IntValue frameFeedViewDistance = new IntValue(() -> ConfigHandler.frameFeedViewDistance);
+		public final IntValue frameFeedForceloadingLimit = new IntValue(() -> ConfigHandler.frameFeedForceloadingLimit);
+		public final BooleanValue inWorldUnReinforcing = new BooleanValue(() -> ConfigHandler.inWorldUnReinforcing);
+		public final BooleanValue preventReinforcedFloorGlitching = new BooleanValue(() -> ConfigHandler.preventReinforcedFloorGlitching);
+		public final BooleanValue disableThanksMessage = new BooleanValue(() -> ConfigHandler.disableThanksMessage);
+		public final IntValue passcodeCheckCooldown = new IntValue(() -> ConfigHandler.passcodeCheckCooldown);
+		public final BooleanValue passcodeSpamLogWarningEnabled = new BooleanValue(() -> ConfigHandler.passcodeSpamLogWarningEnabled);
 	}
 
 	public record IntValue(java.util.function.IntSupplier getter) {
@@ -84,8 +90,8 @@ public final class ConfigHandler {
 	public static double ownedBreakingSlowdown = 1.0;
 	/** How much slower a non-owner breaks reinforced blocks, when breaking them is allowed at all. (upstream default 1.0) */
 	public static double nonOwnedBreakingSlowdown = 1.0;
-	/** Should players be able to claim blocks that have no owner yet, using the Universal Owner Changer? (upstream default true) */
-	public static boolean allowBlockClaim = true;
+	/** Should players be able to claim blocks that have no owner yet, using the Universal Owner Changer? (upstream default false) */
+	public static boolean allowBlockClaim = false;
 	/** Chance (0.0-1.0) that a single Codebreaker use breaks into a passcode-protected block. (upstream default 0.33) */
 	public static double codebreakerChance = 0.33;
 	/** Should the Codebreaker item be usable at all? (upstream default true) */
@@ -101,17 +107,24 @@ public final class ConfigHandler {
 	public static boolean trickScannersWithPlayerHeads = false;
 	public static boolean respectInvisibility = false;
 	public static boolean vanillaToolBlockBreaking = true;
-	public static int reinforcedSuffocationDamage = 10;
+	public static int reinforcedSuffocationDamage = 5;
+	public static boolean inWorldUnReinforcing = true;
+	public static boolean preventReinforcedFloorGlitching = false;
+	public static boolean disableThanksMessage = false;
+	public static int passcodeCheckCooldown = 250;
+	public static boolean passcodeSpamLogWarningEnabled = true;
+	public static String passcodeSpamLogWarning = "Player \"%1$s\" tried to enter a passcode into \"%2$s\" at position [%3$s] too quickly!";
+	public static int frameFeedForceloadingLimit = -1;
 
 	// --- V0.8 (Sentry, Taser, Inventory Scanner) ---
-	public static int inventoryScannerRange = 2;
+	public static int inventoryScannerRange = 3;
 	public static double taserDamage = 1.0D;
 	public static double poweredTaserDamage = 2.0D;
 	public static double sentryBulletDamage = 2.0D;
 	public static List<String> sentryAttackableEntitiesAllowlist = List.of();
 	public static List<String> sentryAttackableEntitiesDenylist = List.of();
-	public static List<String> taserEffects = List.of("minecraft:weakness|1|200", "minecraft:nausea|1|200", "minecraft:slowness|1|200");
-	public static List<String> poweredTaserEffects = List.of("minecraft:weakness|3|400", "minecraft:nausea|3|400", "minecraft:slowness|3|400");
+	public static List<String> taserEffects = List.of("minecraft:weakness|2|200", "minecraft:nausea|2|200", "minecraft:slowness|2|200");
+	public static List<String> poweredTaserEffects = List.of("minecraft:weakness|5|400", "minecraft:nausea|5|400", "minecraft:slowness|5|400");
 	/** Set this to false to disable viewing camera feeds in frames (it loads chunks around every active frame camera). (upstream default true) */
 	public static boolean frameFeedViewingEnabled = true;
 	/** Radius (in chunks) around a frame camera that is loaded and sent to players viewing it in a frame. (upstream default 16, range 2-32) */
@@ -202,6 +215,38 @@ public final class ConfigHandler {
 				if (json.has("frame_feed_fps_limit"))
 					frameFeedFpsLimit = Math.max(10, Math.min(260, json.get("frame_feed_fps_limit").getAsInt()));
 
+				if (json.has("trick_scanners_with_player_heads"))
+					trickScannersWithPlayerHeads = json.get("trick_scanners_with_player_heads").getAsBoolean();
+
+				if (json.has("respect_invisibility"))
+					respectInvisibility = json.get("respect_invisibility").getAsBoolean();
+
+				if (json.has("vanilla_tool_block_breaking"))
+					vanillaToolBlockBreaking = json.get("vanilla_tool_block_breaking").getAsBoolean();
+
+				if (json.has("reinforced_suffocation_damage"))
+					reinforcedSuffocationDamage = Math.max(-1, json.get("reinforced_suffocation_damage").getAsInt());
+
+				if (json.has("in_world_un_reinforcing"))
+					inWorldUnReinforcing = json.get("in_world_un_reinforcing").getAsBoolean();
+
+				if (json.has("prevent_reinforced_floor_glitching"))
+					preventReinforcedFloorGlitching = json.get("prevent_reinforced_floor_glitching").getAsBoolean();
+
+				if (json.has("disable_thanks_message"))
+					disableThanksMessage = json.get("disable_thanks_message").getAsBoolean();
+
+				if (json.has("passcode_check_cooldown"))
+					passcodeCheckCooldown = Math.max(0, Math.min(2000, json.get("passcode_check_cooldown").getAsInt()));
+
+				if (json.has("passcode_spam_log_warning_enabled"))
+					passcodeSpamLogWarningEnabled = json.get("passcode_spam_log_warning_enabled").getAsBoolean();
+
+				if (json.has("passcode_spam_log_warning"))
+					passcodeSpamLogWarning = json.get("passcode_spam_log_warning").getAsString();
+
+				if (json.has("frame_feed_forceloading_limit"))
+					frameFeedForceloadingLimit = Math.max(-1, json.get("frame_feed_forceloading_limit").getAsInt());
 				if (json.has("inventory_scanner_range"))
 					inventoryScannerRange = Math.max(0, json.get("inventory_scanner_range").getAsInt());
 
@@ -276,6 +321,17 @@ public final class ConfigHandler {
 		json.addProperty("max_alarm_range", maxAlarmRange);
 		json.addProperty("allow_camera_night_vision", allowCameraNightVision);
 		json.addProperty("retinal_scanner_face", retinalScannerFace);
+		json.addProperty("trick_scanners_with_player_heads", trickScannersWithPlayerHeads);
+		json.addProperty("respect_invisibility", respectInvisibility);
+		json.addProperty("vanilla_tool_block_breaking", vanillaToolBlockBreaking);
+		json.addProperty("reinforced_suffocation_damage", reinforcedSuffocationDamage);
+		json.addProperty("in_world_un_reinforcing", inWorldUnReinforcing);
+		json.addProperty("prevent_reinforced_floor_glitching", preventReinforcedFloorGlitching);
+		json.addProperty("disable_thanks_message", disableThanksMessage);
+		json.addProperty("passcode_check_cooldown", passcodeCheckCooldown);
+		json.addProperty("passcode_spam_log_warning_enabled", passcodeSpamLogWarningEnabled);
+		json.addProperty("passcode_spam_log_warning", passcodeSpamLogWarning);
+		json.addProperty("frame_feed_forceloading_limit", frameFeedForceloadingLimit);
 		json.addProperty("inventory_scanner_range", inventoryScannerRange);
 		json.addProperty("taser_damage", taserDamage);
 		json.addProperty("powered_taser_damage", poweredTaserDamage);

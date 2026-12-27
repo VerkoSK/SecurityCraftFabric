@@ -310,24 +310,30 @@ public class SecurityCameraBlockEntity extends DisguisableBlockEntity implements
 
 		if (chunkLoadingDistance > maxChunkLoadingRadius) {
 			Set<Long> forceLoadedChunksInDimension = FORCE_LOADED_CAMERA_CHUNKS.computeIfAbsent(level.dimension(), d -> new HashSet<>());
-			ChunkPos cameraChunkPos = ChunkPos.containing(worldPosition);
-			Long cameraChunkPosLong = cameraChunkPos.pack();
+			int frameFeedForceloadingLimit = net.geforcemods.securitycraft.ConfigHandler.SERVER.frameFeedForceloadingLimit.get();
 
-			if (!forceLoadedChunksInDimension.contains(cameraChunkPosLong)) {
-				net.geforcemods.securitycraft.util.CameraChunkTickets.forceForFrames((ServerLevel) level, cameraChunkPos.x(), cameraChunkPos.z());
-				chunkForceLoadQueue.add(cameraChunkPosLong);
-			}
+			if (frameFeedForceloadingLimit >= 0 && frameFeedForceloadingLimit <= forceLoadedChunksInDimension.size())
+				net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, net.geforcemods.securitycraft.util.Utils.localize(SCContent.FRAME.getDescriptionId()), net.geforcemods.securitycraft.util.Utils.localize("messages.securitycraft:frame.forceloadingLimitReached"), net.minecraft.ChatFormatting.RED);
+			else {
+				ChunkPos cameraChunkPos = ChunkPos.containing(worldPosition);
+				Long cameraChunkPosLong = cameraChunkPos.pack();
 
-			for (int x = cameraChunkPos.x() - chunkLoadingDistance; x <= cameraChunkPos.x() + chunkLoadingDistance; x++) {
-				for (int z = cameraChunkPos.z() - chunkLoadingDistance; z <= cameraChunkPos.z() + chunkLoadingDistance; z++) {
-					Long forceLoadingPos = ChunkPos.pack(x, z);
-
-					if (!forceLoadedChunksInDimension.contains(forceLoadingPos))
-						chunkForceLoadQueue.add(forceLoadingPos);
+				if (!forceLoadedChunksInDimension.contains(cameraChunkPosLong)) {
+					net.geforcemods.securitycraft.util.CameraChunkTickets.forceForFrames((ServerLevel) level, cameraChunkPos.x(), cameraChunkPos.z());
+					chunkForceLoadQueue.add(cameraChunkPosLong);
 				}
-			}
 
-			maxChunkLoadingRadius = chunkLoadingDistance;
+				for (int x = cameraChunkPos.x() - chunkLoadingDistance; x <= cameraChunkPos.x() + chunkLoadingDistance; x++) {
+					for (int z = cameraChunkPos.z() - chunkLoadingDistance; z <= cameraChunkPos.z() + chunkLoadingDistance; z++) {
+						Long forceLoadingPos = ChunkPos.pack(x, z);
+
+						if (!forceLoadedChunksInDimension.contains(forceLoadingPos))
+							chunkForceLoadQueue.add(forceLoadingPos);
+					}
+				}
+
+				maxChunkLoadingRadius = chunkLoadingDistance;
+			}
 		}
 
 		playerViewedFrames.add(framePos.asLong());
@@ -380,6 +386,14 @@ public class SecurityCameraBlockEntity extends DisguisableBlockEntity implements
 
 		if (level.isClientSide())
 			FrameFeedHandler.removeAllFrameLinks(GlobalPos.of(level.dimension(), worldPosition));
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null)
+			net.minecraft.world.Containers.dropContents(level, pos, getLensContainer());
+
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	public boolean hasPlayerFrameLink(Player player) {

@@ -294,6 +294,14 @@ public class ProjectorBlockEntity extends DisguisableBlockEntity implements Cont
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null)
+			net.minecraft.world.level.block.Block.popResource(level, pos, getStackInSlot(36));
+
+		super.preRemoveSideEffects(pos, state);
+	}
+
+	@Override
 	public int getContainerSize() {
 		return 37;
 	}
