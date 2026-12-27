@@ -39,7 +39,7 @@ public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModule
 		super.init();
 
 		leftPos += 90;
-		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 200, 15, 236, 50));
+		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 200, 15, 176, -45));
 		stateSelector.init(minecraft, width, height);
 	}
 
@@ -59,6 +59,9 @@ public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModule
 	@Override
 	protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+
+		if (stateSelector != null)
+			stateSelector.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
@@ -67,6 +70,14 @@ public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModule
 			return true;
 
 		return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	}
+
+	@Override
+	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+		if (stateSelector != null && stateSelector.mouseReleased(mouseX, mouseY, button))
+			return true;
+
+		return super.mouseReleased(mouseX, mouseY, button);
 	}
 
 	@Override
@@ -84,9 +95,6 @@ public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModule
 
 		module.set(SCContent.SAVED_BLOCK_STATE, new SavedBlockState(state, standingOrWall));
 		ClientPlayNetworking.send(new SetStateOnDisguiseModulePayload(state, standingOrWall));
-
-		if (stateSelector != null)
-			stateSelector.close();
 	}
 
 	@Override

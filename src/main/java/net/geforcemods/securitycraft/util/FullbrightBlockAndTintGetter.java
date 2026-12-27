@@ -19,7 +19,7 @@ public class FullbrightBlockAndTintGetter implements BlockAndTintGetter {
 
 	@Override
 	public BlockEntity getBlockEntity(BlockPos pos) {
-		return wrapped.getBlockEntity(pos);
+		return null;
 	}
 
 	@Override

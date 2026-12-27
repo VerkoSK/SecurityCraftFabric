@@ -4,32 +4,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.BlitRenderState;
-import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
-import org.joml.Matrix3x2f;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.inventory.StateSelectorAccessMenu;
-import net.geforcemods.securitycraft.util.ClientUtils;
 import net.geforcemods.securitycraft.util.FullbrightBlockAndTintGetter;
 import net.geforcemods.securitycraft.util.StandingOrWallType;
-import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
@@ -38,19 +19,13 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.item.BlockItem;
@@ -61,7 +36,6 @@ import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -72,10 +46,9 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	private static final ResourceLocation TEXTURE = SCContent.id("textures/gui/container/state_selector.png");
 	private static final int PAGE_LENGTH = 5;
 	private static final float ROTATION_SENSITIVITY = 0.1F;
-	private static final Vector3f Y_DRAG_ROTATION_VECTOR = new Vector3f((float) (1.0D / Math.sqrt(2)), 0, (float) (1.0D / Math.sqrt(2)));
-	private static final Quaternionf DEFAULT_ROTATION = ClientUtils.fromXYZDegrees(15.0F, -135.0F, 0.0F).rotateAxis(30.0F * ((float) Math.PI / 180.0F), Y_DRAG_ROTATION_VECTOR).mul(Axis.YP.rotationDegrees(-180.0F));
-	private static final EnumProperty<StandingOrWallType> STANDING_OR_WALL_TYPE_PROPERTY = EnumProperty.create("standing_or_wall", StandingOrWallType.class);
+	private static final Vector3f Y_DRAG_ROTATION_VECTOR = new Vector3f((float) (1.0D / Math.sqrt(2)), 0, (float) (-1.0D / Math.sqrt(2)));
 	private static final Vector3f Y_AXIS = new Vector3f(0.0F, 1.0F, 0.0F);
+	private static final EnumProperty<StandingOrWallType> STANDING_OR_WALL_TYPE_PROPERTY = EnumProperty.create("standing_or_wall", StandingOrWallType.class);
 	private final StateSelectorAccessMenu menu;
 	private final int xStart, yStart, slotToCheck;
 	private final int previewXTranslation, previewYTranslation;
@@ -92,16 +65,10 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	private int page, amountOfPages;
 	private Button previousPageButton, nextPageButton;
 	private Quaternionf dragRotation = new Quaternionf();
-	private Quaternionf rotation = new Quaternionf();
 	private Vector3f xRotationVector = new Vector3f();
 	private Vector3f yRotationVector = new Vector3f();
 	private boolean clickedInDragRegion = false;
 	private StandingOrWallType standingOrWallType = StandingOrWallType.NONE;
-	private GpuTexture previewTexture;
-	private GpuTextureView previewTextureView;
-	private GpuTexture previewDepthTexture;
-	private GpuTextureView previewDepthTextureView;
-	private CachedOrthoProjectionMatrixBuffer previewProjectionMatrixBuffer;
 
 	public StateSelector(StateSelectorAccessMenu menu, Component title, int xStart, int yStart, int slotToCheck, int dragStartX, int dragStartY, int previewXTranslation, int previewYTranslation) {
 		super(title);
@@ -137,7 +104,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 			if (item instanceof StandingAndWallBlockItem sawbi && standingOrWallType == StandingOrWallType.WALL)
 				blockToCheck = sawbi.wallBlock;
 
-			if (savedState != null && blockToCheck == savedState.getBlock())
+			if (blockToCheck == savedState.getBlock())
 				state = savedState;
 			else
 				state = item.getBlock().defaultBlockState();
@@ -147,128 +114,28 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-		// No-op: StateSelector is an embedded component of a container screen; the parent screen renders the background.
-	}
-
-	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-		DEFAULT_ROTATION.mul(dragRotation, rotation);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart, 0, 0, 193, 150, 256, 256);
+		int x = xStart + previewXTranslation;
+		int y = yStart + previewYTranslation;
+		int wh = 120;
+
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 		previousPageButton.render(guiGraphics, mouseX, mouseY, partialTick);
 		nextPageButton.render(guiGraphics, mouseX, mouseY, partialTick);
-		renderBlockPreview(guiGraphics, partialTick);
+		guiGraphics.guiRenderState.submitPicturesInPictureState(new GuiBlockModelRenderState(state, be, beRenderer, fullbrightBlockAndTintGetter, dragRotation, x, y, x + wh, y + wh, 1.0F, guiGraphics.scissorStack.peek()));
 
 		for (int i = 0; i < propertyButtons.size(); i++) {
 			String propertyName = propertyButtons.get(i).getProperty().getName();
 
-			guiGraphics.drawString(font, propertyName, xStart + 91 - font.width(propertyName) - 2, yStart + i * 23 + 10, 0xFF404040, false);
+			guiGraphics.drawString(font, propertyName, xStart + 91 - font.width(propertyName) - 2, yStart + i * 23 + 10, CommonColors.DARK_GRAY, false);
 		}
 
-		guiGraphics.drawString(font, page + "/" + amountOfPages, xStart + 100, yStart + 130, 0xFF404040, false);
-	}
-
-	private void renderBlockPreview(GuiGraphics guiGraphics, float partialTick) {
-		if (state == null || state.isAir())
-			return;
-
-		int previewSize = 68;
-		int centerX = xStart + previewXTranslation - 12;
-		int centerY = yStart + previewYTranslation - 12;
-		int x0 = centerX - previewSize / 2;
-		int y0 = centerY - previewSize / 2;
-		int x1 = x0 + previewSize;
-		int y1 = y0 + previewSize;
-
-		int guiScale = Math.max(1, (int) minecraft.getWindow().getGuiScale());
-		int texW = previewSize * guiScale;
-		int texH = previewSize * guiScale;
-
-		if (previewProjectionMatrixBuffer == null)
-			previewProjectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer("state_selector_preview", -1000.0F, 1000.0F, true);
-
-		GpuDevice device = RenderSystem.getDevice();
-		if (previewTexture == null || previewTexture.getWidth(0) != texW || previewTexture.getHeight(0) != texH) {
-			destroyPreviewTextures();
-			previewTexture = device.createTexture(() -> "sc_state_selector", 15, TextureFormat.RGBA8, texW, texH, 1, 1);
-			previewTexture.setTextureFilter(FilterMode.NEAREST, false);
-			previewTextureView = device.createTextureView(previewTexture);
-
-			previewDepthTexture = device.createTexture(() -> "sc_state_selector_depth", 15, TextureFormat.DEPTH32, texW, texH, 1, 1);
-			previewDepthTextureView = device.createTextureView(previewDepthTexture);
-		}
-
-		CommandEncoder encoder = device.createCommandEncoder();
-		encoder.clearColorAndDepthTextures(previewTexture, 0, previewDepthTexture, 1.0D);
-
-		RenderSystem.setProjectionMatrix(previewProjectionMatrixBuffer.getBuffer(texW, texH), ProjectionType.ORTHOGRAPHIC);
-		RenderSystem.outputColorTextureOverride = previewTextureView;
-		RenderSystem.outputDepthTextureOverride = previewDepthTextureView;
-
-		minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
-
-		PoseStack pose = new PoseStack();
-		pose.translate(texW / 2.0F, texH / 2.0F, 0.0F);
-		float scale = 24.0F * guiScale;
-		pose.scale(-scale, -scale, -scale);
-		pose.mulPose(rotation.rotateY((float) Math.toRadians(-90.0D)));
-		pose.translate(-0.5F, -0.5F, -0.5F);
-
-		BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-		renderBlockModel(state, pose, bufferSource);
-
-		if (beRenderer != null)
-			beRenderer.render(be, partialTick, pose, bufferSource, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, net.minecraft.world.phys.Vec3.ZERO);
-
-		bufferSource.endBatch();
-
-		RenderSystem.outputColorTextureOverride = null;
-		RenderSystem.outputDepthTextureOverride = null;
-		minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.LEVEL);
-
-		guiGraphics.guiRenderState.submitBlitToCurrentLayer(new BlitRenderState(
-				RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-				TextureSetup.singleTexture(previewTextureView),
-				new Matrix3x2f(guiGraphics.pose()),
-				x0, y0, x1, y1,
-				0.0F, 1.0F, 1.0F, 0.0F,
-				-1,
-				guiGraphics.scissorStack.peek()
-		));
-	}
-
-	public void destroyPreviewTextures() {
-		if (previewTexture != null) {
-			previewTexture.close();
-			previewTexture = null;
-		}
-		if (previewTextureView != null) {
-			previewTextureView.close();
-			previewTextureView = null;
-		}
-		if (previewDepthTexture != null) {
-			previewDepthTexture.close();
-			previewDepthTexture = null;
-		}
-		if (previewDepthTextureView != null) {
-			previewDepthTextureView.close();
-			previewDepthTextureView = null;
-		}
-	}
-
-	public void close() {
-		destroyPreviewTextures();
-		if (previewProjectionMatrixBuffer != null) {
-			previewProjectionMatrixBuffer.close();
-			previewProjectionMatrixBuffer = null;
-		}
+		guiGraphics.drawString(font, page + "/" + amountOfPages, xStart + 100, yStart + 130, CommonColors.DARK_GRAY, false);
 	}
 
 	@Override
-	public void removed() {
-		super.removed();
-		close();
+	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, xStart, yStart, 0.0F, 0.0F, 193, 150, 256, 256);
 	}
 
 	public void updateButtons(boolean updateInfo, boolean slotChanged) {
@@ -370,10 +237,12 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 		}
 	}
 
-	public void renderBlockModel(BlockState state, PoseStack pose, MultiBufferSource bufferSource) {
-		if (state.getRenderShape() == RenderShape.MODEL) {
-			minecraft.getBlockRenderer().renderSingleBlock(state, pose, bufferSource, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-		}
+	@Override
+	public boolean isMouseOver(double mouseX, double mouseY) {
+		boolean isWithinMainScreen = mouseX >= xStart && mouseX < xStart + 193 && mouseY >= yStart && mouseY < yStart + 150;
+
+		clickedInDragRegion = dragHoverChecker.checkHover(mouseX, mouseY);
+		return isWithinMainScreen || clickedInDragRegion;
 	}
 
 	@Override
@@ -382,7 +251,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 			Quaternionf inverted = new Quaternionf(dragRotation).invert();
 
 			dragRotation.mul(new Quaternionf().fromAxisAngleRad(Y_AXIS.rotate(inverted, xRotationVector), (float) dragX * ROTATION_SENSITIVITY));
-			dragRotation.mul(new Quaternionf().fromAxisAngleRad(Y_DRAG_ROTATION_VECTOR.rotate(inverted, yRotationVector), (float) -dragY * ROTATION_SENSITIVITY));
+			dragRotation.mul(new Quaternionf().fromAxisAngleRad(Y_DRAG_ROTATION_VECTOR.rotate(inverted, yRotationVector), (float) dragY * ROTATION_SENSITIVITY));
 			return true;
 		}
 
@@ -390,47 +259,20 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	}
 
 	@Override
-	public boolean isMouseOver(double mouseX, double mouseY) {
-		return (mouseX >= xStart && mouseX < xStart + 193 && mouseY >= yStart && mouseY < yStart + 150)
-				|| (dragHoverChecker != null && dragHoverChecker.checkHover(mouseX, mouseY));
-	}
-
-	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		for (int i = 0; i < propertyButtons.size(); i++) {
 			if (propertyButtons.get(i).mouseClicked(mouseX, mouseY, button))
-				return true;
+				break;
 		}
 
-		if (previousPageButton != null && previousPageButton.mouseClicked(mouseX, mouseY, button))
-			return true;
-
-		if (nextPageButton != null && nextPageButton.mouseClicked(mouseX, mouseY, button))
-			return true;
-
-		if (dragHoverChecker != null && dragHoverChecker.checkHover(mouseX, mouseY)) {
-			clickedInDragRegion = true;
-			return true;
-		}
-
-		return mouseX >= xStart && mouseX < xStart + 193 && mouseY >= yStart && mouseY < yStart + 150;
+		previousPageButton.mouseClicked(mouseX, mouseY, button);
+		nextPageButton.mouseClicked(mouseX, mouseY, button);
+		return false;
 	}
 
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
 		clickedInDragRegion = false;
-
-		for (int i = 0; i < propertyButtons.size(); i++) {
-			if (propertyButtons.get(i).mouseReleased(mouseX, mouseY, button))
-				return true;
-		}
-
-		if (previousPageButton != null && previousPageButton.mouseReleased(mouseX, mouseY, button))
-			return true;
-
-		if (nextPageButton != null && nextPageButton.mouseReleased(mouseX, mouseY, button))
-			return true;
-
 		return false;
 	}
 
@@ -438,7 +280,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		for (int i = 0; i < propertyButtons.size(); i++) {
 			if (propertyButtons.get(i).mouseScrolled(mouseX, mouseY, scrollX, scrollY))
-				return true;
+				break;
 		}
 
 		return false;
