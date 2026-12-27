@@ -1,6 +1,8 @@
 package net.geforcemods.securitycraft.screen;
 
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
 
 import net.minecraft.client.input.MouseButtonEvent;
 
@@ -61,6 +63,7 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 	private TextHoverChecker smartModuleHoverChecker;
 	private CallbackCheckbox showAllCheckbox;
 	private ColorChooser colorChooser;
+	private ColorChooserButton colorChooserButton;
 	private final DetectionMode previousMode;
 	private final boolean wasShowingHighlights;
 	private final int previousColor;
@@ -91,7 +94,7 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 		DateFormat dateFormat = DateFormat.getDateTimeInstance(DateFormat.DEFAULT, DateFormat.DEFAULT, Locale.getDefault());
 		boolean isOwner = be.isOwnedBy(minecraft.player);
 		int settingsX = leftPos + 173;
-		Button modeButton, colorChooserButton;
+		Button modeButton;
 		CallbackCheckbox highlightInWorldCheckbox;
 
 		modeButton = addRenderableWidget(new ModeButton(settingsX, topPos + 19, 20, 20, be.getMode().ordinal(), DetectionMode.values().length, b -> {
@@ -103,7 +106,7 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 		showAllCheckbox = addRenderableWidget(new CallbackCheckbox(settingsX, topPos + 65, 20, 20, Component.empty(), false, isSelected -> changeEntryList.updateFilteredEntries(), 0));
 		highlightInWorldCheckbox = addRenderableWidget(new CallbackCheckbox(settingsX, topPos + 90, 20, 20, Component.empty(), be.isShowingHighlights(), be::showHighlights, 0));
 		colorChooser = new ColorChooser(Component.empty(), settingsX, topPos + 135, previousColor, be::setColor);
-		colorChooserButton = addRenderableWidget(new ColorChooserButton(settingsX, topPos + 115, 20, 20, colorChooser));
+		colorChooserButton = addRenderableWidget(new ColorChooserButton(settingsX, topPos + 115, 20, 20, colorChooser, this::onColorChooserToggled));
 
 		clearButton.setTooltip(Tooltip.create(Utils.localize("gui.securitycraft:editModule.clear")));
 		modeButton.setTooltip(Tooltip.create(Utils.localize(be.getMode().getDescriptionId())));
@@ -137,6 +140,11 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 		changeEntryList.updateFilteredEntries();
 	}
 
+	private void onColorChooserToggled() {
+		if (!colorChooser.disabled)
+			colorChooser.init(width, height);
+	}
+
 	@Override
 	protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
 		guiGraphics.drawString(font, title, imageWidth / 2 - font.width(title) / 2, 6, 0xFF404040, false);
@@ -148,6 +156,12 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 
 		if (smartModuleHoverChecker != null && smartModuleHoverChecker.checkHover(mouseX, mouseY) && !be.isModuleEnabled(ModuleType.SMART))
 			guiGraphics.setComponentTooltipForNextFrame(font, smartModuleHoverChecker.getLines(), mouseX, mouseY);
+
+		if (colorChooser != null && !colorChooser.disabled) {
+			guiGraphics.nextStratum();
+			colorChooser.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+			colorChooser.render(guiGraphics, mouseX, mouseY, partialTick);
+		}
 
 		renderTooltip(guiGraphics, mouseX, mouseY);
 	}
@@ -161,10 +175,16 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 	protected void containerTick() {
 		if (changeEntryList != null)
 			changeEntryList.tick();
+
+		if (colorChooser != null && !colorChooser.disabled)
+			colorChooser.tick();
 	}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (colorChooser != null && !colorChooser.disabled)
+			return colorChooser.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+
 		if (changeEntryList != null)
 			changeEntryList.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 
@@ -173,7 +193,17 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (changeEntryList != null)
+		if (minecraft.player.isSpectator())
+			return false;
+
+		if (colorChooser != null && !colorChooser.disabled) {
+			if (colorChooserButton.isMouseOver(event.x(), event.y()))
+				return super.mouseClicked(event, doubleClick);
+
+			colorChooser.mouseClicked(event, doubleClick);
+			return true;
+		}
+		else if (changeEntryList != null)
 			changeEntryList.mouseClicked(event, doubleClick);
 
 		return super.mouseClicked(event, doubleClick);
@@ -181,6 +211,9 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		if (colorChooser != null && !colorChooser.disabled)
+			return colorChooser.mouseReleased(event);
+
 		if (changeEntryList != null)
 			changeEntryList.mouseReleased(event);
 
@@ -189,10 +222,29 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+		if (colorChooser != null && !colorChooser.disabled)
+			return colorChooser.mouseDragged(event, deltaX, deltaY);
+
 		if (changeEntryList != null)
 			changeEntryList.mouseDragged(event, deltaX, deltaY);
 
 		return super.mouseDragged(event, deltaX, deltaY);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (colorChooser != null && !colorChooser.disabled)
+			return colorChooser.keyPressed(event);
+
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (colorChooser != null && !colorChooser.disabled)
+			return colorChooser.charTyped(event);
+
+		return super.charTyped(event);
 	}
 
 	@Override

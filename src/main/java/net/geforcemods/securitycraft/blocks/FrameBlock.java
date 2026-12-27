@@ -15,7 +15,6 @@ import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -67,6 +66,14 @@ public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 	public FrameBlock(BlockBehaviour.Properties properties) {
 		super(properties);
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(WATERLOGGED, false));
+	}
+
+	@Override
+	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+		if (level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IOwnable ownable && ownable.getOwner().isDefaultOwner())
+			return net.geforcemods.securitycraft.util.OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos, true);
+
+		return super.getDestroyProgress(state, player, level, pos);
 	}
 
 	@Override
@@ -137,14 +144,6 @@ public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 			inv.getInventory().clear();
 
 		return super.playerWillDestroy(level, pos, state, player);
-	}
-
-	@Override
-	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		if (level.getBlockEntity(pos) instanceof IModuleInventory inv && inv.shouldDropModules())
-			inv.dropAllModules();
-
-		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 	}
 
 	@Override

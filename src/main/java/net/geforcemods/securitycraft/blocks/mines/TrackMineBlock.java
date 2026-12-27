@@ -4,7 +4,9 @@ import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.api.IExplosive;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.TrackMineBlockEntity;
+import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.BlockUtils;
+import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -25,21 +27,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * 1:1 with the upstream {@code blocks.mines.TrackMineBlock}. Fabric changes: upstream's {@code onMinecartPass} is a
- * NeoForge-only hook with no vanilla counterpart, so it is driven from the vanilla {@link #entityInside} hook
- * (which fires for rails because a minecart's bounding box overlaps them, exactly as vanilla's detector rail relies
- * on); {@code setPlacedBy} inlines the ownership set instead of posting NeoForge's {@code OwnershipEvent}; and the
- * access-transformer-based destroy-time juggling is replaced by this port's owner gate (see
- * {@code blocks.OwnableBlock}).
- */
 public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock {
+	private final float destroyTimeForOwner;
+
 	public TrackMineBlock(BlockBehaviour.Properties properties) {
-		super(properties);
+		super(OwnableBlock.withReinforcedDestroyTime(properties));
+		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
 	}
 
 	@Override
-	protected InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+	public InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		return exUseItemOn(heldItem, state, level, pos, player, hand, hit);
 	}
 
@@ -50,21 +47,19 @@ public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock
 
 	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		if (level.getBlockEntity(pos) instanceof IOwnable ownable && ownable.getOwner().owns() && !ownable.isOwnedBy(player))
-			return 0.0F;
-
-		return super.getDestroyProgress(state, player, level, pos);
+		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
 	}
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (placer instanceof Player player && level.getBlockEntity(pos) instanceof IOwnable ownable)
-			ownable.setOwner(player.getGameProfile().name(), player.getUUID().toString());
+		if (placer instanceof Player player)
+			if (level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IOwnable ownable)
+				ownable.setOwner(player.getGameProfile().name(), player.getUUID().toString());
 	}
 
 	@Override
-	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean stillInside) {
-		if (entity instanceof AbstractMinecart cart)
+	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean stillInside) {
+		if (!level.isClientSide() && entity instanceof AbstractMinecart cart)
 			onMinecartPass(state, level, pos, cart);
 	}
 
@@ -119,12 +114,12 @@ public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock
 	}
 
 	@Override
-	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return new TrackMineBlockEntity(pos, state);
+	public boolean explodesWhenInteractedWith() {
+		return false;
 	}
 
 	@Override
-	public boolean explodesWhenInteractedWith() {
-		return false;
+	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+		return new TrackMineBlockEntity(pos, state);
 	}
 }

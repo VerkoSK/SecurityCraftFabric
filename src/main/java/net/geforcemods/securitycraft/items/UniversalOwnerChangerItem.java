@@ -44,7 +44,7 @@ public class UniversalOwnerChangerItem extends Item {
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
 			ItemStack stack = player.getItemInHand(hand);
 
-			if (!(stack.getItem() instanceof UniversalOwnerChangerItem changer))
+			if (player.isSpectator() || !(stack.getItem() instanceof UniversalOwnerChangerItem changer))
 				return InteractionResult.PASS;
 
 			if (level.isClientSide()) {
@@ -54,11 +54,27 @@ public class UniversalOwnerChangerItem extends Item {
 				if (state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
 					pos = pos.below();
 
-				return level.getBlockEntity(pos) instanceof IOwnable ? InteractionResult.SUCCESS : InteractionResult.PASS;
+				if (level.getBlockEntity(pos) instanceof IOwnable)
+					net.geforcemods.securitycraft.util.ClientUtils.recompileChunk(pos);
+
+				//SUCCESS (not FAIL) so the server still receives the click and can tell the player the block cannot hold an owner
+				return InteractionResult.SUCCESS;
 			}
 
 			return changer.changeOwner(stack, new UseOnContext(player, hand, hitResult));
 		});
+	}
+
+	@Override
+	public InteractionResult use(Level level, Player player, net.minecraft.world.InteractionHand hand) {
+		ItemStack ownerChanger = player.getItemInHand(hand);
+
+		if (!ownerChanger.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+			message(player, "messages.securitycraft:universalOwnerChanger.noName", ChatFormatting.RED);
+			return InteractionResult.FAIL;
+		}
+
+		return InteractionResult.PASS;
 	}
 
 	private InteractionResult changeOwner(ItemStack stack, UseOnContext ctx) {
@@ -102,26 +118,18 @@ public class UniversalOwnerChangerItem extends Item {
 				return InteractionResult.FAIL;
 			}
 
-			if (!stack.has(DataComponents.CUSTOM_NAME))
-				newOwner = player.getName().getString();
+			newOwner = player.getName().getString();
 		}
 
-		//falling back to the default-owner UUID here (as if newOwner were unset) would silently strip the block's
-		//protection instead of transferring it, since Owner#owns() treats that UUID as "unowned" - so an unresolvable
-		//name must fail instead of resolving to that sentinel
-		java.util.Optional<String> resolvedUUID = PlayerUtils.resolveUUID(newOwner);
+		//a player who is not online is saved by name only, and owns the block by that name
+		String newOwnerUUID = PlayerUtils.isPlayerOnline(newOwner) ? PlayerUtils.getPlayerFromName(newOwner).getUUID().toString() : Owner.DEFAULT_OWNER_UUID;
 
-		if (resolvedUUID.isEmpty()) {
-			PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.UNIVERSAL_OWNER_CHANGER.getDescriptionId()), Utils.localize("messages.securitycraft:universalOwnerChanger.unknownPlayer", newOwner), ChatFormatting.RED);
-			return InteractionResult.FAIL;
-		}
-
-		ownable.setOwner(newOwner, resolvedUUID.get());
+		ownable.setOwner(newOwner, newOwnerUUID);
 		ownable.onOwnerChanged(state, level, pos, player, previousOwner, ownable.getOwner()); //e.g. switches a reinforced lever off, so it can't keep the previous owner's door open
 		level.sendBlockUpdated(pos, state, state, 3);
 
 		if (state.getBlock() instanceof DoorBlock && level.getBlockEntity(pos.above()) instanceof IOwnable upperOwnable) {
-			upperOwnable.setOwner(newOwner, resolvedUUID.get());
+			upperOwnable.setOwner(newOwner, newOwnerUUID);
 			level.sendBlockUpdated(pos.above(), level.getBlockState(pos.above()), level.getBlockState(pos.above()), 3);
 		}
 

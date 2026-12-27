@@ -64,11 +64,18 @@ public class KeypadBlockEntity extends CustomizableBlockEntity implements Passco
 	public void activate(ServerLevel level) {
 		BlockState state = getBlockState();
 
-		if (state.getBlock() instanceof KeypadBlock && !state.getValue(KeypadBlock.POWERED)) {
-			level.setBlockAndUpdate(worldPosition, state.setValue(KeypadBlock.POWERED, true));
-			BlockUtils.updateIndirectNeighbors(level, worldPosition, state.getBlock());
-			level.scheduleTick(worldPosition, state.getBlock(), getSignalLength());
+		if (state.getBlock() instanceof KeypadBlock block)
+			block.activate(state, level, worldPosition, getSignalLength());
+	}
+
+	@Override
+	public boolean shouldAttemptCodebreak(net.minecraft.world.entity.player.Player player) {
+		if (isDisabled()) {
+			player.displayClientMessage(net.geforcemods.securitycraft.util.Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			return false;
 		}
+
+		return !getBlockState().getValue(KeypadBlock.POWERED) && PasscodeProtected.super.shouldAttemptCodebreak(player);
 	}
 
 	/** The block state this keypad is disguised as (from an enabled disguise module), or null. */
@@ -108,6 +115,14 @@ public class KeypadBlockEntity extends CustomizableBlockEntity implements Passco
 		}
 
 		super.onOptionChanged(option);
+	}
+
+	@Override
+	public void onOwnerChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, net.geforcemods.securitycraft.api.Owner oldOwner, net.geforcemods.securitycraft.api.Owner newOwner) {
+		level.setBlockAndUpdate(pos, state.setValue(KeypadBlock.POWERED, false));
+		BlockUtils.updateIndirectNeighbors(level, pos, state.getBlock());
+		passcodeHash = null;
+		super.onOwnerChanged(state, level, pos, player, oldOwner, newOwner);
 	}
 
 	public boolean isDisabled() {
@@ -159,12 +174,6 @@ public class KeypadBlockEntity extends CustomizableBlockEntity implements Passco
 		salt = input.getStringOr("salt", salt);
 		cooldownEnd = System.currentTimeMillis() + input.getLongOr("cooldownLeft", 0L);
 		passcodeHash = input.getString("passcodeHash").orElse(null);
-	}
-
-	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		dropAllModules();
-		super.preRemoveSideEffects(pos, state);
 	}
 
 	@Override

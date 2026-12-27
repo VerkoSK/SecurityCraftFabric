@@ -102,15 +102,13 @@ public class CallbackSlider extends AbstractSliderButton {
 
 	@Override
 	protected void applyValue() {
+		if (step > 0.0 && max > min) {
+			double snapped = Mth.clamp(Math.round((min + value * (max - min)) / step) * step, min, max);
+
+			value = Mth.clamp((snapped - min) / (max - min), 0.0, 1.0);
+		}
+
 		updateMessage();
-
-		if (callback != null)
-			callback.accept(this);
-	}
-
-	@Override
-	public void onRelease(net.minecraft.client.input.MouseButtonEvent event) {
-		super.onRelease(event);
 
 		if (callback != null)
 			callback.accept(this);

@@ -45,6 +45,11 @@ public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity imple
 	}
 
 	@Override
+	public boolean isValidBlockState(BlockState state) {
+		return getType().isValid(state);
+	}
+
+	@Override
 	public BlockEntityType<?> getType() {
 		return SCContent.CREAKING_HEART_MINE_BLOCK_ENTITY;
 	}

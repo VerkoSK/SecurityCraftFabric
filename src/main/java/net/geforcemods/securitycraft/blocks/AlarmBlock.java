@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.api.IRedstoneConnector;
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IModuleInventory;
@@ -41,7 +42,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
+public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock, IRedstoneConnector {
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -79,6 +80,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 		return BlockUtils.isSideSolid(level, pos.relative(facing.getOpposite()), facing);
 	}
 
+	@Override
 	public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
 		return direction != null && direction.getAxis() != Axis.Y;
 	}
@@ -125,6 +127,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 		}
 	}
 
+	/** Called by {@code LevelMixin} when the comparator output of a neighbor changes. */
 	public void onNeighborChange(BlockState state, LevelReader levelReader, BlockPos pos, BlockPos neighbor) {
 		if (levelReader.isClientSide() || !(levelReader instanceof Level level))
 			return;
@@ -186,7 +189,7 @@ public class AlarmBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 
 	@Override
 	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		if (level.getBlockEntity(pos) instanceof IModuleInventory inv && inv.shouldDropModules())
+		if (!ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof IModuleInventory inv && inv.shouldDropModules())
 			inv.dropAllModules();
 
 		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);

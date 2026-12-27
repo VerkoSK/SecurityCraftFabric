@@ -2,11 +2,14 @@ package net.geforcemods.securitycraft.blocks.mines;
 
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.IBlockMine;
+import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.OwnableBlockEntity;
-import net.geforcemods.securitycraft.api.IBlockMine;
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
 import net.geforcemods.securitycraft.util.BlockUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
@@ -14,6 +17,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
@@ -27,13 +31,7 @@ import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * A mine disguised as a full vanilla block. 1:1 with the upstream {@code blocks.mines.BaseFullMineBlock}, minus the
- * NeoForge-only {@code getAppearance} and the Jade/WAILA {@code IOverlayDisplay} implementation (neither has a
- * Fabric counterpart in this port), and with {@code onDestroyedByPlayer}/the 5-arg {@code getCloneItemStack}
- * expressed through their vanilla equivalents.
- */
-public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
+public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine, IOverlayDisplay {
 	private final Block blockDisguisedAs;
 
 	public BaseFullMineBlock(BlockBehaviour.Properties properties, Block disguisedBlock) {
@@ -42,7 +40,7 @@ public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 	}
 
 	@Override
-	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext collisionContext) {
+	public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext collisionContext) {
 		if (collisionContext instanceof EntityCollisionContext ctx && ctx.getEntity() != null) {
 			Entity entity = ctx.getEntity();
 
@@ -56,7 +54,7 @@ public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 	}
 
 	@Override
-	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean stillInside) {
+	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean stillInside) {
 		if (level.getBlockEntity(pos) instanceof IOwnable ownable && !ownable.isOwnedBy(entity))
 			explode(level, pos);
 	}
@@ -122,18 +120,43 @@ public class BaseFullMineBlock extends ExplosiveBlock implements IBlockMine {
 		return new OwnableBlockEntity(SCContent.ABSTRACT_BLOCK_ENTITY, pos, state);
 	}
 
-	/**
-	 * Upstream picks the disguise only when {@code IDisguisable.shouldPickBlockDisguise} holds, i.e. for players that
-	 * are neither in creative mode nor the owner. That check needs the player, which this branch's 4-arg vanilla hook
-	 * does not supply, so the disguise is always handed out here (matching the 1.20.1 port's behaviour).
-	 */
 	@Override
-	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+		if (level instanceof Level l && l.isClientSide() && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+			Player player = ClientPlayerGetter.get();
+
+			if (player != null && !IDisguisable.shouldPickBlockDisguise(level, pos, player))
+				return super.getCloneItemStack(level, pos, state, includeData);
+		}
+
 		return new ItemStack(blockDisguisedAs);
+	}
+
+	/** Shows the disguised block to connected-texture and similar mods. */
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState();
+	}
+
+	/** Keeps the client class out of this block's own constant pool on a dedicated server. */
+	private static final class ClientPlayerGetter {
+		private static Player get() {
+			return net.minecraft.client.Minecraft.getInstance().player;
+		}
 	}
 
 	@Override
 	public Block getBlockDisguisedAs() {
 		return blockDisguisedAs;
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return new ItemStack(blockDisguisedAs);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return false;
 	}
 }

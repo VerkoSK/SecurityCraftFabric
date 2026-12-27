@@ -2,7 +2,6 @@ package net.geforcemods.securitycraft.blocks;
 
 import com.mojang.serialization.MapCodec;
 
-import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.blockentities.KeyPanelBlockEntity;
 import net.geforcemods.securitycraft.network.NetworkHandler;
 import net.minecraft.core.BlockPos;
@@ -45,17 +44,29 @@ public class KeyPanelBlock extends AbstractPanelBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-		if (state.getValue(POWERED))
+		if (!(level.getBlockEntity(pos) instanceof KeyPanelBlockEntity be))
+			return InteractionResult.PASS;
+
+		if (state.getValue(POWERED) && be.getSignalLength() > 0)
 			return InteractionResult.PASS;
 
 		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 
-		if (!(level.getBlockEntity(pos) instanceof KeyPanelBlockEntity be) || !(player instanceof ServerPlayer serverPlayer))
+		if (!(player instanceof ServerPlayer serverPlayer))
 			return InteractionResult.PASS;
 
 		if (be.isDisabled()) {
 			player.displayClientMessage(net.geforcemods.securitycraft.util.Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			return InteractionResult.SUCCESS;
+		}
+
+		if (!be.hasPasscode()) {
+			if (be.isOwnedBy(player))
+				NetworkHandler.openKeypadScreen(serverPlayer, pos, true, be.getOwner().getName());
+			else
+				net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), net.geforcemods.securitycraft.util.Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), net.minecraft.ChatFormatting.DARK_RED);
+
 			return InteractionResult.SUCCESS;
 		}
 
@@ -74,19 +85,7 @@ public class KeyPanelBlock extends AbstractPanelBlock {
 			return InteractionResult.SUCCESS;
 		}
 
-		Owner owner = be.getOwner();
-
-		if (owner.isOwner(player) && player.isShiftKeyDown())
-			NetworkHandler.openKeypadScreen(serverPlayer, pos, true, owner.getName());
-		else if (!be.hasPasscode()) {
-			if (owner.isOwner(player))
-				NetworkHandler.openKeypadScreen(serverPlayer, pos, true, owner.getName());
-			else
-				player.displayClientMessage(Component.translatable("messages.securitycraft:passcodeProtected.notSetUp"), true);
-		}
-		else
-			NetworkHandler.openKeypadScreen(serverPlayer, pos, false, owner.getName());
-
+		NetworkHandler.openKeypadScreen(serverPlayer, pos, false, be.getOwner().getName());
 		return InteractionResult.SUCCESS;
 	}
 

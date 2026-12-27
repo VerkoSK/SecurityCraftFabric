@@ -23,7 +23,7 @@ public class SmallButton extends Button {
 	protected void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 		renderDefaultSprite(guiGraphics);
 		Font font = net.minecraft.client.Minecraft.getInstance().font;
-		int color = active ? (isHoveredOrFocused() ? 0xFFFFA0 : 0xFFFFFF) : 0xA0A0A0;
+		int color = active ? (isHoveredOrFocused() ? 0xFFFFFFA0 : 0xFFFFFFFF) : 0xFFA0A0A0;
 		guiGraphics.drawCenteredString(font, Language.getInstance().getVisualOrder(getMessage()), getX() + width / 2, getY() + (height - 8) / 2, color);
 	}
 }

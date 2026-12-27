@@ -22,7 +22,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -185,7 +184,6 @@ public class ContainerLockData extends SavedData {
 		private final Owner owner;
 		private String passcodeHash;
 		private String salt;
-		private UUID pendingOpener;
 
 		private LockedContainer(ContainerLockData parent, List<BlockPos> positions, Owner owner) {
 			this.parent = parent;
@@ -215,30 +213,19 @@ public class ContainerLockData extends SavedData {
 			return owner;
 		}
 
-		/** Remembers who is currently attempting the passcode, so a correct attempt opens the container for them. */
-		public void setPendingOpener(Player player) {
-			pendingOpener = player.getUUID();
-		}
+		@Override
+		public void activate(ServerLevel level) {}
 
 		@Override
-		public void activate(ServerLevel level) {
-			if (pendingOpener == null)
-				return;
-
-			Player player = level.getPlayerByUUID(pendingOpener);
-
-			pendingOpener = null;
-
+		public void activate(ServerLevel level, ServerPlayer player) {
 			//let the block's own use() open it, instead of guessing at a menu ourselves: some mods build their
 			//container menu (size, tier, extra data) inside use() itself rather than through a plain MenuProvider,
 			//so opening it any other way risks a wrong-sized or broken screen. Either half works for a double
 			//container - the block's own merge logic finds its partner, same as right-clicking it normally would.
-			if (player instanceof ServerPlayer) {
-				BlockPos pos = positions.get(0);
-				BlockState state = level.getBlockState(pos);
+			BlockPos pos = positions.get(0);
+			BlockState state = level.getBlockState(pos);
 
-				state.useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
-			}
+			state.useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
 		}
 
 		@Override

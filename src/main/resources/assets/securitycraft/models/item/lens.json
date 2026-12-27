@@ -1,4 +1,14 @@
 {
 	"parent": "item/generated",
-	"textures": { "layer0": "securitycraft:item/lens" }
+	"textures": {
+		"layer0": "securitycraft:item/lens"
+	},
+	"overrides": [
+		{
+			"predicate": {
+				"securitycraft:colored": 1
+			},
+			"model": "securitycraft:item/lens_colored"
+		}
+	]
 }

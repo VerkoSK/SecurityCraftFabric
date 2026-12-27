@@ -53,6 +53,11 @@ public class SecretSignBlockEntity extends SignBlockEntity implements IOwnable, 
 	}
 
 	@Override
+	public boolean isValidBlockState(BlockState state) {
+		return getType().isValid(state);
+	}
+
+	@Override
 	public BlockEntityType<?> getType() {
 		return SCContent.SECRET_SIGN_BLOCK_ENTITY;
 	}
@@ -75,6 +80,14 @@ public class SecretSignBlockEntity extends SignBlockEntity implements IOwnable, 
 		moduleStates = readModuleStates(input);
 		readOptions(input);
 		owner = Owner.load(input);
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null && !net.geforcemods.securitycraft.ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && shouldDropModules())
+			dropAllModules();
+
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	@Override
