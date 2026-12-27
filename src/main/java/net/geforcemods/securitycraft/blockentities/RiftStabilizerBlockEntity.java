@@ -31,7 +31,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -505,7 +504,7 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	public enum TeleportationType {
-		CHORUS_FRUIT(Items.CHORUS_FRUIT.getDescriptionId()),
+		CHORUS_FRUIT("gui.securitycraft:rift_stabilizer.item_consumption"),
 		ENDER_PEARL(Items.ENDER_PEARL.getDescriptionId()),
 		ENDERMAN(EntityType.ENDERMAN.getDescriptionId()),
 		SHULKER(EntityType.SHULKER.getDescriptionId()),
