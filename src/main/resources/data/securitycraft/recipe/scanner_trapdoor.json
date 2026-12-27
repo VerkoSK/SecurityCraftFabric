@@ -1,6 +1,6 @@
 {
 	"type": "minecraft:crafting_shapeless",
-	"category": "redstone",
+	"category": "misc",
 	"ingredients": [
 		{ "item": "securitycraft:reinforced_iron_trapdoor" },
 		{ "item": "securitycraft:retinal_scanner" }
