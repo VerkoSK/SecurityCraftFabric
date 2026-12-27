@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "securitycraft:item/crystal_quartz"
+    "model": "securitycraft:block/reinforced_quartz_block",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15354974
+      }
+    ]
   }
 }

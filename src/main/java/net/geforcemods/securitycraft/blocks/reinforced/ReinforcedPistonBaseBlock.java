@@ -203,8 +203,8 @@ public class ReinforcedPistonBaseBlock extends PistonBaseBlock implements IReinf
 		if (pos.getY() >= level.getMinY() && pos.getY() <= level.getMaxY() - 1 && level.getWorldBorder().isWithinBounds(pos)) {
 			if (state.isAir())
 				return true;
-			else if (!state.is(Blocks.OBSIDIAN) && !state.is(Blocks.CRYING_OBSIDIAN) && !state.is(Blocks.RESPAWN_ANCHOR) && !state.is(Blocks.REINFORCED_DEEPSLATE)) {
-				if ((facing == Direction.DOWN && pos.getY() == level.getMinY()) || (facing == Direction.UP && pos.getY() == level.getMaxY() - 1))
+			else if (!state.is(Blocks.OBSIDIAN) && !state.is(Blocks.CRYING_OBSIDIAN) && !state.is(SCContent.REINFORCED_BY_NAME.get("reinforced_obsidian")) && !state.is(SCContent.REINFORCED_BY_NAME.get("reinforced_crying_obsidian")) && !state.is(Blocks.RESPAWN_ANCHOR) && !state.is(Blocks.REINFORCED_DEEPSLATE)) {
+				if ((facing == Direction.DOWN && pos.getY() == level.getMinY()) || (facing == Direction.UP && pos.getY() == level.getMaxY()))
 					return false;
 				else {
 					boolean isPushableSCBlock = state.getBlock() instanceof IReinforcedBlock || state.getBlock() instanceof ElectrifiedIronFenceBlock || state.getBlock() instanceof ElectrifiedIronFenceGateBlock;
@@ -297,6 +297,10 @@ public class ReinforcedPistonBaseBlock extends PistonBaseBlock implements IReinf
 					tag.putInt("x", posToMove.getX());
 					tag.putInt("y", posToMove.getY());
 					tag.putInt("z", posToMove.getZ());
+
+					//runs after saving, so the moved block keeps whatever the original one gives up
+					if (beToMove instanceof net.geforcemods.securitycraft.util.IPistonMoveListener listener)
+						listener.prePistonPushSideEffects(blocksToMove.get(l));
 				}
 
 				stateToPosMap.remove(posToMove);
@@ -357,7 +361,7 @@ public class ReinforcedPistonBaseBlock extends PistonBaseBlock implements IReinf
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return OwnershipUtils.newBlockEntity(pos, state);
+		return new net.geforcemods.securitycraft.blockentities.ValidationOwnableBlockEntity(pos, state);
 	}
 
 	@Override

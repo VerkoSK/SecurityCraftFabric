@@ -1,15 +1,18 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "securitycraft:item/reinforced_grass_block",
+    "model": "securitycraft:block/reinforced_grass_block",
     "tints": [
       {
-        "type": "minecraft:constant",
-        "value": -6710887
+        "type": "securitycraft:reinforced"
       },
       {
-        "type": "minecraft:constant",
-        "value": -11898560
+        "type": "securitycraft:reinforced",
+        "base": {
+          "type": "minecraft:grass",
+          "downfall": 1.0,
+          "temperature": 0.5
+        }
       }
     ]
   }

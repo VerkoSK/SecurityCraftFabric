@@ -1,5 +1,5 @@
 {
-	"parent": "block/cube",
+	"parent": "block/orientable",
 	"textures": {
 		"particle": "securitycraft:block/inventory_scanner",
 		"up": "securitycraft:block/inventory_scanner_top",

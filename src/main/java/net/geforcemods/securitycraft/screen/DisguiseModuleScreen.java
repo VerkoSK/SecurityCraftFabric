@@ -36,7 +36,7 @@ public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModule
 		super.init();
 
 		leftPos += 90;
-		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 200, 15, 236, 50));
+		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 200, 15, 176, -45));
 		stateSelector.init(width, height);
 	}
 
@@ -49,6 +49,9 @@ public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModule
 	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
 		super.extractBackground(extractor, mouseX, mouseY, partialTicks);
 		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+
+		if (stateSelector != null)
+			stateSelector.extractBackground(extractor, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
@@ -60,9 +63,15 @@ public class DisguiseModuleScreen extends AbstractContainerScreen<DisguiseModule
 	}
 
 	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (stateSelector != null && stateSelector.mouseReleased(event))
+			return true;
+
+		return super.mouseReleased(event);
+	}
+
+	@Override
 	public void onClose() {
-		if (stateSelector != null)
-			stateSelector.onClose();
 		super.onClose();
 
 		ItemStack module = menu.getInventory().getModule();

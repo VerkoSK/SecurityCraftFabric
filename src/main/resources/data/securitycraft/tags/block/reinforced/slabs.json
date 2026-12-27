@@ -46,7 +46,13 @@
     "securitycraft:reinforced_tuff_slab",
     "securitycraft:reinforced_weathered_cut_copper_slab",
     "securitycraft:reinforced_polished_tuff_slab",
-    "securitycraft:reinforced_tuff_brick_slab"
+    "securitycraft:reinforced_tuff_brick_slab",
+    "securitycraft:reinforced_sulfur_slab",
+    "securitycraft:reinforced_polished_sulfur_slab",
+    "securitycraft:reinforced_sulfur_brick_slab",
+    "securitycraft:reinforced_cinnabar_slab",
+    "securitycraft:reinforced_polished_cinnabar_slab",
+    "securitycraft:reinforced_cinnabar_brick_slab"
   ],
   "replace": false
 }

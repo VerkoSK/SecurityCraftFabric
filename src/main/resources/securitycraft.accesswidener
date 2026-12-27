@@ -98,3 +98,7 @@ accessible	field	net/minecraft/world/entity/animal/equine/AbstractHorse	inventor
 # while extracting its render state so the extracted BlockEntityRenderState carries the real BlockPos.
 accessible	field	net/minecraft/world/level/block/entity/BlockEntity	worldPosition	Lnet/minecraft/core/BlockPos;
 mutable	field	net/minecraft/world/level/block/entity/BlockEntity	worldPosition	Lnet/minecraft/core/BlockPos;
+accessible	class	net/minecraft/util/datafix/fixes/ItemStackComponentizationFix$ItemStackData
+
+# The disguise preview submits block entities itself and needs the camera state of the level.
+accessible	field	net/minecraft/client/renderer/LevelRenderer	levelRenderState	Lnet/minecraft/client/renderer/state/level/LevelRenderState;

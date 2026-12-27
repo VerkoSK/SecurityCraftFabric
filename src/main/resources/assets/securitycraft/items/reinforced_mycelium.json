@@ -1,11 +1,10 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "securitycraft:item/reinforced_mycelium",
+    "model": "securitycraft:block/reinforced_mycelium",
     "tints": [
       {
-        "type": "minecraft:constant",
-        "value": -6710887
+        "type": "securitycraft:reinforced"
       }
     ]
   }

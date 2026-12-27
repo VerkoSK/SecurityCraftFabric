@@ -71,7 +71,7 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 		projectionOffsetSlider.setFGColor(14737632);
 		projectionOffsetSlider.setTooltip(Tooltip.create(Utils.localize("gui.securitycraft:projector.offset.description")));
 
-		horizontalToggleButton = addRenderableWidget(new TogglePictureButton(left + sliderWidth - 20, topPos + 36, 20, 20, TEXTURE, new int[]{176, 192}, new int[]{0, 0}, 2, 2, button -> {
+		horizontalToggleButton = addRenderableWidget(new TogglePictureButton(left + sliderWidth - 20, topPos + 36, 20, 20, 2, 16, 16, 2, button -> {
 			boolean horizontal = !be.isHorizontal();
 			double oldValue = projectionRangeSlider.getValue();
 
@@ -82,7 +82,7 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 			projectionRangeSlider.setActualValue(oldValue - (horizontal ? 16 : -16));
 			applySliderValue(projectionRangeSlider);
 			ClientPlayNetworking.send(new SyncProjectorPayload(be.getBlockPos(), be.isHorizontal() ? 1 : 0, DataType.HORIZONTAL));
-		}));
+		}, SCContent.id("projector/vertical"), SCContent.id("projector/horizontal")));
 		horizontalToggleButton.setCurrentIndex(be.isHorizontal() ? 1 : 0);
 		updateHorizontalToggleButtonTooltip();
 
@@ -95,7 +95,7 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 
 		slotHoverChecker = new TextHoverChecker(topPos + 22, topPos + 39, leftPos + 78, leftPos + 95, SLOT_TOOLTIP);
 
-		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 197, 0, 234, 35));
+		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 197, 0, 173, -60));
 		stateSelector.init(width, height);
 	}
 
@@ -109,7 +109,6 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 		super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
 
 		if (slotHoverChecker.checkHover(mouseX, mouseY) && menu.be.isEmpty())
@@ -117,8 +116,25 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 	}
 
 	@Override
+	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+		super.extractBackground(extractor, mouseX, mouseY, partialTicks);
+		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+
+		if (stateSelector != null)
+			stateSelector.extractBackground(extractor, mouseX, mouseY, partialTicks);
+	}
+
+	@Override
 	protected void extractLabels(GuiGraphicsExtractor extractor, int mouseX, int mouseY) {
 		extractor.text(font, title, imageWidth / 2 - font.width(title) / 2, 6, 0xFF404040, false);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (minecraft.player.isSpectator())
+			return false;
+
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
@@ -130,14 +146,6 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 	}
 
 	@Override
-	public boolean mouseReleased(MouseButtonEvent event) {
-		if (stateSelector != null)
-			stateSelector.mouseReleased(event);
-
-		return super.mouseReleased(event);
-	}
-
-	@Override
 	public List<Rect2i> getExtraAreas() {
 		if (stateSelector != null)
 			return stateSelector.getGuiExtraAreas();
@@ -146,9 +154,15 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 	}
 
 	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (stateSelector != null && stateSelector.mouseReleased(event))
+			return true;
+
+		return super.mouseReleased(event);
+	}
+
+	@Override
 	public void onClose() {
-		if (stateSelector != null)
-			stateSelector.onClose();
 		super.onClose();
 
 		if (stateSelector != null && stateSelector.getState() != null) {

@@ -3,16 +3,22 @@ package net.geforcemods.securitycraft.renderers;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.SecurityCraftClient;
+import net.geforcemods.securitycraft.api.IModuleInventory;
+import net.geforcemods.securitycraft.misc.ModuleType;
 import net.minecraft.client.model.object.chest.ChestModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Renders the keypad chest with its own "active"/"inactive" artwork. 26.x's chest pipeline uses extracted render
@@ -33,7 +39,28 @@ public class KeypadChestRenderer extends ChestRenderer<ChestBlockEntity> {
 	}
 
 	@Override
+	public ChestRenderState createRenderState() {
+		return new KeypadChestRenderState();
+	}
+
+	@Override
+	public void extractRenderState(ChestBlockEntity be, ChestRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+		super.extractRenderState(be, state, partialTicks, cameraPos, crumblingOverlay);
+
+		if (state instanceof KeypadChestRenderState keypadChestRenderState) {
+			keypadChestRenderState.disguiseRenderState = SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.tryExtractFromDelegate(be, partialTicks, cameraPos, crumblingOverlay);
+			keypadChestRenderState.isDisguised = be instanceof IModuleInventory moduleInv && moduleInv.isModuleEnabled(ModuleType.DISGUISE);
+		}
+	}
+
+	@Override
 	public void submit(ChestRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState cameraRenderState) {
+		if (state instanceof KeypadChestRenderState keypadChestRenderState) {
+			SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.trySubmitDelegate(keypadChestRenderState.disguiseRenderState, pose, collector, cameraRenderState);
+
+			if (keypadChestRenderState.isDisguised)
+				return;
+		}
 		pose.pushPose();
 		pose.mulPose(modelTransformation(state.facing));
 
@@ -57,5 +84,10 @@ public class KeypadChestRenderer extends ChestRenderer<ChestBlockEntity> {
 
 	private static SpriteId chestSprite(String name) {
 		return new SpriteId(Sheets.CHEST_SHEET, SCContent.id("entity/chest/" + name));
+	}
+
+	private static class KeypadChestRenderState extends ChestRenderState {
+		BlockEntityRenderState disguiseRenderState;
+		boolean isDisguised;
 	}
 }

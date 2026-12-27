@@ -177,14 +177,6 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		if (state.hasProperty(RiftStabilizerBlock.HALF) && state.getValue(RiftStabilizerBlock.HALF) == DoubleBlockHalf.LOWER)
-			dropAllModules();
-
-		super.preRemoveSideEffects(pos, state);
-	}
-
-	@Override
 	public void onModuleInserted(ItemStack stack, ModuleType module, boolean toggled) {
 		super.onModuleInserted(stack, module, toggled);
 
@@ -509,7 +501,7 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	public enum TeleportationType {
-		CHORUS_FRUIT(Items.CHORUS_FRUIT.getDescriptionId()),
+		CHORUS_FRUIT("gui.securitycraft:rift_stabilizer.item_consumption"),
 		ENDER_PEARL(Items.ENDER_PEARL.getDescriptionId()),
 		ENDERMAN(EntityTypes.ENDERMAN.getDescriptionId()),
 		SHULKER(EntityTypes.SHULKER.getDescriptionId()),
