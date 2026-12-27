@@ -297,6 +297,10 @@ public class ReinforcedPistonBaseBlock extends PistonBaseBlock implements IReinf
 					tag.putInt("x", posToMove.getX());
 					tag.putInt("y", posToMove.getY());
 					tag.putInt("z", posToMove.getZ());
+
+					//runs after saving, so the moved block keeps whatever the original one gives up
+					if (beToMove instanceof net.geforcemods.securitycraft.util.IPistonMoveListener listener)
+						listener.prePistonPushSideEffects(blocksToMove.get(l));
 				}
 
 				stateToPosMap.remove(posToMove);

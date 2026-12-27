@@ -16,6 +16,7 @@ public class SCTags {
 		public static final TagKey<Block> REINFORCED_ICE = tag("reinforced/ice");
 		public static final TagKey<Block> REINFORCED_NYLIUM = tag("reinforced/nylium");
 		public static final TagKey<Block> REINFORCED_SAND = tag("reinforced/sand");
+		public static final TagKey<Block> REINFORCED_WOODEN_SHELVES = tag("reinforced/wooden_shelves");
 		public static final TagKey<Block> SUSPICIOUS_MINES = tag("suspicious_mines");
 
 		private static TagKey<Block> tag(String name) {

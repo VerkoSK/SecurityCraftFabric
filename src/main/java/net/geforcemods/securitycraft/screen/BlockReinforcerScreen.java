@@ -133,8 +133,11 @@ public class BlockReinforcerScreen extends AbstractContainerScreen<BlockReinforc
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 		super.render(guiGraphics, mouseX, mouseY, partialTicks);
 
-		if (!tintColorChooser.disabled)
+		if (!tintColorChooser.disabled) {
+			guiGraphics.nextStratum();
+			tintColorChooser.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
 			tintColorChooser.render(guiGraphics, mouseX, mouseY, partialTicks);
+		}
 
 		renderTooltip(guiGraphics, mouseX, mouseY);
 	}

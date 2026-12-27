@@ -58,7 +58,10 @@
 		"securitycraft:reinforced_weathered_chiseled_copper",
 		"securitycraft:rift_stabilizer",
 		"securitycraft:security_camera",
-		"securitycraft:trophy_system"
+		"securitycraft:trophy_system",
+		"securitycraft:reinforced_exposed_lightning_rod",
+		"securitycraft:reinforced_weathered_lightning_rod",
+		"securitycraft:reinforced_oxidized_lightning_rod"
 	],
 	"replace": false
 }

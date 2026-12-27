@@ -157,8 +157,11 @@ public class BlockChangeDetectorScreen extends AbstractContainerScreen<BlockChan
 		if (smartModuleHoverChecker != null && smartModuleHoverChecker.checkHover(mouseX, mouseY) && !be.isModuleEnabled(ModuleType.SMART))
 			guiGraphics.setComponentTooltipForNextFrame(font, smartModuleHoverChecker.getLines(), mouseX, mouseY);
 
-		if (colorChooser != null && !colorChooser.disabled)
+		if (colorChooser != null && !colorChooser.disabled) {
+			guiGraphics.nextStratum();
+			colorChooser.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
 			colorChooser.render(guiGraphics, mouseX, mouseY, partialTick);
+		}
 
 		renderTooltip(guiGraphics, mouseX, mouseY);
 	}

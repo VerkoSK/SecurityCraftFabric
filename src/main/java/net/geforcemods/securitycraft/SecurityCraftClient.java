@@ -511,6 +511,12 @@ public class SecurityCraftClient implements ClientModInitializer {
 		return 0xFFFFFFFF;
 	}
 
+	/** The vanilla shelf renderer is typed to the vanilla block entity, which the reinforced one extends. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void registerShelfRenderer(net.minecraft.world.level.block.entity.BlockEntityType<? extends net.minecraft.world.level.block.entity.ShelfBlockEntity> type) {
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register((net.minecraft.world.level.block.entity.BlockEntityType) type, net.minecraft.client.renderer.blockentity.ShelfRenderer::new);
+	}
+
 	/**
 	 * Vanilla's sign renderers are typed to the vanilla sign block entity, so a renderer extending one cannot also
 	 * declare itself a renderer of the secret sign's own block entity. Upstream never has to say so, because Forge's
@@ -644,6 +650,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		registerSignRenderer(SCContent.SECRET_HANGING_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretHangingSignRenderer::new);
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.KeypadChestRenderer::new);
+		registerShelfRenderer(SCContent.REINFORCED_SHELF_BLOCK_ENTITY);
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CLAYMORE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ClaymoreRenderer::new);
 
@@ -871,6 +878,10 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		for (Block cutout : SCContent.CUTOUT_BLOCKS)
 			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(cutout, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+		//copper bars keep mipmaps, like the other bars in the original mod
+		for (String oxidation : new String[] {"", "exposed_", "weathered_", "oxidized_"})
+			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.REINFORCED_BY_NAME.get("reinforced_" + oxidation + "copper_bars"), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT_MIPPED);
 
 		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.LASER_FIELD, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
 		net.minecraft.client.renderer.ItemBlockRenderTypes.LAYER_BY_FLUID.put(SCContent.FAKE_WATER, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
