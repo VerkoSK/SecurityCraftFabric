@@ -1,5 +1,10 @@
 package net.geforcemods.securitycraft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.geforcemods.securitycraft.api.IDisguisable;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.block.SoundType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,5 +38,18 @@ public class BlockItemMixin {
 				}
 			}
 		}
+	}
+
+	//place sounds of blocks that are already disguised when they are placed
+	@ModifyExpressionValue(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSoundType()Lnet/minecraft/world/level/block/SoundType;"))
+	private SoundType securitycraft$disguisedPlaceVolume(SoundType original, @Local(argsOnly = true) BlockPlaceContext context) {
+		return IDisguisable.getDisguisedSoundType(context.getLevel(), context.getClickedPos(), original);
+	}
+
+	@ModifyExpressionValue(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/BlockItem;getPlaceSound(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/sounds/SoundEvent;"))
+	private SoundEvent securitycraft$disguisedPlaceSound(SoundEvent original, @Local(argsOnly = true) BlockPlaceContext context) {
+		SoundType disguisedSoundType = IDisguisable.getDisguisedSoundType(context.getLevel(), context.getClickedPos(), null);
+
+		return disguisedSoundType != null ? disguisedSoundType.getPlaceSound() : original;
 	}
 }

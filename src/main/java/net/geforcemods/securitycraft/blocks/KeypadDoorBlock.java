@@ -1,5 +1,12 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.api.IDisguisable;
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.blockentities.KeypadDoorBlockEntity;
@@ -38,7 +45,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * reinforced block — can only be mined by whoever placed it. The passcode, modules and owner all live on the
  * lower half's block entity; interacting with either half opens the same screen.
  */
-public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
+public class KeypadDoorBlock extends DoorBlock implements EntityBlock, IDisguisable, IOverlayDisplay {
 	private final float destroyTimeForOwner;
 
 	public KeypadDoorBlock(BlockSetType type, BlockBehaviour.Properties properties) {
@@ -69,7 +76,7 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 					if (be.sendsAllowlistMessage())
 						PlayerUtils.sendMessageToPlayer(player, Utils.localize(getDescriptionId()), Utils.localize("messages.securitycraft:module.onAllowlist"), ChatFormatting.GREEN);
 
-					activate(level, codePos, be.getSignalLength());
+					activate(level, codePos, player, be.getSignalLength());
 				}
 				else
 					NetworkHandler.openKeypadScreen(serverPlayer, codePos, false, be.getOwner().getName());
@@ -85,7 +92,7 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, codePos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
@@ -95,6 +102,11 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 
 	/** Toggles both halves of the door at {@code lowerPos} and plays the door sound, bypassing redstone. */
 	public void activate(Level level, BlockPos lowerPos, int signalLength) {
+		activate(level, lowerPos, null, signalLength);
+	}
+
+	/** Toggles both halves of the door at {@code lowerPos} and plays the door sound, bypassing redstone. */
+	public void activate(Level level, BlockPos lowerPos, @org.jetbrains.annotations.Nullable Player player, int signalLength) {
 		BlockState lower = level.getBlockState(lowerPos);
 
 		if (!(lower.getBlock() instanceof KeypadDoorBlock))
@@ -102,15 +114,15 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 
 		boolean open = !lower.getValue(OPEN);
 
-		level.setBlock(lowerPos, lower.setValue(OPEN, open), 2);
+		level.setBlock(lowerPos, lower.setValue(OPEN, open), 3);
 
 		BlockState upper = level.getBlockState(lowerPos.above());
 
 		if (upper.getBlock() instanceof KeypadDoorBlock)
-			level.setBlock(lowerPos.above(), upper.setValue(OPEN, open), 2);
+			level.setBlock(lowerPos.above(), upper.setValue(OPEN, open), 3);
 
 		level.playSound(null, lowerPos, open ? type().doorOpen() : type().doorClose(), SoundSource.BLOCKS, 1.0F, 1.0F);
-		level.gameEvent(null, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, lowerPos);
+		level.gameEvent(player, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, lowerPos);
 		level.updateNeighborsAt(lowerPos, this);
 
 		if (open && signalLength > 0)
@@ -139,6 +151,46 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 	}
 
 	@Override
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		return disguisedState.getBlock() != this ? disguisedState.getShape(level, pos, ctx) : super.getShape(state, level, pos, ctx);
+	}
+
+	@Override
+	public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		if (disguisedState.getBlock() != this)
+			return state.getValue(OPEN) ? Shapes.empty() : disguisedState.getShape(level, pos, ctx);
+
+		return super.getCollisionShape(state, level, pos, ctx);
+	}
+
+	@Override
+	public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+		BlockState disguisedState = IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+
+		return disguisedState.getBlock() != this ? disguisedState.getShadeBrightness(level, pos) : super.getShadeBrightness(state, level, pos);
+	}
+
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState sourceState, BlockPos sourcePos) {
+		return IDisguisable.getDisguisedStateOrDefault(state, level, pos);
+	}
+
+	@Override
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return getDisguisedStack(level, pos).getItem() == asItem();
+	}
+
+	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
 		BlockPos checkPos = lowerPos(pos, state);
 		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, checkPos);
@@ -153,7 +205,9 @@ public class KeypadDoorBlock extends DoorBlock implements EntityBlock {
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (player.isCreative() && level.getBlockEntity(lowerPos(pos, state)) instanceof IModuleInventory inv)
+		if (state.getValue(HALF) == DoubleBlockHalf.UPPER && !level.isClientSide && level.getBlockEntity(pos.below()) instanceof IModuleInventory inv)
+			inv.dropAllModules();
+		else if (player.isCreative() && level.getBlockEntity(pos) instanceof IModuleInventory inv)
 			inv.getInventory().clear();
 
 		return super.playerWillDestroy(level, pos, state, player);

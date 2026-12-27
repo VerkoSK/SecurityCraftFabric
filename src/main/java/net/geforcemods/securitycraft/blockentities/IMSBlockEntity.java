@@ -31,11 +31,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * 1:1 with the upstream {@code blockentities.IMSBlockEntity}. Fabric changes: the auto-restock branch pulls a
- * Bouncing Betty out of the container below through the Fabric Transfer API instead of NeoForge's item-handler
- * capability, and save/load go through {@code ValueOutput}/{@code ValueInput} like the rest of this port.
- */
 public class IMSBlockEntity extends CustomizableBlockEntity implements ITickingBlockEntity {
 	private IntOption range = new IntOption("range", 15, 1, 30, 1);
 	private DisabledOption disabled = new DisabledOption(false);
@@ -58,8 +53,10 @@ public class IMSBlockEntity extends CustomizableBlockEntity implements ITickingB
 			if (mineCount != bombsRemaining)
 				level.setBlockAndUpdate(pos, state.setValue(IMSBlock.MINES, bombsRemaining));
 
-			if (bombsRemaining < 4)
-				restockFromBelow(level, pos);
+			if (bombsRemaining < 4) {
+				if (restockFromBelow(level, pos))
+					return;
+			}
 			else
 				updateBombCount = false;
 		}
@@ -72,20 +69,25 @@ public class IMSBlockEntity extends CustomizableBlockEntity implements ITickingB
 
 	/**
 	 * Takes a single Bouncing Betty out of the inventory below the I.M.S., if there is one.
+	 *
+	 * @return true if a Bouncing Betty was taken
 	 */
-	private void restockFromBelow(Level level, BlockPos pos) {
+	private boolean restockFromBelow(Level level, BlockPos pos) {
 		Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, pos.below(), Direction.UP);
 
 		if (storage == null || !storage.supportsExtraction())
-			return;
+			return false;
 
 		try (Transaction transaction = Transaction.openOuter()) {
 			if (storage.extract(ItemVariant.of(SCContent.BOUNCING_BETTY.asItem()), 1, transaction) == 1) {
 				transaction.commit();
 				bombsRemaining++;
 				setChanged();
+				return true;
 			}
 		}
+
+		return false;
 	}
 
 	/**
@@ -146,6 +148,7 @@ public class IMSBlockEntity extends CustomizableBlockEntity implements ITickingB
 
 		bombsRemaining = input.getIntOr("bombsRemaining", 4);
 		updateBombCount = input.getBooleanOr("updateBombCount", false);
+		input.getInt("targetingOption").ifPresent(ordinal -> targetingMode.setValue(TargetingMode.values()[ordinal]));
 	}
 
 	public void setBombsRemaining(int bombsRemaining) {

@@ -20,7 +20,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -96,7 +95,7 @@ public class SecurityCameraBlock extends DisguisableBlock implements SimpleWater
 	@Override
 	public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
 		if (level.getBlockEntity(pos) instanceof SecurityCameraBlockEntity be) {
-			if (!ConfigHandler.allowBreakingNonOwnedBlocks)
+			if (!ConfigHandler.SERVER.vanillaToolBlockBreaking.get())
 				be.dropAllModules();
 
 			Containers.dropContents(level, pos, be.getLensContainer());
@@ -156,7 +155,7 @@ public class SecurityCameraBlock extends DisguisableBlock implements SimpleWater
 			ServerPlayer serverPlayer = (ServerPlayer) player;
 			SecurityCamera dummyEntity;
 			SectionPos chunkPos = SectionPos.of(pos);
-			int viewDistance = serverPlayer.getServer().getPlayerList().getViewDistance();
+			int viewDistance = net.minecraft.util.Mth.clamp(serverPlayer.requestedViewDistance(), 2, serverPlayer.getServer().getPlayerList().getViewDistance());
 
 			if (serverPlayer.getCamera() instanceof SecurityCamera cam)
 				cam.discard();
@@ -165,13 +164,15 @@ public class SecurityCameraBlock extends DisguisableBlock implements SimpleWater
 			dummyEntity.setChunkLoadingDistance(viewDistance);
 			serverPlayer.camera = dummyEntity;
 			level.addFreshEntity(dummyEntity);
-			ServerPlayNetworking.send(serverPlayer, new SetCameraViewPayload(dummyEntity));
 
 			for (int x = chunkPos.getX() - viewDistance; x <= chunkPos.getX() + viewDistance; x++) {
 				for (int z = chunkPos.getZ() - viewDistance; z <= chunkPos.getZ() + viewDistance; z++) {
 					net.geforcemods.securitycraft.util.CameraChunkTickets.force(serverLevel, dummyEntity.getUUID(), x, z);
 				}
 			}
+
+			//sent after the chunks are forced, so the client doesn't look into unloaded ones
+			ServerPlayNetworking.send(serverPlayer, new SetCameraViewPayload(dummyEntity));
 
 			if (level.getBlockEntity(pos) instanceof SecurityCameraBlockEntity cam)
 				cam.startViewing();

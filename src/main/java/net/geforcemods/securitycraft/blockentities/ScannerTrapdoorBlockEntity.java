@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blockentities;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.CustomizableBlockEntity;
 import net.geforcemods.securitycraft.api.IViewActivated;
@@ -19,8 +20,10 @@ import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -66,7 +69,7 @@ public class ScannerTrapdoorBlockEntity extends CustomizableBlockEntity implemen
 
 	@Override
 	public boolean onEntityViewed(LivingEntity entity, BlockHitResult hitResult) {
-		if (isDisabled() || isConsideredInvisible(entity))
+		if (isConsideredInvisible(entity))
 			return false;
 
 		BlockState state = getBlockState();
@@ -74,16 +77,22 @@ public class ScannerTrapdoorBlockEntity extends CustomizableBlockEntity implemen
 		if (!(state.getBlock() instanceof ScannerTrapdoorBlock block) || !(entity instanceof Player player))
 			return false;
 
-		boolean correctFace = state.getValue(TrapDoorBlock.OPEN) ? hitResult.getDirection().getAxis() == state.getValue(HorizontalDirectionalBlock.FACING).getClockWise().getAxis() : hitResult.getDirection().getAxis() == Direction.Axis.Y;
+		//a disguised trapdoor can be looked at from any side
+		boolean correctFace = isModuleEnabled(ModuleType.DISGUISE) || (state.getValue(TrapDoorBlock.OPEN) ? hitResult.getDirection().getAxis() == state.getValue(HorizontalDirectionalBlock.FACING).getAxis() : hitResult.getDirection().getAxis() == Direction.Axis.Y);
 
 		if (!correctFace)
 			return false;
 
-		Owner viewer = new Owner(player);
+		if (isDisabled()) {
+			player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			return true;
+		}
 
-		if (!isOwnedBy(player) && !isAllowed(viewer.getName())) {
+		Owner viewer = ConfigHandler.SERVER.trickScannersWithPlayerHeads.get() && player.getItemBySlot(EquipmentSlot.HEAD).getItem() == Items.PLAYER_HEAD ? PlayerUtils.getSkullOwner(player) : new Owner(player);
+
+		if (!isOwnedBy(viewer) && !isAllowed(viewer.getName())) {
 			if (sendMessage.get())
-				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.SCANNER_TRAPDOOR.getDescriptionId()), Utils.localize("messages.securitycraft:retinalScanner.notOwner", getOwner().getName()), ChatFormatting.RED);
+				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.SCANNER_TRAPDOOR.getDescriptionId()), Utils.localize("messages.securitycraft:retinalScanner.notOwner", PlayerUtils.getOwnerComponent(getOwner())), ChatFormatting.RED);
 
 			return true;
 		}
@@ -104,11 +113,6 @@ public class ScannerTrapdoorBlockEntity extends CustomizableBlockEntity implemen
 			closeTicksLeft = 0;
 
 		return true;
-	}
-
-	@Override
-	public int getDefaultViewCooldown() {
-		return signalLength.get() + 30;
 	}
 
 	@Override

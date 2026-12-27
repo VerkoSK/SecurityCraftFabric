@@ -11,10 +11,10 @@ public interface IOwnable {
 	void setOwner(String name, String uuid);
 
 	default boolean isOwnedBy(Player player) {
-		return player != null && getOwner().owns() && getOwner().isTreatedTheSameAs(new Owner(player));
+		return player != null && isOwnedBy(new Owner(player));
 	}
 
-	/** @return true if the owner should be invalidated when changed by the Universal Owner Changer (not ported). */
+	/** @return true if the owner should be invalidated when changed by the Universal Owner Changer. */
 	default boolean needsValidation() {
 		return false;
 	}
@@ -29,6 +29,9 @@ public interface IOwnable {
 			if (player != null)
 				net.geforcemods.securitycraft.util.PlayerUtils.sendMessageToPlayer(player, net.geforcemods.securitycraft.util.Utils.localize(net.geforcemods.securitycraft.SCContent.UNIVERSAL_OWNER_CHANGER.getDescriptionId()), net.geforcemods.securitycraft.util.Utils.localize("messages.securitycraft:universalOwnerChanger.ownerInvalidated"), net.minecraft.ChatFormatting.GREEN);
 		}
+
+		if (this instanceof LinkableBlockEntity linkable)
+			linkable.propagate(new ILinkedAction.OwnerChanged(getOwner()), linkable);
 
 		if (this instanceof net.minecraft.world.level.block.entity.BlockEntity be)
 			be.setChanged();
@@ -52,8 +55,11 @@ public interface IOwnable {
 		return false;
 	}
 
-	/** Whether an ownable entity (e.g. a tamed pet) belongs to the same owner as this. */
+	/** Whether an ownable entity (e.g. a tamed pet) belongs to the same owner or team as this. */
 	default boolean allowsOwnableEntity(OwnableEntity entity) {
-		return entity.getOwnerReference() != null && entity.getOwnerReference().getUUID() != null && entity.getOwnerReference().getUUID().toString().equals(getOwner().getUUID());
+		Owner beOwner = getOwner();
+		net.minecraft.world.entity.EntityReference<net.minecraft.world.entity.LivingEntity> ownerReference = entity.getOwnerReference();
+
+		return ownerReference != null && (ownerReference.getUUID().toString().equals(beOwner.getUUID()) || net.geforcemods.securitycraft.util.TeamUtils.areOnSameTeam(beOwner, new Owner(entity.getOwner())));
 	}
 }

@@ -4,16 +4,15 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.Owner;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.CreakingHeartBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/**
- * 1:1 with the upstream {@code blockentities.CreakingHeartMineBlockEntity}, minus the passcode-filtering
- * {@code getUpdateTag} override (this port has no passcode data on this block entity to filter out).
- */
 public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity implements IOwnable {
 	private Owner owner = new Owner();
 
@@ -24,13 +23,25 @@ public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity imple
 	@Override
 	protected void saveAdditional(ValueOutput tag) {
 		super.saveAdditional(tag);
-		owner.save(tag, needsValidation());
+
+		if (owner != null)
+			owner.save(tag, needsValidation());
 	}
 
 	@Override
 	protected void loadAdditional(ValueInput tag) {
 		super.loadAdditional(tag);
 		owner = Owner.load(tag);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
+		return saveCustomOnly(lookupProvider);
+	}
+
+	@Override
+	public ClientboundBlockEntityDataPacket getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
 	@Override
@@ -42,6 +53,11 @@ public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity imple
 	public void setOwner(String name, String uuid) {
 		owner.set(name, uuid);
 		setChanged();
+	}
+
+	@Override
+	public boolean isValidBlockState(BlockState state) {
+		return getType().isValid(state);
 	}
 
 	@Override
