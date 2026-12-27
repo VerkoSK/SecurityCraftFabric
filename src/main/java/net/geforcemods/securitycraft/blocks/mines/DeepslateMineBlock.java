@@ -1,7 +1,9 @@
 package net.geforcemods.securitycraft.blocks.mines;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -10,10 +12,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/**
- * The deepslate mine, which needs the pillar axis of the block it is disguised as. 1:1 with the upstream
- * {@code blocks.mines.DeepslateMineBlock}, minus the NeoForge-only {@code getAppearance}.
- */
 public class DeepslateMineBlock extends BaseFullMineBlock {
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
 
@@ -37,6 +35,11 @@ public class DeepslateMineBlock extends BaseFullMineBlock {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		builder.add(AXIS);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState().setValue(AXIS, state.getValue(AXIS));
 	}
 
 	@Override

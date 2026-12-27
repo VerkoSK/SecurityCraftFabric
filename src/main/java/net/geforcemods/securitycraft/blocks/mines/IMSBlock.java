@@ -1,10 +1,11 @@
 package net.geforcemods.securitycraft.blocks.mines;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.IExtractionBlock;
 import net.geforcemods.securitycraft.api.IModuleInventory;
+import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.IMSBlockEntity;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
-import net.geforcemods.securitycraft.util.LevelUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,11 +39,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * The Improvised Mortar System, which stores up to 4 Bouncing Bettys and launches them at nearby enemies. 1:1 with
- * the upstream {@code blocks.mines.IMSBlock}, minus the NeoForge-only {@code IExtractionBlock} capability (this
- * port has no hopper-extraction-blocking mechanism to hook it into).
- */
 public class IMSBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 	public static final IntegerProperty MINES = IntegerProperty.create("mines", 0, 4);
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -154,6 +150,18 @@ public class IMSBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return createTickerHelper(type, SCContent.IMS_BLOCK_ENTITY, LevelUtils::blockEntityTicker);
+		return createTickerHelper(type, SCContent.IMS_BLOCK_ENTITY, (l, p, s, be) -> be.tick(l, p, s));
+	}
+
+	public static class ExtractionBlock implements IExtractionBlock {
+		@Override
+		public boolean canExtract(IOwnable ownable, Level level, BlockPos pos, BlockState state) {
+			return ownable.getOwner().owns((IMSBlockEntity) level.getBlockEntity(pos));
+		}
+
+		@Override
+		public Block getBlock() {
+			return SCContent.IMS;
+		}
 	}
 }

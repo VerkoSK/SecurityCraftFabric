@@ -2,6 +2,7 @@ package net.geforcemods.securitycraft.blockentities;
 
 import java.util.List;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.CustomizableBlockEntity;
 import net.geforcemods.securitycraft.api.IViewActivated;
@@ -19,8 +20,10 @@ import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
@@ -30,7 +33,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Lower-half block entity for the {@link ScannerDoorBlock}: owner, allowlist module and the view-scan logic. */
-public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements IViewActivated, ITickingBlockEntity {
+public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements IViewActivated, ITickingBlockEntity, net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity {
 	private BooleanOption sendMessage = new BooleanOption("sendMessage", true);
 	//upstream defaults this to 0 (no auto-close, pure toggle-on-view) unlike RetinalScannerBlockEntity's redstone
 	//signal, which does default to 60; SignalLengthOption's 0-400 range still lets the owner opt into a timed close
@@ -74,14 +77,14 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 		}
 
 		double maximumDistance = getMaximumDistance();
-		List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(maximumDistance), e -> !e.isSpectator() && !isConsideredInvisible(e) && (!activatedOnlyByPlayer() || e instanceof Player));
+		List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(maximumDistance), e -> e.canBeSeenByAnyone() && !isConsideredInvisible(e) && (!activatedOnlyByPlayer() || e instanceof Player));
 
 		for (LivingEntity entity : entities) {
 			double eyeHeight = entity.getEyeHeight();
 			Vec3 lookVec = new Vec3(entity.getX() + (entity.getLookAngle().x * maximumDistance), (eyeHeight + entity.getY()) + (entity.getLookAngle().y * maximumDistance), entity.getZ() + (entity.getLookAngle().z * maximumDistance));
 			BlockHitResult hitResult = level.clip(new ClipContext(new Vec3(entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ()), lookVec, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, entity));
 
-			if (hitResult != null && hitResult.getBlockPos().getX() == pos.getX() && hitResult.getBlockPos().getZ() == pos.getZ() && (hitResult.getBlockPos().getY() == pos.getY() || hitResult.getBlockPos().getY() == pos.getY() + 1) && onEntityViewed(entity, hitResult)) {
+			if (hitResult != null && hitResult.getBlockPos().getX() == pos.getX() && hitResult.getBlockPos().getZ() == pos.getZ() && hitResult.getBlockPos().getY() == pos.getY() + 1 && onEntityViewed(entity, hitResult)) {
 				setViewCooldown(getDefaultViewCooldown());
 				break;
 			}
@@ -90,7 +93,7 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 
 	@Override
 	public boolean onEntityViewed(LivingEntity entity, BlockHitResult hitResult) {
-		if (isDisabled() || isConsideredInvisible(entity))
+		if (isConsideredInvisible(entity))
 			return false;
 
 		BlockState state = getBlockState();
@@ -98,24 +101,26 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 		if (!(state.getBlock() instanceof ScannerDoorBlock block))
 			return false;
 
-		if (hitResult.getDirection().getAxis() != net.geforcemods.securitycraft.blocks.ScannerDoorBlock.getFacingAxis(state))
+		if (!(entity instanceof Player player) || (!isModuleEnabled(ModuleType.DISGUISE) && hitResult.getDirection().getAxis() != net.geforcemods.securitycraft.blocks.ScannerDoorBlock.getFacingAxis(state)))
 			return false;
 
-		if (!(entity instanceof Player player))
-			return false;
+		if (isDisabled()) {
+			player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			return true;
+		}
 
-		Owner viewer = new Owner(player);
+		Owner viewer = ConfigHandler.SERVER.trickScannersWithPlayerHeads.get() && player.getItemBySlot(EquipmentSlot.HEAD).getItem() == Items.PLAYER_HEAD ? PlayerUtils.getSkullOwner(player) : new Owner(player);
 
-		if (!isOwnedBy(player) && !isAllowed(viewer.getName())) {
+		if (!isOwnedBy(viewer) && !isAllowed(viewer.getName())) {
 			if (sendMessage.get())
-				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.SCANNER_DOOR.getDescriptionId()), Utils.localize("messages.securitycraft:retinalScanner.notOwner", getOwner().getName()), ChatFormatting.RED);
+				PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.SCANNER_DOOR.getDescriptionId()), Utils.localize("messages.securitycraft:retinalScanner.notOwner", PlayerUtils.getOwnerComponent(getOwner())), ChatFormatting.RED);
 
 			return true;
 		}
 
 		boolean willOpen = !state.getValue(DoorBlock.OPEN);
 
-		block.activate(level, worldPosition);
+		block.activate(level, worldPosition, player);
 
 		if (willOpen) {
 			if (sendMessage.get())
@@ -129,11 +134,6 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 			closeTicksLeft = 0;
 
 		return true;
-	}
-
-	@Override
-	public int getDefaultViewCooldown() {
-		return signalLength.get() + 30;
 	}
 
 	@Override
@@ -157,9 +157,14 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 	}
 
 	@Override
+	public Object getRenderData() {
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
-				ModuleType.ALLOWLIST
+				ModuleType.ALLOWLIST, ModuleType.DISGUISE
 		};
 	}
 
@@ -173,14 +178,6 @@ public class ScannerDoorBlockEntity extends CustomizableBlockEntity implements I
 	@Override
 	public boolean isConsideredInvisible(LivingEntity entity) {
 		return respectInvisibility.isConsideredInvisible(entity);
-	}
-
-	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		if (state.hasProperty(DoorBlock.HALF) && state.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
-			dropAllModules();
-
-		super.preRemoveSideEffects(pos, state);
 	}
 
 	@Override

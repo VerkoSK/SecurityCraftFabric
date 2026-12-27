@@ -12,8 +12,8 @@ import net.geforcemods.securitycraft.api.Option.BooleanOption;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.misc.ModuleType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.player.Player;
@@ -25,11 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/**
- * Ported from upstream's {@code SecretHangingSignBlockEntity}. See {@link SecretSignBlockEntity} for why the
- * {@link net.geforcemods.securitycraft.api.CustomizableBlockEntity} plumbing is duplicated here by hand rather
- * than inherited; this is the same treatment applied to vanilla's {@link HangingSignBlockEntity} instead.
- */
 public class SecretHangingSignBlockEntity extends HangingSignBlockEntity implements IOwnable, IModuleInventory, ICustomizable {
 	private Owner owner = new Owner();
 	private BooleanOption isFrontSecret = new BooleanOption("isFrontSecret", true) {
@@ -49,6 +44,11 @@ public class SecretHangingSignBlockEntity extends HangingSignBlockEntity impleme
 
 	public SecretHangingSignBlockEntity(BlockPos pos, BlockState state) {
 		super(pos, state);
+	}
+
+	@Override
+	public boolean isValidBlockState(BlockState state) {
+		return getType().isValid(state);
 	}
 
 	@Override
@@ -74,6 +74,14 @@ public class SecretHangingSignBlockEntity extends HangingSignBlockEntity impleme
 		moduleStates = readModuleStates(input);
 		readOptions(input);
 		owner = Owner.load(input);
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null && !net.geforcemods.securitycraft.ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && shouldDropModules())
+			dropAllModules();
+
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	@Override

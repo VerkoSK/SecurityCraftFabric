@@ -167,7 +167,6 @@ public class TrophySystemBlockEntity extends DisguisableBlockEntity implements I
 		if (level != null) {
 			Containers.dropContents(level, pos, lens);
 			lens.clearContent();
-			dropAllModules();
 		}
 
 		super.preRemoveSideEffects(pos, state);

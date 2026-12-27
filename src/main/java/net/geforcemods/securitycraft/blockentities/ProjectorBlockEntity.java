@@ -90,7 +90,6 @@ public class ProjectorBlockEntity extends DisguisableBlockEntity implements Cont
 
 		setProjectedState(input.read("SavedState", BlockState.CODEC).orElseGet(Blocks.AIR::defaultBlockState));
 	}
-
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		return saveCustomOnly(registries);
@@ -100,6 +99,7 @@ public class ProjectorBlockEntity extends DisguisableBlockEntity implements Cont
 	public ClientboundBlockEntityDataPacket getUpdatePacket() {
 		return ClientboundBlockEntityDataPacket.create(this);
 	}
+
 
 	@Override
 	public void setChanged() {
@@ -292,6 +292,14 @@ public class ProjectorBlockEntity extends DisguisableBlockEntity implements Cont
 		}
 
 		return ItemStack.EMPTY;
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null)
+			net.minecraft.world.level.block.Block.popResource(level, pos, getStackInSlot(36));
+
+		super.preRemoveSideEffects(pos, state);
 	}
 
 	@Override

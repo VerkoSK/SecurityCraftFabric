@@ -36,7 +36,7 @@ public class CustomDamageSources {
 	}
 
 	public static DamageSource taser(Entity shooter) {
-		return new DamageSource(shooter.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(TASER), shooter);
+		return new DamageSource(shooter.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(TASER), null, shooter);
 	}
 
 	public static DamageSource inReinforcedWall(RegistryAccess registryAccess) {
