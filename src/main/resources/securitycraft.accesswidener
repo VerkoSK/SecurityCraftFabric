@@ -102,3 +102,6 @@ mutable	field	net/minecraft/world/level/block/entity/BlockEntity	worldPosition	L
 
 # The disguise preview submits block entities itself and needs the level's camera state, which NeoForge opens up too.
 accessible	field	net/minecraft/client/renderer/LevelRenderer	levelRenderState	Lnet/minecraft/client/renderer/state/LevelRenderState;
+
+# DataFixHandler converts SecurityCraft's old item tags into data components.
+accessible	class	net/minecraft/util/datafix/fixes/ItemStackComponentizationFix$ItemStackData
