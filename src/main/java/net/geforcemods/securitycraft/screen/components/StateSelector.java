@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -17,7 +16,6 @@ import net.geforcemods.securitycraft.inventory.StateSelectorAccessMenu;
 import net.geforcemods.securitycraft.util.ClientUtils;
 import net.geforcemods.securitycraft.util.FullbrightBlockAndTintGetter;
 import net.geforcemods.securitycraft.util.StandingOrWallType;
-import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
@@ -120,7 +118,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 			if (item instanceof StandingAndWallBlockItem sawbi && standingOrWallType == StandingOrWallType.WALL)
 				blockToCheck = sawbi.wallBlock;
 
-			if (savedState != null && blockToCheck == savedState.getBlock())
+			if (blockToCheck == savedState.getBlock())
 				state = savedState;
 			else
 				state = item.getBlock().defaultBlockState();
@@ -130,17 +128,11 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-		// No-op: StateSelector is an embedded component of a container screen; the parent screen renders the background.
-	}
-
-	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
 		BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
 		PoseStack pose = guiGraphics.pose();
 
 		DEFAULT_ROTATION.mul(dragRotation, rotation);
-		guiGraphics.blit(RenderType::guiTextured, TEXTURE, xStart, yStart, 0, 0, 193, 150, 256, 256);
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 		previousPageButton.render(guiGraphics, mouseX, mouseY, partialTick);
 		nextPageButton.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -150,7 +142,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 		pose.translate(0.5F, 0.5F, 0.5F);
 		pose.mulPose(rotation.rotateY((float) Math.toRadians(-90.0D)));
 		pose.translate(-0.5F, -0.5F, -0.5F);
-		com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory(rotation);
+		Lighting.setupForEntityInInventory(rotation);
 		renderBlockModel(state, pose, bufferSource);
 
 		if (beRenderer != null)
@@ -158,7 +150,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 
 		pose.popPose();
 		guiGraphics.flush();
-		com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+		Lighting.setupFor3DItems();
 
 		for (int i = 0; i < propertyButtons.size(); i++) {
 			String propertyName = propertyButtons.get(i).getProperty().getName();
@@ -167,6 +159,11 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 		}
 
 		guiGraphics.drawString(font, page + "/" + amountOfPages, xStart + 100, yStart + 130, 0x404040, false);
+	}
+
+	@Override
+	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+		guiGraphics.blit(RenderType::guiTextured, TEXTURE, xStart, yStart, 0.0F, 0.0F, 193, 150, 256, 256);
 	}
 
 	public void updateButtons(boolean updateInfo, boolean slotChanged) {
@@ -279,6 +276,14 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	}
 
 	@Override
+	public boolean isMouseOver(double mouseX, double mouseY) {
+		boolean isWithinMainScreen = mouseX >= xStart && mouseX < xStart + 193 && mouseY >= yStart && mouseY < yStart + 150;
+
+		clickedInDragRegion = dragHoverChecker.checkHover(mouseX, mouseY);
+		return isWithinMainScreen || clickedInDragRegion;
+	}
+
+	@Override
 	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
 		if (button == 0 && clickedInDragRegion) {
 			Quaternionf inverted = new Quaternionf(dragRotation).invert();
@@ -292,47 +297,20 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	}
 
 	@Override
-	public boolean isMouseOver(double mouseX, double mouseY) {
-		return (mouseX >= xStart && mouseX < xStart + 193 && mouseY >= yStart && mouseY < yStart + 150)
-				|| (dragHoverChecker != null && dragHoverChecker.checkHover(mouseX, mouseY));
-	}
-
-	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		for (int i = 0; i < propertyButtons.size(); i++) {
 			if (propertyButtons.get(i).mouseClicked(mouseX, mouseY, button))
-				return true;
+				break;
 		}
 
-		if (previousPageButton != null && previousPageButton.mouseClicked(mouseX, mouseY, button))
-			return true;
-
-		if (nextPageButton != null && nextPageButton.mouseClicked(mouseX, mouseY, button))
-			return true;
-
-		if (dragHoverChecker != null && dragHoverChecker.checkHover(mouseX, mouseY)) {
-			clickedInDragRegion = true;
-			return true;
-		}
-
-		return mouseX >= xStart && mouseX < xStart + 193 && mouseY >= yStart && mouseY < yStart + 150;
+		previousPageButton.mouseClicked(mouseX, mouseY, button);
+		nextPageButton.mouseClicked(mouseX, mouseY, button);
+		return false;
 	}
 
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
 		clickedInDragRegion = false;
-
-		for (int i = 0; i < propertyButtons.size(); i++) {
-			if (propertyButtons.get(i).mouseReleased(mouseX, mouseY, button))
-				return true;
-		}
-
-		if (previousPageButton != null && previousPageButton.mouseReleased(mouseX, mouseY, button))
-			return true;
-
-		if (nextPageButton != null && nextPageButton.mouseReleased(mouseX, mouseY, button))
-			return true;
-
 		return false;
 	}
 
@@ -340,7 +318,7 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		for (int i = 0; i < propertyButtons.size(); i++) {
 			if (propertyButtons.get(i).mouseScrolled(mouseX, mouseY, scrollX, scrollY))
-				return true;
+				break;
 		}
 
 		return false;
