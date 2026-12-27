@@ -634,6 +634,11 @@ public class SecurityCraftClient implements ClientModInitializer {
 		for (Block cutout : SCContent.CUTOUT_BLOCKS)
 			BlockRenderLayerMap.INSTANCE.putBlock(cutout, RenderType.cutout());
 
+		//the original's models ask for these layers with NeoForge's render_type, which Fabric ignores
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.HORIZONTAL_REINFORCED_IRON_BARS, RenderType.cutoutMipped());
+		for (String name : new String[] {"reinforced_iron_bars", "reinforced_hopper", "reinforced_grass_block", "reinforced_podzol", "reinforced_mycelium", "reinforced_chain"})
+			BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get(name), RenderType.cutoutMipped());
+
 		//the door model carries NeoForge's "render_type": "cutout" field, which Fabric ignores, so its window
 		//pane would render solid black instead of see-through
 		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_DOOR, RenderType.cutout());
@@ -644,9 +649,6 @@ public class SecurityCraftClient implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.SECURE_TRADING_STATION, RenderType.cutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.TRACK_MINE, RenderType.cutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_ice"), RenderType.translucent());
-		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_hopper"), RenderType.cutout());
-		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_mycelium"), RenderType.cutout());
-		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_podzol"), RenderType.cutout());
 
 		// Disguise: wrap disguisable block models so they can render as the disguised block (from the disguise module).
 		java.util.Set<String> disguisableModelPaths = java.util.Set.of("laser_block", "keypad", "keycard_reader", "retinal_scanner", "username_logger", "block_change_detector", "projector", "secure_trading_station", "security_camera", "keypad_furnace", "keypad_blast_furnace", "keypad_smoker", "reinforced_dispenser", "reinforced_dropper", "reinforced_hopper", "reinforced_observer", "keypad_door", "keypad_trapdoor", "scanner_trapdoor", "scanner_door", "keypad_barrel", "keypad_chest", "cage_trap", "floor_trap", "inventory_scanner", "protecto", "rift_stabilizer", "sentry_disguise", "trophy_system");
