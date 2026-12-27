@@ -19,6 +19,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -92,14 +93,15 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 			}
 
 			Level level = minecraft.level;
-			BlockPos minePos = getMineCoordinates(i);
+			GlobalPos globalPos = getMineCoordinates(i);
+			BlockPos minePos = globalPos == null ? null : globalPos.pos();
 			boolean foundMine = false;
 
-			if (minePos != null) {
+			if (globalPos != null) {
 				guiButtons[i][UNBIND].active = true;
 				lines[i] = Utils.localize("gui.securitycraft:mrat.mineLocations", Utils.getFormattedCoordinates(minePos));
 
-				if (level.isLoaded(minePos)) {
+				if (globalPos.dimension().equals(level.dimension()) && level.isLoaded(minePos)) {
 					Block block = level.getBlockState(minePos).getBlock();
 
 					if (block instanceof IExplosive explosive && (!(level.getBlockEntity(minePos) instanceof IOwnable ownable) || ownable.isOwnedBy(minecraft.player))) {
@@ -149,7 +151,7 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTicks);
+		extractTransparentBackground(extractor);
 
 		int startX = (width - xSize) / 2;
 		int startY = (height - ySize) / 2;
@@ -158,9 +160,11 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 	}
 
 	private void buttonClicked(int mine, int action) {
-		BlockPos pos = getMineCoordinates(mine);
+		GlobalPos globalPos = getMineCoordinates(mine);
 
-		if (pos != null) {
+		if (globalPos != null) {
+			BlockPos pos = globalPos.pos();
+
 			switch (action) {
 				case DEFUSE:
 					((IExplosive) Minecraft.getInstance().player.level().getBlockState(pos).getBlock()).defuseMine(Minecraft.getInstance().player.level(), pos);
@@ -202,7 +206,7 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 	/**
 	 * @param mine 0 based
 	 */
-	private BlockPos getMineCoordinates(int mine) {
+	private GlobalPos getMineCoordinates(int mine) {
 		if (mrat.getItem() != SCContent.MINE_REMOTE_ACCESS_TOOL)
 			return null;
 
@@ -211,8 +215,7 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 		if (mines == null || mine < 0 || mine >= mines.positions().size())
 			return null;
 
-		net.minecraft.core.GlobalPos globalPos = mines.positions().get(mine);
-		return globalPos == null ? null : globalPos.pos();
+		return mines.positions().get(mine);
 	}
 
 	/**

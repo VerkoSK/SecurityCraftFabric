@@ -75,6 +75,14 @@ public class ReinforcedLayeredCauldronBlock extends LayeredCauldronBlock impleme
 		return InteractionResult.PASS;
 	}
 
+	@Override
+	public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		if (level.getBlockEntity(pos) instanceof ReinforcedCauldronBlockEntity be && be.isAllowedToInteract(player))
+			return super.useItemOn(stack, state, level, pos, player, hand, hit);
+
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
+	}
+
 	public static void lowerFillLevel(BlockState state, Level level, BlockPos pos) {
 		int fillLevel = state.getValue(LEVEL) - 1;
 		BlockState newState = fillLevel == 0 ? SCContent.REINFORCED_CAULDRON.defaultBlockState() : state.setValue(LEVEL, fillLevel);

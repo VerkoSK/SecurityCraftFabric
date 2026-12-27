@@ -32,8 +32,6 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 		sync();
 	}
 
-	public void onOwnerChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, Owner oldOwner, Owner newOwner) {}
-
 	/** Push the current state to nearby clients. */
 	protected void sync() {
 		if (level != null && !level.isClientSide())
@@ -43,7 +41,7 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
-		owner.save(output);
+		owner.save(output, needsValidation());
 	}
 
 	@Override
@@ -53,8 +51,21 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null && !net.geforcemods.securitycraft.ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && this instanceof IModuleInventory inv && inv.shouldDropModules() && (!state.hasProperty(net.minecraft.world.level.block.DoorBlock.HALF) || state.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER))
+			inv.dropAllModules();
+
+		super.preRemoveSideEffects(pos, state);
+	}
+
+	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return saveWithoutMetadata(registries);
+		CompoundTag tag = saveWithoutMetadata(registries);
+
+		//the passcode data never leaves the server
+		tag.remove("passcodeHash");
+		tag.remove("salt");
+		return tag;
 	}
 
 	@Override

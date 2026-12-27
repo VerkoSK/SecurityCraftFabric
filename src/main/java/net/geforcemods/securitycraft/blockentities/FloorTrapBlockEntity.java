@@ -112,12 +112,6 @@ public class FloorTrapBlockEntity extends DisguisableBlockEntity implements ITic
 	}
 
 	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		dropAllModules();
-		super.preRemoveSideEffects(pos, state);
-	}
-
-	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
 				ModuleType.DISGUISE, ModuleType.ALLOWLIST, ModuleType.SMART
