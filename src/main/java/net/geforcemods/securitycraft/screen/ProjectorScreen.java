@@ -94,7 +94,7 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 
 		slotHoverChecker = new TextHoverChecker(topPos + 22, topPos + 39, leftPos + 78, leftPos + 95, SLOT_TOOLTIP);
 
-		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 197, 0, 234, 35));
+		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 197, 0, 173, -60));
 		stateSelector.init(width, height);
 	}
 
@@ -108,11 +108,19 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 		super.extractRenderState(extractor, mouseX, mouseY, partialTicks);
 
 		if (slotHoverChecker.checkHover(mouseX, mouseY) && menu.be.isEmpty())
 			extractor.setTooltipForNextFrame(font, slotHoverChecker.getName(), mouseX, mouseY);
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
+		super.extractBackground(extractor, mouseX, mouseY, partialTicks);
+		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
+
+		if (stateSelector != null)
+			stateSelector.extractBackground(extractor, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
@@ -145,9 +153,15 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 	}
 
 	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (stateSelector != null && stateSelector.mouseReleased(event))
+			return true;
+
+		return super.mouseReleased(event);
+	}
+
+	@Override
 	public void onClose() {
-		if (stateSelector != null)
-			stateSelector.onClose();
 		super.onClose();
 
 		if (stateSelector != null && stateSelector.getState() != null) {
