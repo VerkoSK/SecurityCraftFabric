@@ -13,18 +13,26 @@ Redstone_Dubstep, ChainmailPickaxe).
 > The original mod is licensed MIT. This port keeps that license and preserves the original
 > copyright and attribution. It is **not** affiliated with or endorsed by the original authors.
 
+---
 
+**Download:** [Modrinth](https://modrinth.com/mod/securitycraft-fabric) ·
+[CurseForge](https://www.curseforge.com/minecraft/mc-mods/securitycraft-fabric) — requires
+[Fabric API](https://modrinth.com/mod/fabric-api)
+
+**Help and bug reports:** [Discord](https://discord.gg/uHnwTYfVNq) or
+[GitHub issues](https://github.com/VerkoSK/SecurityCraftFabric/issues)
 
 ---
 
-## Status — V0.8
+## Status
+
+The latest release is **V0.8**, the defence update.
 
 SecurityCraft is one of the largest Minecraft mods there is, so this port grows a **working core**
-feature by feature rather than dropping a half-compiling copy of everything at once. Every feature
-is measured against the original mod's own branch for the same Minecraft version, so "done" means
-*behaves like the original*, not *behaves plausibly*.
+feature by feature. Every feature is measured against the original mod's own branch for the same
+Minecraft version, so "done" means *behaves like the original*, not *behaves plausibly*.
 
-### In the mod so far
+### In the latest release
 
 | | |
 | --- | --- |
@@ -36,13 +44,12 @@ is measured against the original mod's own branch for the same Minecraft version
 | **Passcode-protected blocks** | keypad, key panel, keypad frame, keypad door, keypad trapdoor, and the passcode chest, barrel, furnace, smoker and blast furnace |
 | **Keycard system** | Keycard Reader and Keycard Lock, keycard levels 1–5, the Limited Use Keycard and Keycard Holder, all with per-owner linking |
 | **Retinal Scanner** | Retinal Scanner, Scanner Door and Scanner Trapdoor — opens for whoever the owner allows, by name |
-| **Security Camera & Camera Monitor** | live camera feeds, zoom, night vision, rotation, redstone activation, chunk loading |
+| **Security Camera, Camera Monitor & Frame** | live camera feeds, also shown on a Frame, zoom, night vision, rotation, redstone activation, chunk loading |
 | **Secure Trading Station** | trade items with players, optional payment storage and reward dispensing |
 | **Projector** | holographic disguise projections with configurable range and dimensions |
 | **Block Change Detector** | logs player block placing and breaking within range |
 | **Username Logger** | logs nearby player names when powered |
 | **Motion Activated Light** | illuminates when players enter its detection radius |
-| **Panic Button & Alarm** | button toggle behavior, siren sound effect and flashing light |
 | **Sentry & Sentry Remote Access Tool** | autonomous turret with multiple targeting modes, disguise support, and remote control |
 | **Taser** | standard and powered variants |
 | **Trophy System** | intercepts incoming projectiles, with configurable entity type filters |
@@ -50,6 +57,7 @@ is measured against the original mod's own branch for the same Minecraft version
 | **Floor Trap & Cage Trap** | vanishing floor trap and instant reinforced iron bar cage trap |
 | **Rift Stabilizer** | blocks and logs nearby teleportation attempts (ender pearls, chorus fruit, endermen, shulkers, modded teleports) |
 | **Inventory Scanner** | scans players passing through its field for prohibited items, with optional confiscation storage and redstone output |
+| **Panic Button & Alarm** | button toggle behavior, siren sound effect and flashing light |
 | **Universal Key Changer** | resets a block's passcode or keycard link |
 | **Codebreaker** | the attacker's side of the passcode and keycard systems, with its cooldown and failure chance |
 | **Laser block** | laser fields, per-side configuration and dyed lenses |
@@ -73,10 +81,9 @@ for, all the way to V1.0.
 One branch per Minecraft version, each a complete source tree rather than a preprocessor target:
 
 `1.20.1` · `1.20.6` · `1.21.1` · `1.21.3` · `1.21.4` · `1.21.5` · `1.21.6` · `1.21.7` · `1.21.8` ·
-`1.21.10` · `1.21.11` · `26.1` · `26.1.1` · `26.1.2` · `26.2` · `26.3`
+`1.21.10` · `1.21.11` · `26.1` · `26.1.1` · `26.1.2` · `26.2` · `26.3` · `26.4`
 
-New features land on **1.20.1** first and are only carried to the other branches once they have been
-tested there, so the newest release may reach some branches a little later than others.
+The `26.4` branch also covers 26.4.1. Unreleased changes may reach some branches later than others.
 
 ## Building
 
@@ -96,6 +103,3 @@ by the toolchain resolver — 17 for 1.20.1, newer for the later branches.
   ChainmailPickaxe. <https://github.com/Geforce132/SecurityCraft>
 - **Fabric port:** Verkos.
 - **License:** [MIT](LICENSE), unchanged from the original.
-
-
-AI is used exclusively for distribution on GitHub and for automated support on Discord
