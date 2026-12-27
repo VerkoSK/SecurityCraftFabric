@@ -358,6 +358,7 @@ public class SCContent {
 	public static net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock REINFORCED_IRON_BARS;
 	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.ReinforcedIronBarsBlockEntity> REINFORCED_IRON_BARS_BLOCK_ENTITY;
 	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.ReinforcedShelfBlockEntity> REINFORCED_SHELF_BLOCK_ENTITY;
+	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.ReinforcedPotentSulfurBlockEntity> REINFORCED_POTENT_SULFUR_BLOCK_ENTITY;
 	public static net.geforcemods.securitycraft.blocks.reinforced.HorizontalReinforcedIronBars HORIZONTAL_REINFORCED_IRON_BARS;
 	public static net.geforcemods.securitycraft.blocks.RiftStabilizerBlock RIFT_STABILIZER;
 	public static Item RIFT_STABILIZER_ITEM;
@@ -442,6 +443,32 @@ public class SCContent {
 			{"reinforced_exposed_copper_lantern", Blocks.COPPER_LANTERN.weathering().exposed(), "lantern"},
 			{"reinforced_weathered_copper_lantern", Blocks.COPPER_LANTERN.weathering().weathered(), "lantern"},
 			{"reinforced_oxidized_copper_lantern", Blocks.COPPER_LANTERN.weathering().oxidized(), "lantern"},
+			{"reinforced_sulfur", Blocks.SULFUR, "cube"},
+			{"reinforced_sulfur_slab", Blocks.SULFUR_SLAB, "slab"},
+			{"reinforced_sulfur_stairs", Blocks.SULFUR_STAIRS, "stairs"},
+			{"reinforced_sulfur_wall", Blocks.SULFUR_WALL, "wall"},
+			{"reinforced_polished_sulfur", Blocks.POLISHED_SULFUR, "cube"},
+			{"reinforced_polished_sulfur_slab", Blocks.POLISHED_SULFUR_SLAB, "slab"},
+			{"reinforced_polished_sulfur_stairs", Blocks.POLISHED_SULFUR_STAIRS, "stairs"},
+			{"reinforced_polished_sulfur_wall", Blocks.POLISHED_SULFUR_WALL, "wall"},
+			{"reinforced_sulfur_bricks", Blocks.SULFUR_BRICKS, "cube"},
+			{"reinforced_sulfur_brick_slab", Blocks.SULFUR_BRICK_SLAB, "slab"},
+			{"reinforced_sulfur_brick_stairs", Blocks.SULFUR_BRICK_STAIRS, "stairs"},
+			{"reinforced_sulfur_brick_wall", Blocks.SULFUR_BRICK_WALL, "wall"},
+			{"reinforced_chiseled_sulfur", Blocks.CHISELED_SULFUR, "cube"},
+			{"reinforced_cinnabar", Blocks.CINNABAR, "cube"},
+			{"reinforced_cinnabar_slab", Blocks.CINNABAR_SLAB, "slab"},
+			{"reinforced_cinnabar_stairs", Blocks.CINNABAR_STAIRS, "stairs"},
+			{"reinforced_cinnabar_wall", Blocks.CINNABAR_WALL, "wall"},
+			{"reinforced_polished_cinnabar", Blocks.POLISHED_CINNABAR, "cube"},
+			{"reinforced_polished_cinnabar_slab", Blocks.POLISHED_CINNABAR_SLAB, "slab"},
+			{"reinforced_polished_cinnabar_stairs", Blocks.POLISHED_CINNABAR_STAIRS, "stairs"},
+			{"reinforced_polished_cinnabar_wall", Blocks.POLISHED_CINNABAR_WALL, "wall"},
+			{"reinforced_cinnabar_bricks", Blocks.CINNABAR_BRICKS, "cube"},
+			{"reinforced_cinnabar_brick_slab", Blocks.CINNABAR_BRICK_SLAB, "slab"},
+			{"reinforced_cinnabar_brick_stairs", Blocks.CINNABAR_BRICK_STAIRS, "stairs"},
+			{"reinforced_cinnabar_brick_wall", Blocks.CINNABAR_BRICK_WALL, "wall"},
+			{"reinforced_chiseled_cinnabar", Blocks.CHISELED_CINNABAR, "cube"},
 	};
 
 	/**
@@ -1030,6 +1057,7 @@ public class SCContent {
 		REINFORCED_POWDER_SNOW_CAULDRON = registerBlockNoItem("reinforced_powder_snow_cauldron", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLayeredCauldronBlock(reinforcedCopy(Blocks.POWDER_SNOW_CAULDRON).setId(key), net.minecraft.world.level.biome.Biome.Precipitation.SNOW, net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCauldronBlock.IReinforcedCauldronInteraction.POWDER_SNOW, Blocks.POWDER_SNOW_CAULDRON));
 		REINFORCED_LECTERN = registerFunctionalReinforced("reinforced_lectern", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLecternBlock(reinforcedCopy(Blocks.LECTERN).setId(key)));
 		REINFORCED_CHISELED_BOOKSHELF = registerFunctionalReinforced("reinforced_chiseled_bookshelf", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedChiseledBookshelfBlock(reinforcedCopy(Blocks.CHISELED_BOOKSHELF).setId(key)));
+		Block reinforcedPotentSulfur = registerFunctionalReinforced("reinforced_potent_sulfur", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPotentSulfurBlock(reinforcedCopy(Blocks.POTENT_SULFUR).setId(key)));
 		registerFunctionalReinforced("reinforced_hopper", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock(propDisguisable(reinforcedCopy(Blocks.HOPPER), false).setId(key)));
 		registerFunctionalReinforced("reinforced_dispenser", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock(propDisguisable(reinforcedCopy(Blocks.DISPENSER), false).setId(key)));
 		registerFunctionalReinforced("reinforced_dropper", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDropperBlock(propDisguisable(reinforcedCopy(Blocks.DROPPER), false).setId(key)));
@@ -1312,6 +1340,7 @@ public class SCContent {
 		REINFORCED_CAULDRON_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_cauldron"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedCauldronBlockEntity::new, REINFORCED_CAULDRON, REINFORCED_WATER_CAULDRON, REINFORCED_LAVA_CAULDRON, REINFORCED_POWDER_SNOW_CAULDRON).build());
 		REINFORCED_LECTERN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_lectern"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedLecternBlockEntity::new, REINFORCED_LECTERN).build());
 		REINFORCED_CHISELED_BOOKSHELF_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_chiseled_bookshelf"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedChiseledBookshelfBlockEntity::new, REINFORCED_CHISELED_BOOKSHELF).build());
+		REINFORCED_POTENT_SULFUR_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_potent_sulfur"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedPotentSulfurBlockEntity::new, reinforcedPotentSulfur).build());
 		REINFORCED_LECTERN_MENU = Registry.register(BuiltInRegistries.MENU, id("reinforced_lectern"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.ReinforcedLecternMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 		SECRET_SIGN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("secret_sign"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.SecretSignBlockEntity::new, SECRET_OAK_SIGN, SECRET_OAK_WALL_SIGN, SECRET_SPRUCE_SIGN, SECRET_SPRUCE_WALL_SIGN, SECRET_BIRCH_SIGN, SECRET_BIRCH_WALL_SIGN, SECRET_JUNGLE_SIGN, SECRET_JUNGLE_WALL_SIGN, SECRET_ACACIA_SIGN, SECRET_ACACIA_WALL_SIGN, SECRET_DARK_OAK_SIGN, SECRET_DARK_OAK_WALL_SIGN, SECRET_MANGROVE_SIGN, SECRET_MANGROVE_WALL_SIGN, SECRET_CHERRY_SIGN, SECRET_CHERRY_WALL_SIGN, SECRET_PALE_OAK_SIGN, SECRET_PALE_OAK_WALL_SIGN, SECRET_BAMBOO_SIGN, SECRET_BAMBOO_WALL_SIGN, SECRET_CRIMSON_SIGN, SECRET_CRIMSON_WALL_SIGN, SECRET_WARPED_SIGN, SECRET_WARPED_WALL_SIGN).build());
 		SECRET_HANGING_SIGN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("secret_hanging_sign"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.SecretHangingSignBlockEntity::new, SECRET_OAK_HANGING_SIGN, SECRET_OAK_WALL_HANGING_SIGN, SECRET_SPRUCE_HANGING_SIGN, SECRET_SPRUCE_WALL_HANGING_SIGN, SECRET_BIRCH_HANGING_SIGN, SECRET_BIRCH_WALL_HANGING_SIGN, SECRET_JUNGLE_HANGING_SIGN, SECRET_JUNGLE_WALL_HANGING_SIGN, SECRET_ACACIA_HANGING_SIGN, SECRET_ACACIA_WALL_HANGING_SIGN, SECRET_DARK_OAK_HANGING_SIGN, SECRET_DARK_OAK_WALL_HANGING_SIGN, SECRET_MANGROVE_HANGING_SIGN, SECRET_MANGROVE_WALL_HANGING_SIGN, SECRET_CHERRY_HANGING_SIGN, SECRET_CHERRY_WALL_HANGING_SIGN, SECRET_PALE_OAK_HANGING_SIGN, SECRET_PALE_OAK_WALL_HANGING_SIGN, SECRET_BAMBOO_HANGING_SIGN, SECRET_BAMBOO_WALL_HANGING_SIGN, SECRET_CRIMSON_HANGING_SIGN, SECRET_CRIMSON_WALL_HANGING_SIGN, SECRET_WARPED_HANGING_SIGN, SECRET_WARPED_WALL_HANGING_SIGN).build());
@@ -1368,6 +1397,7 @@ public class SCContent {
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityTypes.LECTERN, REINFORCED_LECTERN_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityTypes.CHISELED_BOOKSHELF, REINFORCED_CHISELED_BOOKSHELF_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityTypes.SHELF, REINFORCED_SHELF_BLOCK_ENTITY);
+		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityTypes.POTENT_SULFUR, REINFORCED_POTENT_SULFUR_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityTypes.SIGN, SECRET_SIGN_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityTypes.HANGING_SIGN, SECRET_HANGING_SIGN_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityTypes.BRUSHABLE_BLOCK, BRUSHABLE_MINE_BLOCK_ENTITY);
@@ -1460,6 +1490,7 @@ public class SCContent {
 			case "stairs" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedStairBlock(Blocks.STONE.defaultBlockState(), props);
 			case "slab" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSlabBlock(props);
 			case "carpet" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCarpetBlock(props.forceSolidOn());
+			case "wall" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedWallBlock(props);
 			case "mossy_carpet" -> REINFORCED_PALE_MOSS_CARPET = new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMossyCarpetBlock(props.pushReaction(PushReaction.NORMAL));
 			case "glazed_terracotta" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedGlazedTerracottaBlock(props);
 			case "redstone_lamp" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRedstoneLampBlock(props);

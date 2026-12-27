@@ -343,12 +343,14 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(context -> new net.geforcemods.securitycraft.screen.components.GuiBlockModelRenderer());
 		net.geforcemods.securitycraft.items.properties.HitCheck.bootstrap();
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("block_linked"), net.geforcemods.securitycraft.items.properties.BlockLinked.TYPE);
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("sentry_linked"), net.geforcemods.securitycraft.items.properties.SentryLinked.TYPE);
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("codebreaker_state"), net.geforcemods.securitycraft.items.properties.CodebreakerState.TYPE);
 		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER.put(SCContent.id("keycard_count"), net.geforcemods.securitycraft.items.properties.KeycardCount.MAP_CODEC);
 
+		net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(SCContent.id("security_camera"), net.geforcemods.securitycraft.renderers.SecurityCameraSpecialModelRenderer.Unbaked.MAP_CODEC);
 		net.minecraft.client.color.item.ItemTintSources.ID_MAPPER.put(SCContent.id("reinforced"), net.geforcemods.securitycraft.items.properties.ReinforcedTint.MAP_CODEC);
 
 		SCClientConfig.load();
@@ -562,6 +564,11 @@ public class SecurityCraftClient implements ClientModInitializer {
 		List<Block> tinted = new java.util.ArrayList<>(SCContent.REINFORCED_BLOCKS);
 		tinted.remove(SCContent.REINFORCED_BY_NAME.get("reinforced_iron_trapdoor"));
 		tinted.remove(SCContent.REINFORCED_BY_NAME.get("reinforced_grass_block"));
+		//glass, panes and iron bars keep the colour of their texture
+		SCContent.REINFORCED_BY_NAME.forEach((name, block) -> {
+			if (name.equals("reinforced_glass") || name.equals("reinforced_glass_pane") || name.contains("stained_glass") || name.equals("reinforced_iron_bars"))
+				tinted.remove(block);
+		});
 
 		//the crystal quartz blocks reuse vanilla's quartz textures, so their colour comes from the tint alone
 		List<Block> crystalQuartz = SCContent.REINFORCED_BY_NAME.entrySet().stream().filter(entry -> entry.getKey().contains("crystal_quartz")).map(java.util.Map.Entry::getValue).toList();
@@ -572,7 +579,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		BlockColorRegistry.register(List.of(reinforcedTintSource), tinted.toArray(new Block[0]));
 		BlockColorRegistry.register(List.of(reinforcedTintSource(CRYSTAL_QUARTZ_TINT)), crystalQuartz.toArray(new Block[0]));
-		BlockColorRegistry.register(List.of(reinforcedTintSource), SCContent.HORIZONTAL_REINFORCED_IRON_BARS, SCContent.REINFORCED_LAVA_CAULDRON, SCContent.REINFORCED_POWDER_SNOW_CAULDRON, SCContent.REINFORCED_PISTON_HEAD);
+		BlockColorRegistry.register(List.of(reinforcedTintSource), SCContent.REINFORCED_LAVA_CAULDRON, SCContent.REINFORCED_POWDER_SNOW_CAULDRON, SCContent.REINFORCED_PISTON_HEAD);
 		//reinforced water cauldron: the water (tintindex 1) has the biome's colour
 		BlockTintSource cauldronWaterTintSource = new BlockTintSource() {
 			@Override
