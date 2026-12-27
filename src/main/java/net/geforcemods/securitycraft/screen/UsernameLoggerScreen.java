@@ -75,7 +75,7 @@ public class UsernameLoggerScreen extends Screen implements StillValid {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTick);
+		extractTransparentBackground(extractor);
 		extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 	}
 

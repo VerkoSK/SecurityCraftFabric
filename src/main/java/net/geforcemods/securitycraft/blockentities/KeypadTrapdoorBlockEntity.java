@@ -64,6 +64,26 @@ public class KeypadTrapdoorBlockEntity extends CustomizableBlockEntity implement
 			block.activate(level, worldPosition, getSignalLength());
 	}
 
+	@Override
+	public boolean shouldAttemptCodebreak(net.minecraft.world.entity.player.Player player) {
+		if (isDisabled()) {
+			player.sendOverlayMessage(net.geforcemods.securitycraft.util.Utils.localize("gui.securitycraft:scManual.disabled"));
+			return false;
+		}
+
+		return !getBlockState().getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN) && PasscodeProtected.super.shouldAttemptCodebreak(player);
+	}
+
+	@Override
+	public <T> void onOptionChanged(Option<T> option) {
+		if ((option == disabled && disabled.get() || option == signalLength) && getBlockState().getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) {
+			level.setBlockAndUpdate(worldPosition, getBlockState().setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, false));
+			level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
+		}
+
+		super.onOptionChanged(option);
+	}
+
 	public int getSignalLength() {
 		return signalLength.get();
 	}

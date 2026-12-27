@@ -25,7 +25,7 @@ public final class ContainerLockEnforcement {
 
 	public static void register() {
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
-			if (level.isClientSide() || !(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer))
+			if (level.isClientSide() || player.isSpectator() || !(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer))
 				return InteractionResult.PASS;
 
 			BlockPos pos = hitResult.getBlockPos();
@@ -34,6 +34,16 @@ public final class ContainerLockEnforcement {
 			if (lock == null)
 				return InteractionResult.PASS;
 
+			//the key panel unlocks the container; the block would open before the item got a chance to act, so run the item here
+			net.minecraft.world.item.ItemStack heldStack = player.getItemInHand(hand);
+
+			if (heldStack.is(net.geforcemods.securitycraft.SCContent.KEY_PANEL_ITEM)) {
+				InteractionResult result = heldStack.useOn(new net.minecraft.world.item.context.UseOnContext(player, hand, hitResult));
+
+				if (result != InteractionResult.PASS)
+					return result;
+			}
+
 			if (!lock.hasPasscode()) {
 				if (lock.getOwner().isOwner(player))
 					NetworkHandler.openKeypadScreen(serverPlayer, pos, true, lock.getOwner().getName());
@@ -41,7 +51,6 @@ public final class ContainerLockEnforcement {
 					PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
 			}
 			else {
-				lock.setPendingOpener(player);
 				NetworkHandler.openKeypadScreen(serverPlayer, pos, false, lock.getOwner().getName());
 			}
 
@@ -68,8 +77,19 @@ public final class ContainerLockEnforcement {
 
 		//the lock was broken along with the block: forget it, instead of leaking a stale entry once another block replaces it
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-			if (!level.isClientSide() && level instanceof ServerLevel serverLevel)
-				ContainerLockData.get(serverLevel).unlock(pos);
+			if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
+				ContainerLockData data = ContainerLockData.get(serverLevel);
+
+				//unlike a real keypad chest, the block itself carries no memory of being locked once it drops as its
+				//own mod's item - at least hand back the Key Panel that was spent locking it (lock() only ever spends
+				//one, even for a linked double container) rather than losing it for good
+				if (data.get(pos) != null) {
+					if (!player.isCreative())
+						net.minecraft.world.level.block.Block.popResource(level, pos, new net.minecraft.world.item.ItemStack(net.geforcemods.securitycraft.SCContent.KEY_PANEL_ITEM));
+
+					data.unlock(pos);
+				}
+			}
 		});
 	}
 }

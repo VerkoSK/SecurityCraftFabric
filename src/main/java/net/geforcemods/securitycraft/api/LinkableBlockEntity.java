@@ -50,6 +50,12 @@ public abstract class LinkableBlockEntity extends CustomizableBlockEntity implem
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		unlinkFromAllLinked(this);
+		super.preRemoveSideEffects(pos, state);
+	}
+
+	@Override
 	public <T> void onOptionChanged(Option<T> option) {
 		propagate(new ILinkedAction.OptionChanged<>(option), this);
 		super.onOptionChanged(option);

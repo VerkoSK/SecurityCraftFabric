@@ -352,7 +352,18 @@
     "securitycraft:scanner_trapdoor",
     "securitycraft:reinforced_tuff_wall",
     "securitycraft:reinforced_resin_brick_wall",
-    "#securitycraft:reinforced/bars"
+    "#securitycraft:reinforced/bars",
+    "securitycraft:reinforced_exposed_lightning_rod",
+    "securitycraft:reinforced_weathered_lightning_rod",
+    "securitycraft:reinforced_oxidized_lightning_rod",
+    "securitycraft:reinforced_copper_chain",
+    "securitycraft:reinforced_exposed_copper_chain",
+    "securitycraft:reinforced_weathered_copper_chain",
+    "securitycraft:reinforced_oxidized_copper_chain",
+    "securitycraft:reinforced_copper_lantern",
+    "securitycraft:reinforced_exposed_copper_lantern",
+    "securitycraft:reinforced_weathered_copper_lantern",
+    "securitycraft:reinforced_oxidized_copper_lantern"
   ],
   "replace": false
 }

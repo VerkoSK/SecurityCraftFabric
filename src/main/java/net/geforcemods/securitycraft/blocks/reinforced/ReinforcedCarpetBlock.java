@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,6 +23,11 @@ public class ReinforcedCarpetBlock extends CarpetBlock implements IReinforcedBlo
 	public ReinforcedCarpetBlock(BlockBehaviour.Properties properties) {
 		super(OwnableBlock.withReinforcedDestroyTime(properties));
 		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
+	}
+
+	@Override
+	protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+		return true;
 	}
 
 	@Override

@@ -4,12 +4,10 @@ import java.util.Map;
 
 import net.geforcemods.securitycraft.blockentities.ElectrifiedFenceAndGateBlockEntity;
 import net.geforcemods.securitycraft.misc.CustomDamageSources;
-import net.geforcemods.securitycraft.misc.SCSounds;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -40,11 +38,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * An iron fence that cannot be broken by anyone but its owner and shocks everything else that touches it.
- * 1:1 with upstream's block of the same name; only the sound playback is different, see
- * {@link #hurtOrConvertEntity} for why.
- */
 public class ElectrifiedIronFenceBlock extends OwnableBlock {
 	public static final BooleanProperty NORTH = PipeBlock.NORTH;
 	public static final BooleanProperty EAST = PipeBlock.EAST;
@@ -211,13 +204,6 @@ public class ElectrifiedIronFenceBlock extends OwnableBlock {
 		hurtOrConvertEntity(this::getShape, state, level, pos, entity);
 	}
 
-	/**
-	 * Shocks the entity touching the fence, or - for anything that is not a player or a tamed animal - turns it into
-	 * whatever a lightning bolt would turn it into.
-	 *
-	 * <p>Upstream plays the shock sound from a {@code LivingHurtEvent} handler; Fabric has no such event, so the
-	 * sound is played right here instead, which is the same moment in the same place.
-	 */
 	public static void hurtOrConvertEntity(ShapeGetter shapeGetter, BlockState state, Level level, BlockPos pos, Entity entity) {
 		if (level.getGameTime() % 20 != 0)
 			return;
@@ -246,7 +232,6 @@ public class ElectrifiedIronFenceBlock extends OwnableBlock {
 		}
 
 		entity.hurt(CustomDamageSources.electricity(level.registryAccess()), 6.0F); //3 hearts per attack
-		level.playSound(null, entity.blockPosition(), SCSounds.ELECTRIFIED.event, SoundSource.BLOCKS, 0.25F, 1.0F);
 	}
 
 	@Override

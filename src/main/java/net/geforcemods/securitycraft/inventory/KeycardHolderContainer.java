@@ -1,7 +1,7 @@
 package net.geforcemods.securitycraft.inventory;
 
+import net.geforcemods.securitycraft.SCTags;
 import net.geforcemods.securitycraft.items.KeycardHolderItem;
-import net.geforcemods.securitycraft.items.KeycardItem;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -79,7 +79,7 @@ public class KeycardHolderContainer implements Container {
 
 	@Override
 	public boolean canPlaceItem(int index, ItemStack stack) {
-		return stack.getItem() instanceof KeycardItem;
+		return stack.is(SCTags.Items.KEYCARD_HOLDER_CAN_HOLD);
 	}
 
 	public void saveContents() {

@@ -74,9 +74,9 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	private static final int PAGE_LENGTH = 5;
 	private static final float ROTATION_SENSITIVITY = 0.1F;
 	private static final Vector3f Y_DRAG_ROTATION_VECTOR = new Vector3f((float) (1.0D / Math.sqrt(2)), 0, (float) (1.0D / Math.sqrt(2)));
-	private static final Quaternionf DEFAULT_ROTATION_1 = ClientUtils.fromXYZDegrees(15.0F, -135.0F, 0.0F);
-	private static final Matrix4f DEFAULT_ROTATION_2 = new Matrix4f().rotate(30.0F * ((float) Math.PI / 180.0F), Y_DRAG_ROTATION_VECTOR).rotate(Axis.YP.rotationDegrees(-180.0F));
+	private static final Quaternionf DEFAULT_ROTATION = ClientUtils.fromXYZDegrees(15.0F, -135.0F, 0.0F).rotateAxis(30.0F * ((float) Math.PI / 180.0F), Y_DRAG_ROTATION_VECTOR).mul(Axis.YP.rotationDegrees(-180.0F));
 	private static final EnumProperty<StandingOrWallType> STANDING_OR_WALL_TYPE_PROPERTY = EnumProperty.create("standing_or_wall", StandingOrWallType.class);
+	private static final Vector3f Y_AXIS = new Vector3f(0.0F, 1.0F, 0.0F);
 	private final StateSelectorAccessMenu menu;
 	private final int xStart, yStart, slotToCheck;
 	private final int previewXTranslation, previewYTranslation;
@@ -90,7 +90,10 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	private List<BlockStatePropertyButton<?>> propertyButtons = new ArrayList<>();
 	private int page, amountOfPages;
 	private Button previousPageButton, nextPageButton;
-	private Matrix4f dragRotation = new Matrix4f();
+	private Quaternionf dragRotation = new Quaternionf();
+	private Quaternionf rotation = new Quaternionf();
+	private Vector3f xRotationVector = new Vector3f();
+	private Vector3f yRotationVector = new Vector3f();
 	private boolean clickedInDragRegion = false;
 	private StandingOrWallType standingOrWallType = StandingOrWallType.NONE;
 	private GpuTexture previewTexture;
@@ -207,15 +210,14 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 		org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();
 		modelView.pushMatrix();
 
-		minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
+		minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
 
 		PoseStack pose = new PoseStack();
 		pose.translate(texW / 2.0F, texH / 2.0F, 0.0F);
 		float scale = 24.0F * guiScale;
 		pose.scale(-scale, -scale, -scale);
-		pose.mulPose(DEFAULT_ROTATION_1);
-		mulPoseMatrix(pose, DEFAULT_ROTATION_2);
-		mulPoseMatrix(pose, dragRotation);
+		DEFAULT_ROTATION.mul(dragRotation, rotation);
+		pose.mulPose(rotation.rotateY((float) Math.toRadians(-90.0D)));
 		pose.translate(-0.5F, -0.5F, -0.5F);
 
 		net.minecraft.client.renderer.SubmitNodeStorage storage = new net.minecraft.client.renderer.SubmitNodeStorage();
@@ -277,11 +279,6 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 			previewProjectionMatrixBuffer = null;
 		}
 		super.removed();
-	}
-
-	private void mulPoseMatrix(PoseStack pose, Matrix4f matrix) {
-		pose.last().pose().mul(matrix);
-		pose.last().normal().mul(new org.joml.Matrix3f(matrix));
 	}
 
 	public void updateButtons(boolean updateInfo, boolean slotChanged) {
@@ -404,10 +401,10 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
 		if (event.button() == 0 && clickedInDragRegion) {
-			dragRotation.transpose();
-			dragRotation.mul(new Matrix4f().set(Axis.YN.rotation((float) dragX * ROTATION_SENSITIVITY)));
-			dragRotation.mul(new Matrix4f().set(new Quaternionf().fromAxisAngleRad(Y_DRAG_ROTATION_VECTOR, (float) dragY * ROTATION_SENSITIVITY)));
-			dragRotation.transpose();
+			Quaternionf inverted = new Quaternionf(dragRotation).invert();
+
+			dragRotation.mul(new Quaternionf().fromAxisAngleRad(Y_AXIS.rotate(inverted, xRotationVector), (float) dragX * ROTATION_SENSITIVITY));
+			dragRotation.mul(new Quaternionf().fromAxisAngleRad(Y_DRAG_ROTATION_VECTOR.rotate(inverted, yRotationVector), (float) -dragY * ROTATION_SENSITIVITY));
 			return true;
 		}
 
