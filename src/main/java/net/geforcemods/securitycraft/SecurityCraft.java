@@ -82,9 +82,12 @@ public class SecurityCraft implements ModInitializer {
 		SCContent.init();
 		net.geforcemods.securitycraft.util.CameraChunkTickets.init();
 		net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCauldronBlock.IReinforcedCauldronInteraction.bootStrap();
-		net.minecraft.world.level.block.Block reinforcedLightningRod = SCContent.REINFORCED_BY_NAME.get("reinforced_lightning_rod");
-		if (reinforcedLightningRod != null)
+		for (String oxidation : new String[] {"", "exposed_", "weathered_", "oxidized_"}) {
+			net.minecraft.world.level.block.Block reinforcedLightningRod = SCContent.REINFORCED_BY_NAME.get("reinforced_" + oxidation + "lightning_rod");
+
 			net.geforcemods.securitycraft.mixin.PoiTypesAccessor.securitycraft$registerBlockStates(net.minecraft.core.registries.BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(net.minecraft.world.entity.ai.village.poi.PoiTypes.LIGHTNING_ROD), java.util.Set.copyOf(reinforcedLightningRod.getStateDefinition().getPossibleStates()));
+		}
+
 		net.fabricmc.fabric.api.registry.FuelValueEvents.EXCLUSIONS.register((builder, context) -> builder.remove(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, SCContent.id("reinforced/wool_carpets"))));
 		registerItemStorages();
 		net.geforcemods.securitycraft.api.SecurityCraftAPI.registerExtractionBlock(new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock.ExtractionBlock());
@@ -365,6 +368,7 @@ public class SecurityCraft implements ModInitializer {
 		registerProtectedContainerStorage(SCContent.KEYPAD_SMOKER_BLOCK_ENTITY, be -> be);
 		registerProtectedContainerStorage(SCContent.KEYPAD_BLAST_FURNACE_BLOCK_ENTITY, be -> be);
 		registerProtectedContainerStorage(SCContent.REINFORCED_CHISELED_BOOKSHELF_BLOCK_ENTITY, be -> be);
+		registerProtectedContainerStorage(SCContent.REINFORCED_SHELF_BLOCK_ENTITY, be -> be);
 		registerProtectedContainerStorage(SCContent.REINFORCED_DISPENSER_BLOCK_ENTITY, be -> be);
 		registerProtectedContainerStorage(SCContent.REINFORCED_DROPPER_BLOCK_ENTITY, be -> be);
 		registerProtectedContainerStorage(SCContent.REINFORCED_HOPPER_BLOCK_ENTITY, be -> be);

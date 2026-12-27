@@ -20,7 +20,8 @@
 		"#securitycraft:secret_hanging_signs",
 		"#securitycraft:reinforced/bamboo_blocks",
 		"securitycraft:creaking_heart_mine",
-		"securitycraft:secret_oak_hanging_sign"
+		"securitycraft:secret_oak_hanging_sign",
+		"#securitycraft:reinforced/wooden_shelves"
 	],
 	"replace": false
 }

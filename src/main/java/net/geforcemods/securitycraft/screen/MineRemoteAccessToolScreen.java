@@ -151,7 +151,7 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(extractor, mouseX, mouseY, partialTicks);
+		extractTransparentBackground(extractor);
 
 		int startX = (width - xSize) / 2;
 		int startY = (height - ySize) / 2;

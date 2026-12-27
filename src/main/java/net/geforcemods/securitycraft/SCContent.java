@@ -357,6 +357,7 @@ public class SCContent {
 	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.ProtectoBlockEntity> PROTECTO_BLOCK_ENTITY;
 	public static net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock REINFORCED_IRON_BARS;
 	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.ReinforcedIronBarsBlockEntity> REINFORCED_IRON_BARS_BLOCK_ENTITY;
+	public static BlockEntityType<net.geforcemods.securitycraft.blockentities.ReinforcedShelfBlockEntity> REINFORCED_SHELF_BLOCK_ENTITY;
 	public static net.geforcemods.securitycraft.blocks.reinforced.HorizontalReinforcedIronBars HORIZONTAL_REINFORCED_IRON_BARS;
 	public static net.geforcemods.securitycraft.blocks.RiftStabilizerBlock RIFT_STABILIZER;
 	public static Item RIFT_STABILIZER_ITEM;
@@ -429,6 +430,18 @@ public class SCContent {
 			{"reinforced_ladder", Blocks.LADDER, "ladder"},
 			{"reinforced_scaffolding", Blocks.SCAFFOLDING, "scaffolding"},
 			{"reinforced_lever", Blocks.LEVER, "lever"},
+			{"reinforced_copper_bars", Blocks.COPPER_BARS.unaffected(), "pane"},
+			{"reinforced_exposed_copper_bars", Blocks.COPPER_BARS.exposed(), "pane"},
+			{"reinforced_weathered_copper_bars", Blocks.COPPER_BARS.weathered(), "pane"},
+			{"reinforced_oxidized_copper_bars", Blocks.COPPER_BARS.oxidized(), "pane"},
+			{"reinforced_copper_chain", Blocks.COPPER_CHAIN.unaffected(), "chain"},
+			{"reinforced_exposed_copper_chain", Blocks.COPPER_CHAIN.exposed(), "chain"},
+			{"reinforced_weathered_copper_chain", Blocks.COPPER_CHAIN.weathered(), "chain"},
+			{"reinforced_oxidized_copper_chain", Blocks.COPPER_CHAIN.oxidized(), "chain"},
+			{"reinforced_copper_lantern", Blocks.COPPER_LANTERN.unaffected(), "lantern"},
+			{"reinforced_exposed_copper_lantern", Blocks.COPPER_LANTERN.exposed(), "lantern"},
+			{"reinforced_weathered_copper_lantern", Blocks.COPPER_LANTERN.weathered(), "lantern"},
+			{"reinforced_oxidized_copper_lantern", Blocks.COPPER_LANTERN.oxidized(), "lantern"},
 	};
 
 	/**
@@ -1030,6 +1043,19 @@ public class SCContent {
 		registerFunctionalReinforced("reinforced_weathered_copper_grate", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCopperGrateBlock(reinforcedCopy(Blocks.WEATHERED_COPPER_GRATE).setId(key)));
 		registerFunctionalReinforced("reinforced_oxidized_copper_grate", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCopperGrateBlock(reinforcedCopy(Blocks.OXIDIZED_COPPER_GRATE).setId(key)));
 		registerFunctionalReinforced("reinforced_lightning_rod", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLightningRodBlock(reinforcedCopy(Blocks.LIGHTNING_ROD).setId(key)));
+		CUTOUT_BLOCKS.add(REINFORCED_BY_NAME.get("reinforced_lightning_rod"));
+
+		for (String oxidation : new String[] {"exposed_", "weathered_", "oxidized_"}) {
+			Block vanillaRod = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(oxidation + "lightning_rod"));
+
+			CUTOUT_BLOCKS.add(registerFunctionalReinforced("reinforced_" + oxidation + "lightning_rod", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLightningRodBlock(reinforcedCopy(vanillaRod).setId(key))));
+		}
+
+		for (String wood : new String[] {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"}) {
+			Block vanillaShelf = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(wood + "_shelf"));
+
+			registerFunctionalReinforced("reinforced_" + wood + "_shelf", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedShelfBlock(reinforcedCopy(vanillaShelf).setId(key)));
+		}
 
 		//the crystal quartz set: the mod's own decorative stone, plus its reinforced counterparts
 		CRYSTAL_QUARTZ = register("crystal_quartz", key -> new Block(crystalQuartzProps(Blocks.QUARTZ_BLOCK).setId(key)));
@@ -1307,6 +1333,7 @@ public class SCContent {
 		INVENTORY_SCANNER_MENU = Registry.register(BuiltInRegistries.MENU, id("inventory_scanner"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.InventoryScannerMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 		PROTECTO_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("protecto"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ProtectoBlockEntity::new, PROTECTO).build());
 		REINFORCED_IRON_BARS_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_iron_bars"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedIronBarsBlockEntity::new, REINFORCED_IRON_BARS).build());
+		REINFORCED_SHELF_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_shelf"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedShelfBlockEntity::new, REINFORCED_BLOCKS.stream().filter(net.geforcemods.securitycraft.blocks.reinforced.ReinforcedShelfBlock.class::isInstance).toArray(Block[]::new)).build());
 		CUSTOMIZE_BLOCK_MENU = Registry.register(BuiltInRegistries.MENU, id("customize_block"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.CustomizeBlockMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 		SINGLE_LENS_MENU = Registry.register(BuiltInRegistries.MENU, id("single_lens"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.SingleLensMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
 		net.geforcemods.securitycraft.misc.SCSounds.register();
@@ -1339,6 +1366,7 @@ public class SCContent {
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityType.HOPPER, REINFORCED_HOPPER_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityType.LECTERN, REINFORCED_LECTERN_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityType.CHISELED_BOOKSHELF, REINFORCED_CHISELED_BOOKSHELF_BLOCK_ENTITY);
+		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityType.SHELF, REINFORCED_SHELF_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityType.SIGN, SECRET_SIGN_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityType.HANGING_SIGN, SECRET_HANGING_SIGN_BLOCK_ENTITY);
 		allowVanillaBlockEntityOn(net.minecraft.world.level.block.entity.BlockEntityType.BRUSHABLE_BLOCK, BRUSHABLE_MINE_BLOCK_ENTITY);
@@ -1437,6 +1465,7 @@ public class SCContent {
 			case "grass_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedGrassBlock(props);
 			case "snowy_dirt" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSnowyDirtBlock(props);
 			case "cobweb" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCobwebBlock(props);
+			case "pane" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPaneBlock(props);
 			case "chain" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedChainBlock(props);
 			case "end_rod" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedEndRodBlock(props);
 			case "lantern" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLanternBlock(props.pushReaction(PushReaction.BLOCK));
@@ -1479,7 +1508,7 @@ public class SCContent {
 			CUTOUT_BLOCKS.add(block);
 	}
 
-	private static final java.util.Set<String> NON_SOLID_CATEGORIES = java.util.Set.of("cobweb", "chain", "end_rod", "lantern", "ladder", "scaffolding", "lever", "mossy_carpet");
+	private static final java.util.Set<String> NON_SOLID_CATEGORIES = java.util.Set.of("cobweb", "pane", "chain", "end_rod", "lantern", "ladder", "scaffolding", "lever", "mossy_carpet");
 
 	/** A reinforced block that brings its own block entity, so it is not covered by either reinforced table. */
 	private static Block registerFunctionalReinforced(String name, java.util.function.Function<ResourceKey<Block>, Block> factory) {

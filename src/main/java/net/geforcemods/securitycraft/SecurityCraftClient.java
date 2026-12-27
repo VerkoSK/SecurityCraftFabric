@@ -32,7 +32,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 	public static final Identifier REDSTONE_MODULE_NOT_PRESENT_SPRITE = SCContent.id("hud/camera/redstone_module_not_present");
 	public static final Identifier REDSTONE_MODULE_PRESENT_SPRITE = SCContent.id("hud/camera/redstone_module_present");
 	public static final Identifier NIGHT_VISION = Identifier.withDefaultNamespace("textures/mob_effect/night_vision.png");
-	public static final net.minecraft.world.item.ItemStack REDSTONE = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE);
+	public static final net.minecraft.world.item.ItemStackTemplate REDSTONE = new net.minecraft.world.item.ItemStackTemplate(net.minecraft.world.item.Items.REDSTONE);
 	public static final net.minecraft.client.model.geom.ModelLayerLocation SECURITY_CAMERA_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("security_camera"), "main");
 	public static final net.minecraft.client.model.geom.ModelLayerLocation BULLET_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("bullet"), "main");
 	public static final net.minecraft.client.model.geom.ModelLayerLocation SENTRY_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("sentry"), "main");
@@ -330,6 +330,12 @@ public class SecurityCraftClient implements ClientModInitializer {
 		return 0xFFFFFFFF;
 	}
 
+	/** The vanilla shelf renderer is typed to the vanilla block entity, which the reinforced one extends. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void registerShelfRenderer(net.minecraft.world.level.block.entity.BlockEntityType<? extends net.minecraft.world.level.block.entity.ShelfBlockEntity> type) {
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register((net.minecraft.world.level.block.entity.BlockEntityType) type, net.minecraft.client.renderer.blockentity.ShelfRenderer::new);
+	}
+
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static <T extends net.minecraft.world.level.block.entity.BlockEntity, S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState> void registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType<?> type, net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register((net.minecraft.world.level.block.entity.BlockEntityType) type, (net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider) provider);
@@ -417,6 +423,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		registerBlockEntityRenderer(SCContent.SECRET_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretSignRenderer::new);
 		registerBlockEntityRenderer(SCContent.SECRET_HANGING_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretHangingSignRenderer::new);
 		registerBlockEntityRenderer(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.KeypadChestRenderer::new);
+		registerShelfRenderer(SCContent.REINFORCED_SHELF_BLOCK_ENTITY);
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CLAYMORE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ClaymoreRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.RETINAL_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.RetinalScannerRenderer::new);

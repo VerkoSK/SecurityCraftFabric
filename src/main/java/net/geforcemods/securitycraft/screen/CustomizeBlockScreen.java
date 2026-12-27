@@ -55,8 +55,7 @@ public class CustomizeBlockScreen extends AbstractContainerScreen<CustomizeBlock
 	private AbstractWidget[] optionButtons;
 
 	public CustomizeBlockScreen(CustomizeBlockMenu menu, Inventory inv, Component title) {
-		super(menu, inv, title, 176, 186);
-		inventoryLabelY = imageHeight - 94;
+		super(menu, inv, title);
 		moduleInv = menu.moduleInv;
 		pos = ((BlockEntity) moduleInv).getBlockPos();
 		maxNumberOfModules = moduleInv.getMaxNumberOfModules();
