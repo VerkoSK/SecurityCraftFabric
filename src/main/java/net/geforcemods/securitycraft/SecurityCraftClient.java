@@ -548,6 +548,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("codebreaker_state"), net.geforcemods.securitycraft.items.properties.CodebreakerState.TYPE);
 		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER.put(SCContent.id("keycard_count"), net.geforcemods.securitycraft.items.properties.KeycardCount.MAP_CODEC);
 		net.minecraft.client.color.item.ItemTintSources.ID_MAPPER.put(SCContent.id("reinforced"), net.geforcemods.securitycraft.items.properties.ReinforcedTint.MAP_CODEC);
+		net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(SCContent.id("security_camera"), net.geforcemods.securitycraft.renderers.SecurityCameraSpecialRenderer.Unbaked.MAP_CODEC);
 
 		SCClientConfig.load();
 

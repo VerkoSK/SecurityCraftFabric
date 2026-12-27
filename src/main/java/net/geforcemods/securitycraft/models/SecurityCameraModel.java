@@ -12,12 +12,14 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public class SecurityCameraModel {
 	public static final float DEFAULT_X_ROT = 0.2617993877991494F;
+	private final ModelPart root;
 	private ModelPart attachment;
 	private ModelPart stickTop;
 	private ModelPart cameraRotationPoint1;
 	public final ModelPart cameraRotationPoint2;
 
 	public SecurityCameraModel(ModelPart modelPart) {
+		root = modelPart;
 		attachment = modelPart.getChild("attachment");
 		stickTop = modelPart.getChild("stick_top");
 		stickTop.xRot = -(DEFAULT_X_ROT * 2);
@@ -51,6 +53,10 @@ public class SecurityCameraModel {
 		stickTop.render(pose, builder, packedLight, packedOverlay);
 		cameraRotationPoint1.render(pose, builder, packedLight, packedOverlay);
 		cameraRotationPoint2.render(pose, builder, packedLight, packedOverlay, packedARGB);
+	}
+
+	public ModelPart root() {
+		return root;
 	}
 
 	public void rotateCameraX(float rot) {
