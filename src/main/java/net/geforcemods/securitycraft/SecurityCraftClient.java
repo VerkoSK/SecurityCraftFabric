@@ -891,6 +891,15 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 			BlockRenderLayerMap.INSTANCE.putBlock(cutout, RenderType.cutout());
 
+		//the original's models ask for these layers with NeoForge's render_type, which Fabric ignores
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.PROTECTO, RenderType.cutout());
+		for (String name : new String[] {"reinforced_copper_grate", "reinforced_exposed_copper_grate", "reinforced_weathered_copper_grate", "reinforced_oxidized_copper_grate"})
+			BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get(name), RenderType.cutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.HORIZONTAL_REINFORCED_IRON_BARS, RenderType.cutoutMipped());
+		for (String name : new String[] {"reinforced_iron_bars", "reinforced_grass_block", "reinforced_chain", "reinforced_hopper", "reinforced_podzol", "reinforced_mycelium"})
+			BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get(name), RenderType.cutoutMipped());
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_ice"), RenderType.translucent());
+
 
 
 		//the door model carries NeoForge's "render_type": "cutout" field, which Fabric ignores, so its window
