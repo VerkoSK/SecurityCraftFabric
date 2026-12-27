@@ -39,7 +39,7 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 	@Override
 	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.saveAdditional(tag, registries);
-		owner.save(tag);
+		owner.save(tag, needsValidation());
 	}
 
 	@Override
@@ -49,8 +49,21 @@ public class OwnableBlockEntity extends BlockEntity implements IOwnable {
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null && !net.geforcemods.securitycraft.ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && this instanceof IModuleInventory inv && inv.shouldDropModules() && (!state.hasProperty(net.minecraft.world.level.block.DoorBlock.HALF) || state.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER))
+			inv.dropAllModules();
+
+		super.preRemoveSideEffects(pos, state);
+	}
+
+	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return saveWithoutMetadata(registries);
+		CompoundTag tag = saveWithoutMetadata(registries);
+
+		//the passcode data never leaves the server
+		tag.remove("passcodeHash");
+		tag.remove("salt");
+		return tag;
 	}
 
 	@Override

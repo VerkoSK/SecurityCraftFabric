@@ -90,7 +90,15 @@ public class MotionActivatedLightBlock extends OwnableBlock implements SimpleWat
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation orientation, boolean flag) {
 		if (!canSurvive(state, level, pos))
-			level.destroyBlock(pos, ConfigHandler.alwaysDrop);
+			level.destroyBlock(pos, true);
+	}
+
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		if (!ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+			inv.dropAllModules();
+
+		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
 	}
 
 	@Override

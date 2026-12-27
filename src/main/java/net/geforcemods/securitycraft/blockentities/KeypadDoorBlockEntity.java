@@ -64,6 +64,16 @@ public class KeypadDoorBlockEntity extends CustomizableBlockEntity implements Pa
 	}
 
 	@Override
+	public boolean shouldAttemptCodebreak(net.minecraft.world.entity.player.Player player) {
+		if (isDisabled()) {
+			player.displayClientMessage(net.geforcemods.securitycraft.util.Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			return false;
+		}
+
+		return !getBlockState().getValue(net.minecraft.world.level.block.DoorBlock.OPEN) && PasscodeProtected.super.shouldAttemptCodebreak(player);
+	}
+
+	@Override
 	public void startCooldown() {
 		if (!isOnCooldown()) {
 			cooldownEnd = System.currentTimeMillis() + smartModuleCooldown.get() * 50L;
@@ -165,14 +175,6 @@ public class KeypadDoorBlockEntity extends CustomizableBlockEntity implements Pa
 
 		return disguised;
 	}
-	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		if (state.hasProperty(net.minecraft.world.level.block.DoorBlock.HALF) && state.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
-			dropAllModules();
-
-		super.preRemoveSideEffects(pos, state);
-	}
-
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		CompoundTag tag = super.getUpdateTag(registries);

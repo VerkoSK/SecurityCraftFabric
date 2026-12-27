@@ -39,11 +39,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/**
- * The Universal Block Modifier's screen: module slots and description icons inside the panel, options laid out
- * in a column to its right. Layout numbers, texture selection, the module enable/disable toggle and option
- * handling are 1:1 with upstream's {@code CustomizeBlockScreen}.
- */
 public class CustomizeBlockScreen extends AbstractContainerScreen<CustomizeBlockMenu> implements IHasExtraAreas, ContainerListener {
 	private static final ResourceLocation BEACON_GUI = ResourceLocation.withDefaultNamespace("textures/gui/container/beacon.png");
 	private final List<Rect2i> extraAreas = new ArrayList<>();
@@ -248,6 +243,11 @@ public class CustomizeBlockScreen extends AbstractContainerScreen<CustomizeBlock
 	@Override
 	protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
 		guiGraphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+	}
+
+	@Override
+	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+		return getFocused() != null && isDragging() && button == 0 && getFocused().mouseDragged(mouseX, mouseY, button, dragX, dragY) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
 	}
 
 	@Override

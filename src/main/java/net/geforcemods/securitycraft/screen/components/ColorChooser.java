@@ -8,7 +8,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.util.ClientUtils;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -144,6 +143,21 @@ public class ColorChooser extends Screen {
 	}
 
 	@Override
+	public void tick() {
+		validateNotEmpty(rBox);
+		validateNotEmpty(gBox);
+		validateNotEmpty(bBox);
+
+		if (rgbHexBox != null && !rgbHexBox.isFocused() && rgbHexBox.getValue().isEmpty())
+			rgbHexBox.setValue("000000");
+	}
+
+	private void validateNotEmpty(EditBox box) {
+		if (box != null && !box.isFocused() && box.getValue().isEmpty())
+			box.setValue("0");
+	}
+
+	@Override
 	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
 		super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
 
@@ -185,7 +199,6 @@ public class ColorChooser extends Screen {
 
 	@Override
 	public void onClose() {
-		super.onClose();
 		disabled = true;
 	}
 

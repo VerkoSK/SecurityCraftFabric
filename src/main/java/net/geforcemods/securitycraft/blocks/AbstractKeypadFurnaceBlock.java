@@ -2,6 +2,10 @@ package net.geforcemods.securitycraft.blocks;
 
 import java.util.stream.Stream;
 
+import net.geforcemods.securitycraft.api.IDisguisable;
+import net.geforcemods.securitycraft.api.IModuleInventory;
+import net.geforcemods.securitycraft.api.IOwnable;
+import net.geforcemods.securitycraft.api.IPasscodeConvertible;
 import net.geforcemods.securitycraft.api.Owner;
 import net.geforcemods.securitycraft.blockentities.AbstractKeypadFurnaceBlockEntity;
 import net.geforcemods.securitycraft.network.NetworkHandler;
@@ -10,6 +14,7 @@ import net.geforcemods.securitycraft.util.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -32,7 +37,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -40,18 +44,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * Common base for the keypad furnace family (furnace, smoker, blast furnace): a vanilla furnace that opens like
- * a door and is guarded by a salted passcode, exactly like a keypad chest.
- *
- * <p>Ported from upstream's {@code AbstractKeypadFurnaceBlock}, which extends {@code DisguisableBlock} (itself
- * extending {@code OwnableBlock}). This port has no {@code DisguisableBlock}/{@code IDisguisable} equivalent, so
- * the shape/light/sound disguise overrides are dropped (disguise module support is kept at render-only level in
- * {@link AbstractKeypadFurnaceBlockEntity}, same as {@code KeypadBlockEntity}); the ownership behaviour
- * (owner-only breaking, owner set on placement) is kept by extending {@link OwnableBlock} directly instead.
- */
-public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements SimpleWaterloggedBlock {
-	public static final EnumProperty<net.minecraft.core.Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+public abstract class AbstractKeypadFurnaceBlock extends DisguisableBlock {
+	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -75,6 +69,9 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		if (IDisguisable.getDisguisedStateOrDefault(state, level, pos).getBlock() != this)
+			return super.getShape(state, level, pos, ctx);
+
 		return switch (state.getValue(FACING)) {
 			case NORTH -> state.getValue(OPEN) ? NORTH_OPEN : NORTH_CLOSED;
 			case EAST -> state.getValue(OPEN) ? EAST_OPEN : EAST_CLOSED;
@@ -86,6 +83,9 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 
 	@Override
 	public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+		if (IDisguisable.getDisguisedStateOrDefault(state, level, pos).getBlock() != this)
+			return super.getCollisionShape(state, level, pos, ctx);
+
 		return switch (state.getValue(FACING)) {
 			case NORTH -> NORTH_COLLISION;
 			case EAST -> EAST_COLLISION;
@@ -130,7 +130,6 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 					activate(be, level, pos, player);
 				}
 				else {
-					be.setPendingOpener(player.getUUID());
 					NetworkHandler.openKeypadScreen(serverPlayer, pos, false, be.getOwner().getName());
 				}
 			}
@@ -139,14 +138,13 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 		return InteractionResult.SUCCESS;
 	}
 
-	/** Mirror of {@code KeypadBlock}'s passcode-set check: prompt the owner to set a code, warn everyone else. */
 	private boolean verifyPasscodeSet(BlockPos pos, AbstractKeypadFurnaceBlockEntity be, ServerPlayer player) {
 		if (be.hasPasscode())
 			return true;
 
 		Owner owner = be.getOwner();
 
-		if (owner.isOwner(player))
+		if (be.isOwnedBy(player))
 			NetworkHandler.openKeypadScreen(player, pos, true, owner.getName());
 		else
 			PlayerUtils.sendMessageToPlayer(player, Component.literal("SecurityCraft"), Utils.localize("messages.securitycraft:passcodeProtected.notSetUp"), ChatFormatting.DARK_RED);
@@ -154,7 +152,6 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 		return false;
 	}
 
-	/** Opens the furnace's screen for {@code player} directly, bypassing the passcode (allowlisted, or just-verified). */
 	public void activate(AbstractKeypadFurnaceBlockEntity be, Level level, BlockPos pos, Player player) {
 		if (player instanceof ServerPlayer serverPlayer) {
 			level.gameEvent(player, GameEvent.CONTAINER_OPEN, pos);
@@ -176,19 +173,6 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 	}
 
 	@Override
-	protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos pos, Direction facing, BlockPos facingPos, BlockState facingState, net.minecraft.util.RandomSource random) {
-		if (state.getValue(WATERLOGGED))
-			tickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-
-		return super.updateShape(state, level, tickAccess, pos, facing, facingPos, facingState, random);
-	}
-
-	@Override
-	public FluidState getFluidState(BlockState state) {
-		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
-	}
-
-	@Override
 	protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
 		builder.add(FACING, OPEN, LIT, WATERLOGGED);
 	}
@@ -203,11 +187,7 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 		return state.rotate(mirror.getRotation(state.getValue(FACING)));
 	}
 
-	/**
-	 * Turns a vanilla furnace into its keypad counterpart when a Key Panel is used on it, and back again with the
-	 * Universal Block Remover. 1:1 with upstream's inner class of the same name.
-	 */
-	public static class Convertible implements net.geforcemods.securitycraft.api.IPasscodeConvertible {
+	public static class Convertible implements IPasscodeConvertible {
 		private final Block unprotectedBlock;
 		private final Block protectedBlock;
 
@@ -240,23 +220,23 @@ public abstract class AbstractKeypadFurnaceBlock extends OwnableBlock implements
 			BlockState state = level.getBlockState(pos);
 			Direction facing = state.getValue(FACING);
 			boolean lit = state.getValue(LIT);
-			net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(pos);
+			AbstractFurnaceBlockEntity furnace = (AbstractFurnaceBlockEntity) level.getBlockEntity(pos);
 			BlockState convertedState = convertedBlock.defaultBlockState().setValue(FACING, facing).setValue(LIT, lit);
 
 			if (protect)
 				convertedState = convertedState.setValue(OPEN, false);
 			else
-				((net.geforcemods.securitycraft.api.IModuleInventory) furnace).dropAllModules();
+				((IModuleInventory) furnace).dropAllModules();
 
-			net.minecraft.nbt.CompoundTag tag = furnace.saveWithFullMetadata(level.registryAccess());
+			CompoundTag tag = furnace.saveWithFullMetadata(level.registryAccess());
 
 			furnace.clearContent();
 			level.setBlockAndUpdate(pos, convertedState);
-			furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(pos);
+			furnace = (AbstractFurnaceBlockEntity) level.getBlockEntity(pos);
 			furnace.loadWithComponents(tag, level.registryAccess());
 
 			if (protect && player != null)
-				((net.geforcemods.securitycraft.api.IOwnable) furnace).setOwner(player.getName().getString(), player.getUUID().toString());
+				((IOwnable) furnace).setOwner(player.getName().getString(), player.getUUID().toString());
 
 			return true;
 		}

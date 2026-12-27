@@ -2,11 +2,17 @@ package net.geforcemods.securitycraft.blocks.mines;
 
 import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.IBlockMine;
+import net.geforcemods.securitycraft.api.IDisguisable;
 import net.geforcemods.securitycraft.api.IExplosive;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.CreakingHeartMineBlockEntity;
+import net.geforcemods.securitycraft.blocks.OwnableBlock;
+import net.geforcemods.securitycraft.compat.IOverlayDisplay;
 import net.geforcemods.securitycraft.util.BlockUtils;
+import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -17,6 +23,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
@@ -36,37 +43,39 @@ import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * The creaking heart mine. 1:1 with the upstream {@code blocks.mines.CreakingHeartMineBlock}, minus the NeoForge-only
- * {@code getAppearance} and the Jade/WAILA {@code IOverlayDisplay} implementation, and with
- * {@code onDestroyedByPlayer}/the 5-arg {@code getCloneItemStack} expressed through their vanilla equivalents.
- */
-public class CreakingHeartMineBlock extends CreakingHeartBlock implements net.geforcemods.securitycraft.api.IBlockMine, IExplosive {
+public class CreakingHeartMineBlock extends CreakingHeartBlock implements IBlockMine, IExplosive, IOverlayDisplay {
+	private final float destroyTimeForOwner;
 	private final Block blockDisguisedAs;
 
 	public CreakingHeartMineBlock(BlockBehaviour.Properties properties, Block disguisedBlock) {
-		super(properties);
+		super(OwnableBlock.withReinforcedDestroyTime(properties));
+		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
 		blockDisguisedAs = disguisedBlock;
 	}
 
 	@Override
-	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (placer instanceof Player player && level.getBlockEntity(pos) instanceof IOwnable ownable)
-			ownable.setOwner(player.getGameProfile().getName(), player.getUUID().toString());
+	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos, true);
 	}
 
 	@Override
-	protected InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+		super.setPlacedBy(level, pos, state, placer, stack);
+		OwnershipUtils.setPlacedBy(level, pos, placer);
+	}
+
+	@Override
+	public InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		return exUseItemOn(heldItem, state, level, pos, player, hand, hit);
 	}
 
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
 		return exUseWithoutItem(state, level, pos, player, hit);
 	}
 
 	@Override
-	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext collisionContext) {
+	public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext collisionContext) {
 		if (collisionContext instanceof EntityCollisionContext ctx && ctx.getEntity() != null) {
 			Entity entity = ctx.getEntity();
 
@@ -80,7 +89,7 @@ public class CreakingHeartMineBlock extends CreakingHeartBlock implements net.ge
 	}
 
 	@Override
-	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
 		if (level.getBlockEntity(pos) instanceof IOwnable ownable && !ownable.isOwnedBy(entity))
 			explode(level, pos);
 	}
@@ -152,8 +161,36 @@ public class CreakingHeartMineBlock extends CreakingHeartBlock implements net.ge
 	}
 
 	@Override
-	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+	public ItemStack getDisplayStack(Level level, BlockState state, BlockPos pos) {
 		return new ItemStack(blockDisguisedAs);
+	}
+
+	@Override
+	public boolean shouldShowSCInfo(Level level, BlockState state, BlockPos pos) {
+		return false;
+	}
+
+	@Override
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+		if (level instanceof Level l && l.isClientSide && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+			Player player = ClientPlayerGetter.get();
+
+			if (player != null && !IDisguisable.shouldPickBlockDisguise(level, pos, player))
+				return super.getCloneItemStack(level, pos, state, includeData);
+		}
+
+		return new ItemStack(blockDisguisedAs);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, BlockState queryState, BlockPos queryPos) {
+		return getBlockDisguisedAs().defaultBlockState();
+	}
+
+	private static final class ClientPlayerGetter {
+		private static Player get() {
+			return net.minecraft.client.Minecraft.getInstance().player;
+		}
 	}
 
 	@Override

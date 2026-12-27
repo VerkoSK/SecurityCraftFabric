@@ -1,6 +1,7 @@
 package net.geforcemods.securitycraft.blocks.mines;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.IExtractionBlock;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.IMSBlockEntity;
@@ -153,4 +154,15 @@ public class IMSBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 		return createTickerHelper(type, SCContent.IMS_BLOCK_ENTITY, LevelUtils::blockEntityTicker);
 	}
 
+	public static class ExtractionBlock implements IExtractionBlock {
+		@Override
+		public boolean canExtract(IOwnable ownable, Level level, BlockPos pos, BlockState state) {
+			return ownable.getOwner().owns((IMSBlockEntity) level.getBlockEntity(pos));
+		}
+
+		@Override
+		public Block getBlock() {
+			return SCContent.IMS;
+		}
+	}
 }

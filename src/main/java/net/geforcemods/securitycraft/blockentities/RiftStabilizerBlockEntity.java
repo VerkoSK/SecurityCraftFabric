@@ -181,14 +181,6 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		if (state.hasProperty(RiftStabilizerBlock.HALF) && state.getValue(RiftStabilizerBlock.HALF) == DoubleBlockHalf.LOWER)
-			dropAllModules();
-
-		super.preRemoveSideEffects(pos, state);
-	}
-
-	@Override
 	public void onModuleInserted(ItemStack stack, ModuleType module, boolean toggled) {
 		super.onModuleInserted(stack, module, toggled);
 

@@ -56,7 +56,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
  * own per-block-entity salt, so passcodes are copied directly between the two chest halves' salt+hash fields instead
  * (see {@link #copyPasscodeFrom}). NeoForge item-handler capabilities are dropped per the port's Container-only rule.
  */
-public class KeypadChestBlockEntity extends ChestBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable, ISentryBulletContainer {
+public class KeypadChestBlockEntity extends ChestBlockEntity implements PasscodeProtected, IOwnable, IModuleInventory, ICustomizable, ISentryBulletContainer, net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity {
 	private String salt = UUID.randomUUID().toString();
 	private String passcodeHash = null;
 	private Owner owner = new Owner();
@@ -67,8 +67,6 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 	private long cooldownEnd = 0;
 	private Map<ModuleType, Boolean> moduleStates = new EnumMap<>(ModuleType.class);
 	private ResourceLocation previousChest;
-	/** The player whose passcode attempt is currently being verified, so {@link #activate(ServerLevel)} knows who to open the menu for. */
-	private UUID pendingOpener;
 
 	public KeypadChestBlockEntity(BlockPos pos, BlockState state) {
 		super(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, pos, state);
@@ -109,6 +107,10 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 
 		passcodeHash = tag.contains("passcodeHash") ? tag.getStringOr("passcodeHash", null) : null;
 		owner.load(tag);
+
+		//the model has to be rebuilt when the disguise changes
+		if (level != null && level.isClientSide)
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
 
 		if (tag.contains("previous_chest")) {
 			String savedPreviousChest = tag.getStringOr("previous_chest", "");
@@ -177,27 +179,18 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 		return slot >= 100 ? getModuleInSlot(slot) : super.getItem(slot);
 	}
 
-	/** Remembers who is currently attempting the passcode, so a correct attempt opens the menu for them (see {@link #activate(ServerLevel)}). */
-	public void setPendingOpener(Player player) {
-		pendingOpener = player.getUUID();
-	}
+	@Override
+	public void activate(ServerLevel level) {}
 
 	@Override
-	public void activate(ServerLevel level) {
-		if (pendingOpener == null)
-			return;
-
-		Player player = level.getPlayerByUUID(pendingOpener);
-
-		pendingOpener = null;
-
-		if (player instanceof ServerPlayer && getBlockState().getBlock() instanceof KeypadChestBlock block)
+	public void activate(ServerLevel level, ServerPlayer player) {
+		if (!isBlocked() && getBlockState().getBlock() instanceof KeypadChestBlock block)
 			block.activate(getBlockState(), level, worldPosition, player);
 	}
 
 	@Override
 	public void useCodebreaker(Player player) {
-		if (player instanceof ServerPlayer serverPlayer && getBlockState().getBlock() instanceof KeypadChestBlock block)
+		if (!isBlocked() && player instanceof ServerPlayer serverPlayer && getBlockState().getBlock() instanceof KeypadChestBlock block)
 			block.activate(getBlockState(), (ServerLevel) level, worldPosition, serverPlayer);
 	}
 
@@ -218,8 +211,12 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 
 		KeypadChestBlockEntity otherHalf = findOther();
 
-		if (propagate && otherHalf != null)
+		if (propagate && otherHalf != null && getOwner().owns(otherHalf)) {
 			otherHalf.setPasscode(passcode, false);
+
+			if (level != null)
+				level.sendBlockUpdated(otherHalf.getBlockPos(), otherHalf.getBlockState(), otherHalf.getBlockState(), 2);
+		}
 	}
 
 	/** Copies the salt+hash straight across, so both halves accept the same code without ever exposing the plaintext. */
@@ -367,20 +364,22 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 	}
 
 	@Override
-	public void setOwner(String name, String uuid) {
-		if (owner.getName().equals(name) && owner.getUUID().equals(uuid))
-			return; //already applied; also breaks the recursion below
+	public void onOwnerChanged(BlockState state, Level level, BlockPos pos, Player player, Owner oldOwner, Owner newOwner) {
+		KeypadChestBlockEntity otherHalf = findOther();
 
+		if (otherHalf != null)
+			otherHalf.setOwner(getOwner().getName(), getOwner().getUUID());
+
+		IOwnable.super.onOwnerChanged(state, level, pos, player, oldOwner, newOwner);
+	}
+
+	@Override
+	public void setOwner(String name, String uuid) {
 		owner.set(name, uuid);
 		setChanged();
 
 		if (level != null)
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-
-		KeypadChestBlockEntity otherHalf = findOther();
-
-		if (otherHalf != null)
-			otherHalf.setOwner(name, uuid);
 	}
 
 	public boolean isBlocked() {
@@ -409,9 +408,14 @@ public class KeypadChestBlockEntity extends ChestBlockEntity implements Passcode
 	}
 
 	@Override
+	public Object getRenderData() {
+		return net.geforcemods.securitycraft.api.IDisguisable.getDisguisedBlockState(this).filter(disguisedState -> disguisedState.getBlock() != getBlockState().getBlock()).orElse(null);
+	}
+
+	@Override
 	public ModuleType[] acceptedModules() {
 		return new ModuleType[] {
-				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.REDSTONE, ModuleType.SMART, ModuleType.HARMING
+				ModuleType.ALLOWLIST, ModuleType.DENYLIST, ModuleType.REDSTONE, ModuleType.SMART, ModuleType.HARMING, ModuleType.DISGUISE
 		};
 	}
 

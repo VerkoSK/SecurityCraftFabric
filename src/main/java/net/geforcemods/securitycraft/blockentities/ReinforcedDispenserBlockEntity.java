@@ -14,20 +14,13 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * The reinforced counterpart of vanilla's dispenser block entity: owner + allowlist/disguise modules layered
- * on top of vanilla's dispensing logic, which is otherwise untouched.
- *
- * <p>Dropped versus upstream: the Forge {@code IItemHandler} capability and the module-inventory
- * {@code getStackInSlot}/{@code getItem} slot-100 aliasing that only existed to feed it - see
- * {@link ReinforcedHopperBlockEntity} for the same note.
- */
 public class ReinforcedDispenserBlockEntity extends DispenserBlockEntity implements IOwnable, IModuleInventory, net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity {
 	private NonNullList<ItemStack> modules = NonNullList.withSize(getMaxNumberOfModules(), ItemStack.EMPTY);
 	private Owner owner = new Owner();
@@ -43,8 +36,6 @@ public class ReinforcedDispenserBlockEntity extends DispenserBlockEntity impleme
 
 	@Override
 	protected Component getDefaultName() {
-		//no dedicated SCContent field for this block (it's registered data-driven, by name), so read the
-		//description id off the block itself, the way NamedBlockEntity#getDefaultName does
 		return Utils.localize(getBlockState().getBlock().getDescriptionId());
 	}
 
@@ -67,6 +58,16 @@ public class ReinforcedDispenserBlockEntity extends DispenserBlockEntity impleme
 		owner.save(tag, needsValidation());
 		writeModuleInventory(tag, registries);
 		writeModuleStates(tag);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
+		return saveWithoutMetadata(lookupProvider);
+	}
+
+	@Override
+	public ClientboundBlockEntityDataPacket getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
 	@Override

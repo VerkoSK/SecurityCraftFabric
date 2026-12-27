@@ -21,8 +21,8 @@ public class Owner {
 	public static final String DEFAULT_OWNER_NAME = "owner";
 	public static final String DEFAULT_OWNER_UUID = "ownerUUID";
 
-	private String name;
-	private String uuid;
+	private String name = DEFAULT_OWNER_NAME;
+	private String uuid = DEFAULT_OWNER_UUID;
 	private boolean validated = true;
 
 	public Owner() {
@@ -93,7 +93,7 @@ public class Owner {
 
 	/**
 	 * Whether the other owner should be treated as the same owner as this one. Matched by UUID, falling
-	 * back to name when either side has no UUID. (The upstream also considers teams; teams aren't ported.)
+	 * back to name when either side has no UUID, or by shared scoreboard team when team ownership is enabled.
 	 */
 	public boolean isTreatedTheSameAs(Owner otherOwner) {
 		String selfUUID = getUUID();

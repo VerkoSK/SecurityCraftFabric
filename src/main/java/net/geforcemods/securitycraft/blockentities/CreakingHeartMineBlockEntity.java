@@ -49,9 +49,14 @@ public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity imple
 	}
 
 	@Override
-	public void setOwner(String uuid, String name) {
-		owner.set(uuid, name);
+	public void setOwner(String name, String uuid) {
+		owner.set(name, uuid);
 		setChanged();
+	}
+
+	@Override
+	public boolean isValidBlockState(BlockState state) {
+		return getType().isValid(state);
 	}
 
 	@Override

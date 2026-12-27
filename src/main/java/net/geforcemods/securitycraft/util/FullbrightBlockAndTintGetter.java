@@ -1,6 +1,5 @@
 package net.geforcemods.securitycraft.util;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -25,7 +24,7 @@ public class FullbrightBlockAndTintGetter implements BlockAndTintGetter {
 
 	@Override
 	public BlockState getBlockState(BlockPos pos) {
-		return wrapped.getBlockState(pos);
+		return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
 	}
 
 	@Override
@@ -45,7 +44,7 @@ public class FullbrightBlockAndTintGetter implements BlockAndTintGetter {
 
 	@Override
 	public float getShade(Direction direction, boolean shade) {
-		return 1.0F;
+		return wrapped.getShade(direction, shade);
 	}
 
 	@Override
@@ -55,7 +54,7 @@ public class FullbrightBlockAndTintGetter implements BlockAndTintGetter {
 
 	@Override
 	public int getBlockTint(BlockPos pos, ColorResolver colorResolver) {
-		return colorResolver.getColor(Minecraft.getInstance().level.getBiome(pos).value(), pos.getX(), pos.getZ());
+		return wrapped.getBlockTint(pos, colorResolver);
 	}
 
 	@Override

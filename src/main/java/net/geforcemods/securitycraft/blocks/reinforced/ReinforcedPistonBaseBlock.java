@@ -203,7 +203,7 @@ public class ReinforcedPistonBaseBlock extends PistonBaseBlock implements IReinf
 		if (pos.getY() >= level.getMinY() && pos.getY() <= level.getMaxY() && level.getWorldBorder().isWithinBounds(pos)) {
 			if (state.isAir())
 				return true;
-			else if (!state.is(Blocks.OBSIDIAN) && !state.is(Blocks.CRYING_OBSIDIAN) && !state.is(Blocks.RESPAWN_ANCHOR) && !state.is(Blocks.REINFORCED_DEEPSLATE)) {
+			else if (!state.is(Blocks.OBSIDIAN) && !state.is(Blocks.CRYING_OBSIDIAN) && !state.is(SCContent.REINFORCED_BY_NAME.get("reinforced_obsidian")) && !state.is(SCContent.REINFORCED_BY_NAME.get("reinforced_crying_obsidian")) && !state.is(Blocks.RESPAWN_ANCHOR) && !state.is(Blocks.REINFORCED_DEEPSLATE)) {
 				if ((facing == Direction.DOWN && pos.getY() == level.getMinY()) || (facing == Direction.UP && pos.getY() == level.getMaxY()))
 					return false;
 				else {
@@ -357,7 +357,7 @@ public class ReinforcedPistonBaseBlock extends PistonBaseBlock implements IReinf
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return OwnershipUtils.newBlockEntity(pos, state);
+		return new net.geforcemods.securitycraft.blockentities.ValidationOwnableBlockEntity(pos, state);
 	}
 
 	@Override

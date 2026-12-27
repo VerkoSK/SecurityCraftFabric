@@ -149,6 +149,14 @@ public class ClaymoreBlockEntity extends CustomizableBlockEntity implements ITic
 		return ignoreOwner.get();
 	}
 
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null)
+			net.minecraft.world.Containers.dropContents(level, pos, getLensContainer());
+
+		super.preRemoveSideEffects(pos, state);
+	}
+
 	public TargetingMode getTargetingMode() {
 		return targetingMode.get();
 	}

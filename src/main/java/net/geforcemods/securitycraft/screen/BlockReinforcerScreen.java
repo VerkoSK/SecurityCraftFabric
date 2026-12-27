@@ -154,6 +154,12 @@ public class BlockReinforcerScreen extends AbstractContainerScreen<BlockReinforc
 	}
 
 	@Override
+	protected void containerTick() {
+		if (tintColorChooser != null && !tintColorChooser.disabled)
+			tintColorChooser.tick();
+	}
+
+	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (!tintColorChooser.disabled) {
 			if (colorChooserButton.isMouseOver(mouseX, mouseY))
