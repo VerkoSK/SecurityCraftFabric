@@ -890,6 +890,15 @@ public class SecurityCraftClient implements ClientModInitializer {
 		for (Block cutout : SCContent.CUTOUT_BLOCKS)
 			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(cutout, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
 
+		//the original's models ask for these layers with NeoForge's render_type, which Fabric ignores
+		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.PROTECTO, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+		for (String name : new String[] {"reinforced_copper_grate", "reinforced_exposed_copper_grate", "reinforced_weathered_copper_grate", "reinforced_oxidized_copper_grate"})
+			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.REINFORCED_BY_NAME.get(name), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.HORIZONTAL_REINFORCED_IRON_BARS, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT_MIPPED);
+		for (String name : new String[] {"reinforced_iron_bars", "reinforced_grass_block", "reinforced_chain", "reinforced_hopper", "reinforced_podzol", "reinforced_mycelium"})
+			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.REINFORCED_BY_NAME.get(name), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT_MIPPED);
+		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.REINFORCED_BY_NAME.get("reinforced_ice"), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
+
 		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.LASER_FIELD, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
 		net.minecraft.client.renderer.ItemBlockRenderTypes.LAYER_BY_FLUID.put(SCContent.FAKE_WATER, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
 		net.minecraft.client.renderer.ItemBlockRenderTypes.LAYER_BY_FLUID.put(SCContent.FLOWING_FAKE_WATER, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
