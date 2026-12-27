@@ -184,16 +184,12 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 			for (ModuleType module : inv.getInsertedModules()) {
 				MutableComponent prefix;
 
-				if (module == ModuleType.DISGUISE)
-					prefix = Component.literal("- ").withStyle(ChatFormatting.GRAY);
-				else {
-					prefix = Component.literal("- ").withStyle(ChatFormatting.GRAY);
-					prefix.append(Component.literal("[").withStyle(ChatFormatting.GRAY));
-					prefix.append(Utils.localize(inv.isModuleEnabled(module) ? "gui.securitycraft:inv.module.enabled" : "gui.securitycraft:inv.module.disabled").withStyle(inv.isModuleEnabled(module) ? ChatFormatting.DARK_GREEN : ChatFormatting.RED));
-					prefix.append(Component.literal("] ").withStyle(ChatFormatting.GRAY));
-				}
+				if (inv.isModuleEnabled(module))
+					prefix = Component.literal("✔ ").withStyle(ChatFormatting.GREEN);
+				else
+					prefix = Component.literal("✕ ").withStyle(ChatFormatting.RED);
 
-				tooltip.add(prefix.append(Utils.localize(module.getTranslationKey())));
+				tooltip.add(prefix.append(Component.translatable(module.getTranslationKey()).withStyle(ChatFormatting.GRAY)));
 			}
 		}
 
