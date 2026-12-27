@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -205,8 +206,8 @@ public class ReinforcedCauldronBlock extends AbstractCauldronBlock implements IR
 		InteractionMap LAVA = CauldronInteraction.newInteractionMap("reinforced_lava");
 		InteractionMap POWDER_SNOW = CauldronInteraction.newInteractionMap("reinforced_powder_snow");
 		CauldronInteraction FILL_WATER = (state, level, pos, player, hand, stack) -> emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY);
-		CauldronInteraction FILL_LAVA = (state, level, pos, player, hand, stack) -> emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA);
-		CauldronInteraction FILL_POWDER_SNOW = (state, level, pos, player, hand, stack) -> emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY_POWDER_SNOW);
+		CauldronInteraction FILL_LAVA = (state, level, pos, player, hand, stack) -> level.getFluidState(pos.above()).is(FluidTags.WATER) ? InteractionResult.CONSUME : emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA);
+		CauldronInteraction FILL_POWDER_SNOW = (state, level, pos, player, hand, stack) -> level.getFluidState(pos.above()).is(FluidTags.WATER) ? InteractionResult.CONSUME : emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY_POWDER_SNOW);
 		CauldronInteraction SHULKER_BOX = (state, level, pos, player, hand, stack) -> {
 			Block block = Block.byItem(stack.getItem());
 
