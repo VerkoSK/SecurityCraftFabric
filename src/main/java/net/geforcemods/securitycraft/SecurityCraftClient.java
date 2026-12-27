@@ -539,6 +539,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("sentry_linked"), net.geforcemods.securitycraft.items.properties.SentryLinked.TYPE);
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("codebreaker_state"), net.geforcemods.securitycraft.items.properties.CodebreakerState.TYPE);
 		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER.put(SCContent.id("keycard_count"), net.geforcemods.securitycraft.items.properties.KeycardCount.MAP_CODEC);
+		net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(SCContent.id("security_camera"), net.geforcemods.securitycraft.renderers.SecurityCameraSpecialModelRenderer.Unbaked.MAP_CODEC);
 		net.minecraft.client.color.item.ItemTintSources.ID_MAPPER.put(SCContent.id("reinforced"), net.geforcemods.securitycraft.items.properties.ReinforcedTint.MAP_CODEC);
 
 		SCClientConfig.load();
@@ -838,6 +839,11 @@ public class SecurityCraftClient implements ClientModInitializer {
 		//the grass block gets its own providers below so the grass overlay stays biome-green
 
 		tinted.remove(SCContent.REINFORCED_BY_NAME.get("reinforced_grass_block"));
+		//glass, panes and iron bars keep the colour of their texture
+		SCContent.REINFORCED_BY_NAME.forEach((name, block) -> {
+			if (name.equals("reinforced_glass") || name.equals("reinforced_glass_pane") || name.contains("stained_glass") || name.equals("reinforced_iron_bars"))
+				tinted.remove(block);
+		});
 
 
 
@@ -847,7 +853,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		tinted.removeAll(crystalQuartz);
 		registerReinforcedTint(0xFFFFFFFF, tinted.toArray(new Block[0]));
 		registerReinforcedTint(CRYSTAL_QUARTZ_TINT, crystalQuartz.toArray(new Block[0]));
-		registerReinforcedTint(0xFFFFFFFF, SCContent.HORIZONTAL_REINFORCED_IRON_BARS, SCContent.REINFORCED_LAVA_CAULDRON, SCContent.REINFORCED_POWDER_SNOW_CAULDRON, SCContent.REINFORCED_PISTON_HEAD);
+		registerReinforcedTint(0xFFFFFFFF, SCContent.REINFORCED_LAVA_CAULDRON, SCContent.REINFORCED_POWDER_SNOW_CAULDRON, SCContent.REINFORCED_PISTON_HEAD);
 		//reinforced water cauldron: the water (tintindex 1) has the biome's colour
 		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> {
 			if (tintIndex == 1)
@@ -881,6 +887,14 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		for (Block cutout : SCContent.CUTOUT_BLOCKS)
 			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(cutout, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+
+		//the original's models ask for these layers with NeoForge's render_type, which Fabric ignores
+		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.PROTECTO, net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+		net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.REINFORCED_BY_NAME.get("reinforced_ice"), net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
+		for (String name : new String[] {"reinforced_hopper", "reinforced_mycelium", "reinforced_podzol"})
+			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.REINFORCED_BY_NAME.get(name), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
+		for (String name : new String[] {"reinforced_copper_grate", "reinforced_exposed_copper_grate", "reinforced_weathered_copper_grate", "reinforced_oxidized_copper_grate"})
+			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(SCContent.REINFORCED_BY_NAME.get(name), net.minecraft.client.renderer.chunk.ChunkSectionLayer.CUTOUT);
 
 		//copper bars keep mipmaps, like the other bars in the original mod
 		for (String oxidation : new String[] {"", "exposed_", "weathered_", "oxidized_"})
