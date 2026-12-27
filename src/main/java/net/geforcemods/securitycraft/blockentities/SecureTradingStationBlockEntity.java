@@ -333,6 +333,7 @@ public class SecureTradingStationBlockEntity extends DisguisableBlockEntity impl
 		return switch (side) {
 			case UP, NORTH, SOUTH, WEST, EAST -> SLOTS_FOR_UP_AND_SIDES;
 			case DOWN -> SLOTS_FOR_DOWN;
+			case null -> new int[0];
 		};
 	}
 

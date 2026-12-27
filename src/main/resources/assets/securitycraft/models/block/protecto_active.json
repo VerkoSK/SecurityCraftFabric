@@ -1,7 +1,7 @@
 {
 	"parent": "securitycraft:block/base_protecto",
 	"textures": {
-		"protecto": "securitycraft:block/protecto_active",
+		"emissive": "securitycraft:block/protecto_active_emissive",
 		"particle": "securitycraft:block/protecto_active_particle"
 	}
 }

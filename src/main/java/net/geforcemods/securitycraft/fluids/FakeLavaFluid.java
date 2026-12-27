@@ -1,6 +1,7 @@
 package net.geforcemods.securitycraft.fluids;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.SecurityCraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +19,7 @@ public class FakeLavaFluid extends LavaFluid {
 
 	@Override
 	protected boolean canConvertToSource(ServerLevel level) {
-		return false;
+		return level.getGameRules().get(SecurityCraft.RULE_FAKE_LAVA_SOURCE_CONVERSION);
 	}
 
 	@Override

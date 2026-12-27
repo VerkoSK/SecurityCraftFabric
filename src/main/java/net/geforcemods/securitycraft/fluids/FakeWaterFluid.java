@@ -1,6 +1,7 @@
 package net.geforcemods.securitycraft.fluids;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.SecurityCraft;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,7 +15,7 @@ public class FakeWaterFluid extends WaterFluid {
 
 	@Override
 	protected boolean canConvertToSource(ServerLevel level) {
-		return false;
+		return level.getGameRules().get(SecurityCraft.RULE_FAKE_WATER_SOURCE_CONVERSION);
 	}
 
 	@Override

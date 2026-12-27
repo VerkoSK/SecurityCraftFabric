@@ -147,6 +147,14 @@ public class BlockChangeDetectorBlockEntity extends DisguisableBlockEntity imple
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		if (level != null)
+			Block.popResource(level, pos, getStackInSlot(36));
+
+		super.preRemoveSideEffects(pos, state);
+	}
+
+	@Override
 	public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
 		return new BlockChangeDetectorMenu(id, level, worldPosition, inventory);
 	}

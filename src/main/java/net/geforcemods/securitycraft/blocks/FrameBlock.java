@@ -66,7 +66,13 @@ public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(WATERLOGGED, false));
 	}
 
+	@Override
+	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+		if (level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IOwnable ownable && ownable.getOwner().isDefaultOwner())
+			return net.geforcemods.securitycraft.util.OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos, true);
 
+		return super.getDestroyProgress(state, player, level, pos);
+	}
 
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
@@ -123,6 +129,14 @@ public class FrameBlock extends OwnableBlock implements SimpleWaterloggedBlock {
 			case WEST -> SHAPE_WEST;
 			default -> Shapes.empty();
 		};
+	}
+
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		if (player.isCreative() && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+			inv.getInventory().clear();
+
+		return super.playerWillDestroy(level, pos, state, player);
 	}
 
 	@Override

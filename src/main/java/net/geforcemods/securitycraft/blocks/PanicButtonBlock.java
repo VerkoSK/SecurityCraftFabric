@@ -1,6 +1,5 @@
 package net.geforcemods.securitycraft.blocks;
 
-import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.PanicButtonBlockEntity;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
@@ -78,8 +77,7 @@ public class PanicButtonBlock extends ButtonBlock implements EntityBlock, Simple
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (placer instanceof Player player && level.getBlockEntity(pos) instanceof IOwnable ownable)
-			ownable.setOwner(player.getGameProfile().name(), player.getUUID().toString());
+		OwnershipUtils.setPlacedBy(level, pos, placer);
 	}
 
 	@Override

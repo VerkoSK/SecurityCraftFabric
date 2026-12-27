@@ -7,9 +7,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public enum CameraRedstoneModuleState {
-	NOT_INSTALLED((extractor, x, y) -> extractor.blit(GuiPipeline.TEXTURED, SecurityCraftClient.CAMERA_DASHBOARD, x, y, 104.0F, 0.0F, 12, 12, 256, 256)),
-	DEACTIVATED((extractor, x, y) -> extractor.blit(GuiPipeline.TEXTURED, SecurityCraftClient.CAMERA_DASHBOARD, x, y, 90.0F, 0.0F, 12, 12, 256, 256)),
-	ACTIVATED((extractor, x, y) -> extractor.item(new ItemStack(Items.REDSTONE), x - 2, y - 2));
+	NOT_INSTALLED((extractor, x, y) -> extractor.blitSprite(GuiPipeline.TEXTURED, SecurityCraftClient.REDSTONE_MODULE_NOT_PRESENT_SPRITE, x, y, 12, 12)),
+	DEACTIVATED((extractor, x, y) -> extractor.blitSprite(GuiPipeline.TEXTURED, SecurityCraftClient.REDSTONE_MODULE_PRESENT_SPRITE, x, y, 12, 12)),
+	ACTIVATED((extractor, x, y) -> extractor.item(SecurityCraftClient.REDSTONE.create(), x - 2, y - 2));
 
 	@FunctionalInterface
 	public interface RenderFunction {

@@ -65,10 +65,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
@@ -375,10 +373,6 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 
 		if (blockEntity instanceof ISentryBulletContainer bulletContainer)
 			container = bulletContainer.getContainerForSentry(this);
-		else if (blockEntity instanceof ChestBlockEntity && belowState.getBlock() instanceof ChestBlock chestBlock && (!(blockEntity instanceof IOwnable ownable) || ownable.getOwner().owns(this)))
-			container = ChestBlock.getContainer(chestBlock, belowState, level, belowPos, true);
-		else if (blockEntity instanceof Container c && (!(blockEntity instanceof IOwnable ownable) || ownable.getOwner().owns(this)))
-			container = c;
 
 		if (container != null) {
 			outer:
@@ -402,7 +396,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 				}
 			}
 		}
-		else if (blockEntity != null && !(blockEntity instanceof ISentryBulletContainer) && (!(blockEntity instanceof IOwnable ownable) || ownable.getOwner().owns(this))) {
+		else if (blockEntity != null && !(blockEntity instanceof ISentryBulletContainer)) {
 			Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, belowPos, Direction.UP);
 
 			if (storage != null && storage.supportsExtraction()) {
@@ -440,7 +434,7 @@ public class Sentry extends PathfinderMob implements RangedAttackMob, IEMPAffect
 
 		if (shootSound == null) {
 			if (!level.isClientSide() && pdb != null)
-				pdb.playSuccessSound(new BlockSource(serverLevel, blockPosition(), null, null));
+				pdb.playSuccessSound(new BlockSource(serverLevel, blockPosition(), level.getBlockState(blockPosition()), null)); //the sound is placed by the block state, so it must not be null
 		}
 		else
 			playSound(shootSound, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));

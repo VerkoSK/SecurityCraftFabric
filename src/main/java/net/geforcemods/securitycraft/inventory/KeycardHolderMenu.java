@@ -1,6 +1,7 @@
 package net.geforcemods.securitycraft.inventory;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.SCTags;
 import net.geforcemods.securitycraft.items.KeycardHolderItem;
 import net.geforcemods.securitycraft.util.PlayerUtils;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,7 +26,12 @@ public class KeycardHolderMenu extends AbstractContainerMenu {
 		inventory.setMenu(this);
 
 		for (int i = 0; i < KeycardHolderItem.SLOTS; i++) {
-			addSlot(new Slot(inventory, i, 44 + i * 18, 20, Section.HOTBAR));
+			addSlot(new Slot(inventory, i, 44 + i * 18, 20, Section.HOTBAR) {
+				@Override
+				public boolean mayPlace(ItemStack stack) {
+					return stack.is(SCTags.Items.KEYCARD_HOLDER_CAN_HOLD);
+				}
+			});
 		}
 
 		for (int i = 0; i < 3; i++) {
@@ -51,7 +57,7 @@ public class KeycardHolderMenu extends AbstractContainerMenu {
 			slotStackCopy = slotStack.copy();
 
 			if (index < size) {
-				if (!moveItemStackTo(slotStack, size, size + 27, true))
+				if (!moveItemStackTo(slotStack, size, size + 36, true))
 					return ItemStack.EMPTY;
 
 				slot.onQuickCraft(slotStack, slotStackCopy);
@@ -82,7 +88,7 @@ public class KeycardHolderMenu extends AbstractContainerMenu {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return true;
+		return !PlayerUtils.getItemStackFromAnyHand(player, SCContent.KEYCARD_HOLDER).isEmpty();
 	}
 
 	@Override

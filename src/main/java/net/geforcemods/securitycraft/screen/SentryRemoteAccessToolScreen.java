@@ -208,7 +208,7 @@ public class SentryRemoteAccessToolScreen extends Screen implements StillValid {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor extractor) {
-		super.extractBackground(extractor);
+		extractTransparentBackground(extractor);
 		extractor.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0.0F, 0.0F, xSize, ySize, 512, 256);
 	}
 

@@ -8,6 +8,7 @@ import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blockentities.ReinforcedCauldronBlockEntity;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
@@ -91,6 +92,14 @@ public class ReinforcedCauldronBlock extends AbstractCauldronBlock implements IR
 			return super.useWithoutItem(state, level, pos, player, hit);
 
 		return InteractionResult.PASS;
+	}
+
+	@Override
+	public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		if (level.getBlockEntity(pos) instanceof ReinforcedCauldronBlockEntity be && be.isAllowedToInteract(player))
+			return super.useItemOn(stack, state, level, pos, player, hand, hit);
+
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	@Override
@@ -197,8 +206,8 @@ public class ReinforcedCauldronBlock extends AbstractCauldronBlock implements IR
 		CauldronInteraction.Dispatcher LAVA = new CauldronInteraction.Dispatcher();
 		CauldronInteraction.Dispatcher POWDER_SNOW = new CauldronInteraction.Dispatcher();
 		CauldronInteraction FILL_WATER = (state, level, pos, player, hand, stack) -> emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY);
-		CauldronInteraction FILL_LAVA = (state, level, pos, player, hand, stack) -> emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA);
-		CauldronInteraction FILL_POWDER_SNOW = (state, level, pos, player, hand, stack) -> emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY_POWDER_SNOW.value());
+		CauldronInteraction FILL_LAVA = (state, level, pos, player, hand, stack) -> level.getFluidState(pos.above()).is(FluidTags.WATER) ? InteractionResult.CONSUME : emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA);
+		CauldronInteraction FILL_POWDER_SNOW = (state, level, pos, player, hand, stack) -> level.getFluidState(pos.above()).is(FluidTags.WATER) ? InteractionResult.CONSUME : emptyBucket(level, pos, player, hand, stack, SCContent.REINFORCED_POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY_POWDER_SNOW.value());
 		CauldronInteraction SHULKER_BOX = (state, level, pos, player, hand, stack) -> {
 			Block block = Block.byItem(stack.getItem());
 
@@ -303,6 +312,7 @@ public class ReinforcedCauldronBlock extends AbstractCauldronBlock implements IR
 			WATER.put(Items.LEATHER_CHESTPLATE, DYED_ITEM);
 			WATER.put(Items.LEATHER_HELMET, DYED_ITEM);
 			WATER.put(Items.LEATHER_HORSE_ARMOR, DYED_ITEM);
+			WATER.put(Items.WOLF_ARMOR, DYED_ITEM);
 			WATER.put(Items.BANNER.pick(DyeColor.WHITE), BANNER);
 			WATER.put(Items.BANNER.pick(DyeColor.GRAY), BANNER);
 			WATER.put(Items.BANNER.pick(DyeColor.BLACK), BANNER);

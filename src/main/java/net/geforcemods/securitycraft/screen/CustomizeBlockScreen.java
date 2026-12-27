@@ -28,6 +28,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
@@ -40,11 +41,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/**
- * The Universal Block Modifier's screen: module slots and description icons inside the panel, options laid out
- * in a column to its right. Layout numbers, texture selection, the module enable/disable toggle and option
- * handling are 1:1 with upstream's {@code CustomizeBlockScreen}.
- */
 public class CustomizeBlockScreen extends AbstractContainerScreen<CustomizeBlockMenu> implements IHasExtraAreas, ContainerListener {
 	private static final Identifier CONFIRM_SPRITE = Identifier.withDefaultNamespace("container/beacon/confirm");
 	private static final Identifier CANCEL_SPRITE = Identifier.withDefaultNamespace("container/beacon/cancel");
@@ -59,8 +55,7 @@ public class CustomizeBlockScreen extends AbstractContainerScreen<CustomizeBlock
 	private AbstractWidget[] optionButtons;
 
 	public CustomizeBlockScreen(CustomizeBlockMenu menu, Inventory inv, Component title) {
-		super(menu, inv, title, 176, 186);
-		inventoryLabelY = imageHeight - 94;
+		super(menu, inv, title);
 		moduleInv = menu.moduleInv;
 		pos = ((BlockEntity) moduleInv).getBlockPos();
 		maxNumberOfModules = moduleInv.getMaxNumberOfModules();
@@ -245,6 +240,11 @@ public class CustomizeBlockScreen extends AbstractContainerScreen<CustomizeBlock
 	protected void extractLabels(GuiGraphicsExtractor extractor) {
 		extractor.text(font, title, (imageWidth - font.width(title)) / 2, 6, 0xFF404040, false);
 		extractor.text(font, playerInventoryTitle, 8, imageHeight - 96 + 2, 0xFF404040, false);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+		return getFocused() != null && isDragging() && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && getFocused().mouseDragged(event, dragX, dragY) || super.mouseDragged(event, dragX, dragY);
 	}
 
 	@Override

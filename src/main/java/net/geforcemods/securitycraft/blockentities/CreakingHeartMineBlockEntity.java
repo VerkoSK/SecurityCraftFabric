@@ -4,16 +4,15 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.Owner;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.CreakingHeartBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/**
- * 1:1 with the upstream {@code blockentities.CreakingHeartMineBlockEntity}, minus the passcode-filtering
- * {@code getUpdateTag} override (this port has no passcode data on this block entity to filter out).
- */
 public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity implements IOwnable {
 	private Owner owner = new Owner();
 
@@ -45,7 +44,22 @@ public class CreakingHeartMineBlockEntity extends CreakingHeartBlockEntity imple
 	}
 
 	@Override
+	public boolean isValidBlockState(BlockState state) {
+		return getType().isValid(state);
+	}
+
+	@Override
 	public BlockEntityType<?> getType() {
 		return SCContent.CREAKING_HEART_MINE_BLOCK_ENTITY;
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderGetter.Provider lookupProvider) {
+		return saveCustomOnly(lookupProvider);
+	}
+
+	@Override
+	public ClientboundBlockEntityDataPacket getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
 	}
 }

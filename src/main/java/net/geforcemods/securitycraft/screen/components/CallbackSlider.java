@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 /**
  * A numeric slider that reports its new value to a callback on release. Fabric stand-in for upstream's
@@ -102,15 +101,13 @@ public class CallbackSlider extends AbstractSliderButton {
 
 	@Override
 	protected void applyValue() {
+		if (step > 0.0 && max > min) {
+			double snapped = Math.clamp(Math.round((min + value * (max - min)) / step) * step, min, max);
+
+			value = Math.clamp((snapped - min) / (max - min), 0.0, 1.0);
+		}
+
 		updateMessage();
-
-		if (callback != null)
-			callback.accept(this);
-	}
-
-	@Override
-	public void onRelease(net.minecraft.client.input.MouseButtonEvent event) {
-		super.onRelease(event);
 
 		if (callback != null)
 			callback.accept(this);

@@ -97,10 +97,8 @@ public class KeycardItem extends Item {
 			tooltip.accept(Component.translatable("tooltip.securitycraft:keycard.reader_owner", data.ownerName()).setStyle(Utils.GRAY_STYLE));
 			tooltip.accept(Component.translatable("tooltip.securitycraft:keycard.usable_by", data.usableByOptional().<Component>map(Component::literal).orElse(Component.translatable("tooltip.securitycraft:keycard.everyone"))).setStyle(Utils.GRAY_STYLE));
 		}
-		else {
-			tooltip.accept(Component.translatable("tooltip.securitycraft:keycard.reader_owner", data.ownerName()).setStyle(Utils.GRAY_STYLE));
+		else
 			tooltip.accept(LINK_INFO);
-		}
 
 		if (data.limited())
 			tooltip.accept(Component.translatable("tooltip.securitycraft:keycard.uses", data.usesLeft()).setStyle(Utils.GRAY_STYLE));

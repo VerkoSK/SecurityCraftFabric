@@ -58,7 +58,7 @@ public class RiftStabilizerScreen extends Screen implements StillValid {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor extractor) {
-		super.extractBackground(extractor);
+		extractTransparentBackground(extractor);
 		extractor.blit(GuiPipeline.TEXTURED, GUI_TEXTURE, leftPos, topPos, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 	}
 

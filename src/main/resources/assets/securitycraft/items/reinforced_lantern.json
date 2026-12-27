@@ -4,8 +4,7 @@
     "model": "securitycraft:item/reinforced_lantern",
     "tints": [
       {
-        "type": "minecraft:constant",
-        "value": -6710887
+        "type": "securitycraft:reinforced"
       }
     ]
   }

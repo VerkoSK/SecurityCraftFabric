@@ -137,6 +137,7 @@ public class BlockReinforcerScreen extends AbstractContainerScreen<BlockReinforc
 		super.extractRenderState(extractor);
 
 		if (!tintColorChooser.disabled) {
+			extractor.nextStratum();
 			tintColorChooser.extractBackground(extractor);
 			tintColorChooser.extractRenderState(extractor);
 		}
@@ -152,6 +153,12 @@ public class BlockReinforcerScreen extends AbstractContainerScreen<BlockReinforc
 
 		extractor.text(font, modeText, 8, 48, 0xFF404040, false);
 		extractor.text(font, tintText, 8, 73, 0xFF404040, false);
+	}
+
+	@Override
+	protected void containerTick() {
+		if (tintColorChooser != null && !tintColorChooser.disabled)
+			tintColorChooser.tick();
 	}
 
 	@Override

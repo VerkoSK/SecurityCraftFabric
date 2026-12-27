@@ -249,6 +249,14 @@
     "securitycraft:reinforced_brown_wool",
     "securitycraft:reinforced_green_wool",
     "securitycraft:reinforced_red_wool",
-    "securitycraft:reinforced_black_wool"
+    "securitycraft:reinforced_black_wool",
+    "securitycraft:reinforced_chiseled_cinnabar",
+    "securitycraft:reinforced_chiseled_sulfur",
+    "securitycraft:reinforced_cinnabar",
+    "securitycraft:reinforced_cinnabar_bricks",
+    "securitycraft:reinforced_polished_cinnabar",
+    "securitycraft:reinforced_polished_sulfur",
+    "securitycraft:reinforced_sulfur",
+    "securitycraft:reinforced_sulfur_bricks"
   ]
 }

@@ -21,8 +21,14 @@ public final class AlarmSoundHandler {
 	public static void playSound(AlarmBlockEntity be, Level level, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed) {
 		SoundInstance soundInstance = new SimpleSoundInstance(sound.value(), source, volume, pitch, RandomSource.create(seed), x, y, z);
 
+		net.minecraft.client.sounds.SoundManager soundManager = Minecraft.getInstance().getSoundManager();
+
+		//a configured sound that does not exist falls back to the default alarm
+		if (!soundInstance.resolveAndSelectSound(soundManager))
+			soundInstance = new SimpleSoundInstance(net.geforcemods.securitycraft.misc.SCSounds.ALARM.event, source, volume, pitch, RandomSource.create(seed), x, y, z);
+
 		stopCurrentSound(be);
-		Minecraft.getInstance().getSoundManager().play(soundInstance);
+		soundManager.play(soundInstance);
 		SOUND_STORAGE.put(be, soundInstance);
 	}
 
