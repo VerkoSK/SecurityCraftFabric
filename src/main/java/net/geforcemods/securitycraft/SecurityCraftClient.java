@@ -572,6 +572,11 @@ public class SecurityCraftClient implements ClientModInitializer {
 		tinted.remove(SCContent.REINFORCED_BY_NAME.get("reinforced_iron_trapdoor"));
 		//the grass block gets its own providers below so the grass overlay stays biome-green
 		tinted.remove(SCContent.REINFORCED_BY_NAME.get("reinforced_grass_block"));
+		//glass, panes and iron bars keep the colour of their texture
+		SCContent.REINFORCED_BY_NAME.forEach((name, block) -> {
+			if (name.equals("reinforced_glass") || name.equals("reinforced_glass_pane") || name.contains("stained_glass") || name.equals("reinforced_iron_bars"))
+				tinted.remove(block);
+		});
 
 		//the crystal quartz blocks reuse vanilla's quartz textures, so their colour comes from the tint alone
 		java.util.List<Block> crystalQuartz = SCContent.REINFORCED_BY_NAME.entrySet().stream().filter(entry -> entry.getKey().contains("crystal_quartz")).map(java.util.Map.Entry::getValue).toList();
@@ -579,7 +584,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		tinted.removeAll(crystalQuartz);
 		registerReinforcedTint(0xFFFFFFFF, tinted.toArray(new Block[0]));
 		registerReinforcedTint(CRYSTAL_QUARTZ_TINT, crystalQuartz.toArray(new Block[0]));
-		registerReinforcedTint(0xFFFFFFFF, SCContent.HORIZONTAL_REINFORCED_IRON_BARS, SCContent.REINFORCED_LAVA_CAULDRON, SCContent.REINFORCED_POWDER_SNOW_CAULDRON, SCContent.REINFORCED_PISTON_HEAD);
+		registerReinforcedTint(0xFFFFFFFF, SCContent.REINFORCED_LAVA_CAULDRON, SCContent.REINFORCED_POWDER_SNOW_CAULDRON, SCContent.REINFORCED_PISTON_HEAD);
 		//reinforced water cauldron: the water (tintindex 1) has the biome's colour
 		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> {
 			if (tintIndex == 1)
@@ -638,6 +643,10 @@ public class SecurityCraftClient implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.PROJECTOR, RenderType.cutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.SECURE_TRADING_STATION, RenderType.cutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.TRACK_MINE, RenderType.cutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_ice"), RenderType.translucent());
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_hopper"), RenderType.cutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_mycelium"), RenderType.cutout());
+		BlockRenderLayerMap.INSTANCE.putBlock(SCContent.REINFORCED_BY_NAME.get("reinforced_podzol"), RenderType.cutout());
 
 		// Disguise: wrap disguisable block models so they can render as the disguised block (from the disguise module).
 		java.util.Set<String> disguisableModelPaths = java.util.Set.of("laser_block", "keypad", "keycard_reader", "retinal_scanner", "username_logger", "block_change_detector", "projector", "secure_trading_station", "security_camera", "keypad_furnace", "keypad_blast_furnace", "keypad_smoker", "reinforced_dispenser", "reinforced_dropper", "reinforced_hopper", "reinforced_observer", "keypad_door", "keypad_trapdoor", "scanner_trapdoor", "scanner_door", "keypad_barrel", "keypad_chest", "cage_trap", "floor_trap", "inventory_scanner", "protecto", "rift_stabilizer", "sentry_disguise", "trophy_system");
