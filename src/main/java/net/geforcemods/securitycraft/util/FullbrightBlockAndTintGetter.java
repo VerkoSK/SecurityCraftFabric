@@ -1,60 +1,37 @@
 package net.geforcemods.securitycraft.util;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 
 public class FullbrightBlockAndTintGetter implements BlockAndTintGetter {
-	private final BlockAndTintGetter wrapped;
+	private final BlockAndTintGetter original;
 
-	public FullbrightBlockAndTintGetter(BlockAndTintGetter wrapped) {
-		this.wrapped = wrapped;
+	public FullbrightBlockAndTintGetter(BlockAndTintGetter original) {
+		this.original = original;
 	}
 
 	@Override
-	public BlockEntity getBlockEntity(BlockPos pos) {
-		return wrapped.getBlockEntity(pos);
-	}
-
-	@Override
-	public BlockState getBlockState(BlockPos pos) {
-		return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-	}
-
-	@Override
-	public FluidState getFluidState(BlockPos pos) {
-		return wrapped.getFluidState(pos);
-	}
-
-	@Override
-	public int getHeight() {
-		return wrapped.getHeight();
-	}
-
-	@Override
-	public int getMinY() {
-		return wrapped.getMinY();
-	}
-
-	@Override
-	public net.minecraft.world.level.CardinalLighting cardinalLighting() {
-		return wrapped.cardinalLighting();
+	public CardinalLighting cardinalLighting() {
+		return original.cardinalLighting();
 	}
 
 	@Override
 	public LevelLightEngine getLightEngine() {
-		return wrapped.getLightEngine();
+		return LevelLightEngine.EMPTY;
 	}
 
 	@Override
 	public int getBlockTint(BlockPos pos, ColorResolver colorResolver) {
-		return wrapped.getBlockTint(pos, colorResolver);
+		return original.getBlockTint(pos, colorResolver);
 	}
 
 	@Override
@@ -65,5 +42,30 @@ public class FullbrightBlockAndTintGetter implements BlockAndTintGetter {
 	@Override
 	public int getRawBrightness(BlockPos pos, int amount) {
 		return 15;
+	}
+
+	@Override
+	public BlockEntity getBlockEntity(BlockPos pos) {
+		return null;
+	}
+
+	@Override
+	public BlockState getBlockState(BlockPos pos) {
+		return Blocks.AIR.defaultBlockState();
+	}
+
+	@Override
+	public FluidState getFluidState(BlockPos pos) {
+		return Fluids.EMPTY.defaultFluidState();
+	}
+
+	@Override
+	public int getHeight() {
+		return 0;
+	}
+
+	@Override
+	public int getMinY() {
+		return 0;
 	}
 }
