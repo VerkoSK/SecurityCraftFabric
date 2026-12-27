@@ -33,6 +33,8 @@
         "camera.PlayerListMixin",
         "camera.ServerPlayerMixin",
         "camera.TrackedEntityMixin",
+        "datafix.ItemStackComponentizationFixMixin",
+        "datafix.V1460Mixin",
         "potion.BrewingStandBlockEntityMixin",
         "potion.BrewingStandMenuMixin",
         "potion.BrewingStandPotionSlotMixin",
