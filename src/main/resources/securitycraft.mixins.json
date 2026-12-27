@@ -56,7 +56,6 @@
     "client": [
         "ArmedEntityRenderStateMixin",
         "HumanoidModelMixin",
-        "ItemModelResolverMixin",
         "LevelRendererDisguiseSoundMixin",
         "MultiPlayerGameModeMixin",
         "camera.ClientChunkCacheMixin",
