@@ -829,6 +829,7 @@
 	"gui.securitycraft:projector.width": "Breedte: %s",
 	"gui.securitycraft:projector.width.description": "De breedte van de projectie.",
 	"gui.securitycraft:protectedFurnace.name": "Beschermd Oven",
+	"gui.securitycraft:rift_stabilizer.item_consumption": "Itemconsumptie",
 	"gui.securitycraft:rift_stabilizer.modded": "Gemodde Teleportatie",
 	"gui.securitycraft:rift_stabilizer.moduleRequired": "Je moet een Slim-Module installeren om te schakelen welke soorten teleportatie kunnen door deze Riftstabilisator gedetecteerd worden.",
 	"gui.securitycraft:rift_stabilizer.teleportationTypes": "Detecteerbare Soorten Teleporatie:",

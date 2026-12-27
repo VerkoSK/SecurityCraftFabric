@@ -829,6 +829,7 @@
 	"gui.securitycraft:projector.width": "Szélesség: %s",
 	"gui.securitycraft:projector.width.description": "A vetítés szélessége.",
 	"gui.securitycraft:protectedFurnace.name": "Védett kemence",
+	"gui.securitycraft:rift_stabilizer.item_consumption": "Tárgyfogyasztás",
 	"gui.securitycraft:rift_stabilizer.modded": "Modolt teleportáció",
 	"gui.securitycraft:rift_stabilizer.moduleRequired": "Okos modul telepítése szükséges a stabilizátor által érzékelt teleportációs típusok átkapcsolásához.",
 	"gui.securitycraft:rift_stabilizer.teleportationTypes": "Érzékelhető teleportációs típusok:",

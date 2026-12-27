@@ -1466,7 +1466,7 @@ public class SCContent {
 		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id(name));
 		Block block = factory.apply(blockKey);
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id(name));
-		BlockItem item = block instanceof net.minecraft.world.level.block.DoorBlock ? new net.minecraft.world.item.DoubleHighBlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)) : new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey));
+		BlockItem item = block instanceof net.minecraft.world.level.block.DoorBlock ? new net.minecraft.world.item.DoubleHighBlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)) : block instanceof net.geforcemods.securitycraft.blocks.ProjectorBlock ? new net.geforcemods.securitycraft.items.ProjectorItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)) : new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey));
 		//link block -> item before the block is registered: Fabric's shape-cache warm-up calls Block#asItem the
 		//moment a block registers and Block caches that result forever, so a BlockItem registered afterwards is
 		//never seen (asItem stays air) - which drops the block from the manual's recipe grid and item lookups

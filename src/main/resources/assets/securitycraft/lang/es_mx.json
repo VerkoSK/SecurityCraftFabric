@@ -828,6 +828,7 @@
 	"gui.securitycraft:projector.width": "Ancho: %s",
 	"gui.securitycraft:projector.width.description": "El ancho de la proyección.",
 	"gui.securitycraft:protectedFurnace.name": "Horno con código",
+	"gui.securitycraft:rift_stabilizer.item_consumption": "Consumir objeto",
 	"gui.securitycraft:rift_stabilizer.modded": "Teletransportación de mod",
 	"gui.securitycraft:rift_stabilizer.moduleRequired": "Se debe instalar un módulo inteligente para escoger los tipos de teletransportación que este estabilizador de grietas puede detectar.",
 	"gui.securitycraft:rift_stabilizer.teleportationTypes": "Tipos de teletransportación detectables:",

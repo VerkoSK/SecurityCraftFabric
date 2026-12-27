@@ -501,7 +501,7 @@ public class RiftStabilizerBlockEntity extends DisguisableBlockEntity implements
 	}
 
 	public enum TeleportationType {
-		CHORUS_FRUIT(Items.CHORUS_FRUIT.getDescriptionId()),
+		CHORUS_FRUIT("gui.securitycraft:rift_stabilizer.item_consumption"),
 		ENDER_PEARL(Items.ENDER_PEARL.getDescriptionId()),
 		ENDERMAN(EntityTypes.ENDERMAN.getDescriptionId()),
 		SHULKER(EntityTypes.SHULKER.getDescriptionId()),
