@@ -27,8 +27,8 @@ import net.minecraft.resources.Identifier;
 
 public class AlarmOptionsScreen extends Screen {
 	private static final Identifier GUI_TEXTURE = SCContent.id("textures/gui/container/alarm_options.png");
-	private static final Identifier RESET_TEXTURE = SCContent.id("textures/gui/reset.png");
-	private static final Identifier RESET_INACTIVE_TEXTURE = SCContent.id("textures/gui/reset_inactive.png");
+	private static final Identifier RESET_SPRITE = SCContent.id("widget/reset");
+	private static final Identifier RESET_INACTIVE_SPRITE = SCContent.id("widget/reset_inactive");
 	private final Component soundLengthText = Component.translatable("gui.securitycraft:alarm.sound_length").withStyle(ChatFormatting.UNDERLINE);
 	private final AlarmScreen alarmScreen;
 	private int imageWidth = 226, imageHeight = 112, leftPos, topPos;
@@ -65,7 +65,7 @@ public class AlarmOptionsScreen extends Screen {
 		minusMinute = addRenderableWidget(Button.builder(Component.translatable("gui.securitycraft:alarm.minus_one_minute"), b -> changeSoundLength(-60)).bounds(buttonsX, buttonY, 32, buttonHeight).build());
 		minusTenSeconds = addRenderableWidget(Button.builder(Component.translatable("gui.securitycraft:alarm.minus_ten_seconds"), b -> changeSoundLength(-10)).bounds(buttonsX + 34, buttonY, 32, buttonHeight).build());
 		minusSecond = addRenderableWidget(Button.builder(Component.translatable("gui.securitycraft:alarm.minus_one_second"), b -> changeSoundLength(-1)).bounds(buttonsX + 68, buttonY, 32, buttonHeight).build());
-		reset = addRenderableWidget(new ActiveBasedTextureButton(buttonsX + 102, buttonY, 12, buttonHeight, RESET_TEXTURE, RESET_INACTIVE_TEXTURE, 10, 10, 1, 2, 10, 10, 10, 10, b -> changeSoundLength(0)));
+		reset = addRenderableWidget(new ActiveBasedTextureButton(buttonsX + 102, buttonY, 12, buttonHeight, RESET_SPRITE, RESET_INACTIVE_SPRITE, 1, 2, 10, 10, b -> changeSoundLength(0)));
 		plusSecond = addRenderableWidget(Button.builder(Component.translatable("gui.securitycraft:alarm.plus_one_second"), b -> changeSoundLength(1)).bounds(buttonsX + 116, buttonY, 32, buttonHeight).build());
 		plusTenSeconds = addRenderableWidget(Button.builder(Component.translatable("gui.securitycraft:alarm.plus_ten_seconds"), b -> changeSoundLength(10)).bounds(buttonsX + 150, buttonY, 32, buttonHeight).build());
 		plusMinute = addRenderableWidget(Button.builder(Component.translatable("gui.securitycraft:alarm.plus_one_minute"), b -> changeSoundLength(60)).bounds(buttonsX + 184, buttonY, 32, buttonHeight).build());

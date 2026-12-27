@@ -4,7 +4,9 @@ import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.api.IExplosive;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.TrackMineBlockEntity;
+import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.BlockUtils;
+import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -34,8 +36,11 @@ import net.minecraft.world.phys.BlockHitResult;
  * {@code blocks.OwnableBlock}).
  */
 public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock {
+	private final float destroyTimeForOwner;
+
 	public TrackMineBlock(BlockBehaviour.Properties properties) {
-		super(properties);
+		super(OwnableBlock.withReinforcedDestroyTime(properties));
+		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
 	}
 
 	@Override
@@ -50,10 +55,7 @@ public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock
 
 	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		if (level.getBlockEntity(pos) instanceof IOwnable ownable && ownable.getOwner().owns() && !ownable.isOwnedBy(player))
-			return 0.0F;
-
-		return super.getDestroyProgress(state, player, level, pos);
+		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
 	}
 
 	@Override
@@ -64,7 +66,7 @@ public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock
 
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean stillInside) {
-		if (entity instanceof AbstractMinecart cart)
+		if (!level.isClientSide() && entity instanceof AbstractMinecart cart)
 			onMinecartPass(state, level, pos, cart);
 	}
 
@@ -119,12 +121,12 @@ public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock
 	}
 
 	@Override
-	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		return new TrackMineBlockEntity(pos, state);
+	public boolean explodesWhenInteractedWith() {
+		return false;
 	}
 
 	@Override
-	public boolean explodesWhenInteractedWith() {
-		return false;
+	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+		return new TrackMineBlockEntity(pos, state);
 	}
 }

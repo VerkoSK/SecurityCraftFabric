@@ -26,6 +26,7 @@ import net.geforcemods.securitycraft.blockentities.KeypadTrapdoorBlockEntity;
 import net.geforcemods.securitycraft.blocks.KeypadTrapdoorBlock;
 import net.geforcemods.securitycraft.blocks.mines.BaseFullMineBlock;
 import net.geforcemods.securitycraft.blocks.mines.BrushableMineBlock;
+import net.geforcemods.securitycraft.blocks.mines.CreakingHeartMineBlock;
 import net.geforcemods.securitycraft.blocks.mines.DeepslateMineBlock;
 import net.geforcemods.securitycraft.blocks.mines.FallingBlockMineBlock;
 import net.geforcemods.securitycraft.blocks.mines.FurnaceMineBlock;
@@ -119,6 +120,8 @@ public class SCContent {
 	public static Item CODEBREAKER;
 	public static net.minecraft.core.component.DataComponentType<Long> CODEBREAKER_LAST_USED;
 	public static net.minecraft.core.component.DataComponentType<net.geforcemods.securitycraft.components.CodebreakerData> CODEBREAKER_DATA;
+	/** Chance of a codebreaker to break a code, overriding the config. Negative values disable the codebreaker. */
+	public static net.minecraft.core.component.DataComponentType<Double> SUCCESS_CHANCE;
 	public static Item SC_MANUAL;
 	/** The secret sign items, in registration order, for the creative tab. */
 	public static final List<ItemLike> SECRET_SIGN_ITEMS = new ArrayList<>();
@@ -154,6 +157,10 @@ public class SCContent {
 	public static Block SECRET_CHERRY_WALL_SIGN;
 	public static Block SECRET_CHERRY_HANGING_SIGN;
 	public static Block SECRET_CHERRY_WALL_HANGING_SIGN;
+	public static Block SECRET_PALE_OAK_SIGN;
+	public static Block SECRET_PALE_OAK_WALL_SIGN;
+	public static Block SECRET_PALE_OAK_HANGING_SIGN;
+	public static Block SECRET_PALE_OAK_WALL_HANGING_SIGN;
 	public static Block SECRET_BAMBOO_SIGN;
 	public static Block SECRET_BAMBOO_WALL_SIGN;
 	public static Block SECRET_BAMBOO_HANGING_SIGN;
@@ -283,6 +290,7 @@ public class SCContent {
 	public static Block SUSPICIOUS_SAND_MINE;
 	public static Block SUSPICIOUS_GRAVEL_MINE;
 	public static Block CREAKING_HEART_MINE;
+	public static Block REINFORCED_PALE_MOSS_CARPET;
 	public static Item ANCIENT_DEBRIS_MINE_ITEM;
 	public static Item MINE_REMOTE_ACCESS_TOOL;
 	public static Item WIRE_CUTTERS;
@@ -390,6 +398,7 @@ public class SCContent {
 			{"reinforced_red_carpet", Blocks.RED_CARPET, "carpet"},
 			{"reinforced_black_carpet", Blocks.BLACK_CARPET, "carpet"},
 			{"reinforced_moss_carpet", Blocks.MOSS_CARPET, "carpet"},
+			{"reinforced_pale_moss_carpet", Blocks.PALE_MOSS_CARPET, "mossy_carpet"},
 			{"reinforced_white_glazed_terracotta", Blocks.WHITE_GLAZED_TERRACOTTA, "glazed_terracotta"},
 			{"reinforced_orange_glazed_terracotta", Blocks.ORANGE_GLAZED_TERRACOTTA, "glazed_terracotta"},
 			{"reinforced_magenta_glazed_terracotta", Blocks.MAGENTA_GLAZED_TERRACOTTA, "glazed_terracotta"},
@@ -909,19 +918,19 @@ public class SCContent {
 		FLOOR_TRAP_CLOUD = Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("floor_trap_cloud"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple());
 
 		KEYPAD = register("keypad", key -> new KeypadBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
-		LASER_BLOCK = (net.geforcemods.securitycraft.blocks.LaserBlock) register("laser_block", key -> new net.geforcemods.securitycraft.blocks.LaserBlock(propDisguisable(3.5F).sound(SoundType.METAL).setId(key)));
-		LASER_FIELD = (net.geforcemods.securitycraft.blocks.LaserFieldBlock) registerBlockNoItem("laser", key -> new net.geforcemods.securitycraft.blocks.LaserFieldBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.NONE).strength(-1.0F).noLootTable().noOcclusion()).setId(key)));
+		LASER_BLOCK = (net.geforcemods.securitycraft.blocks.LaserBlock) register("laser_block", key -> new net.geforcemods.securitycraft.blocks.LaserBlock(propDisguisable(3.5F).setId(key)));
+		LASER_FIELD = (net.geforcemods.securitycraft.blocks.LaserFieldBlock) registerBlockNoItem("laser", key -> new net.geforcemods.securitycraft.blocks.LaserFieldBlock(prop(MapColor.NONE, -1.0F).noLootTable().setId(key)));
 		PORTABLE_RADAR = (net.geforcemods.securitycraft.blocks.PortableRadarBlock) register("portable_radar", key -> new net.geforcemods.securitycraft.blocks.PortableRadarBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(5.0F, Float.MAX_VALUE)).setId(key)));
-		MOTION_ACTIVATED_LIGHT = register("motion_activated_light", key -> new net.geforcemods.securitycraft.blocks.MotionActivatedLightBlock(alwaysDrop(BlockBehaviour.Properties.of().strength(3.0F).sound(SoundType.GLASS).lightLevel(state -> state.getValue(net.geforcemods.securitycraft.blocks.MotionActivatedLightBlock.LIT) ? 15 : 0)).setId(key)));
+		MOTION_ACTIVATED_LIGHT = register("motion_activated_light", key -> new net.geforcemods.securitycraft.blocks.MotionActivatedLightBlock(prop(MapColor.NONE, 5.0F).sound(SoundType.GLASS).lightLevel(state -> state.getValue(net.geforcemods.securitycraft.blocks.MotionActivatedLightBlock.LIT) ? 15 : 0).setId(key)));
 		CUTOUT_BLOCKS.add(MOTION_ACTIVATED_LIGHT);
-		PANIC_BUTTON = register("panic_button", key -> new net.geforcemods.securitycraft.blocks.PanicButtonBlock(BlockBehaviour.Properties.of().noCollision().strength(0.5F).sound(SoundType.STONE).pushReaction(PushReaction.DESTROY).setId(key)));
+		PANIC_BUTTON = register("panic_button", key -> new net.geforcemods.securitycraft.blocks.PanicButtonBlock(prop(3.5F).lightLevel(state -> state.getValue(net.minecraft.world.level.block.ButtonBlock.POWERED) ? 4 : 0).setId(key)));
 		ALARM = register("alarm", key -> new net.geforcemods.securitycraft.blocks.AlarmBlock(prop(MapColor.COLOR_RED, 3.5F).sound(SoundType.METAL).lightLevel(state -> state.getValue(net.geforcemods.securitycraft.blocks.AlarmBlock.LIT) ? 15 : 0).setId(key)));
 		CUTOUT_BLOCKS.add(ALARM);
 		USERNAME_LOGGER = register("username_logger", key -> new net.geforcemods.securitycraft.blocks.UsernameLoggerBlock(propDisguisable(3.5F).sound(SoundType.STONE).setId(key)));
 		BLOCK_CHANGE_DETECTOR = register("block_change_detector", key -> new net.geforcemods.securitycraft.blocks.BlockChangeDetectorBlock(propDisguisable(3.5F).sound(SoundType.STONE).setId(key)));
-		PROJECTOR = register("projector", key -> new net.geforcemods.securitycraft.blocks.ProjectorBlock(propDisguisable(3.5F).sound(SoundType.STONE).setId(key)));
+		PROJECTOR = register("projector", key -> new net.geforcemods.securitycraft.blocks.ProjectorBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
 		CUTOUT_BLOCKS.add(PROJECTOR);
-		SECURE_TRADING_STATION = register("secure_trading_station", key -> new net.geforcemods.securitycraft.blocks.SecureTradingStationBlock(prop(3.5F).sound(SoundType.WOOD).setId(key)));
+		SECURE_TRADING_STATION = register("secure_trading_station", key -> new net.geforcemods.securitycraft.blocks.SecureTradingStationBlock(propDisguisable(MapColor.METAL, 5.0F).setId(key)));
 		CUTOUT_BLOCKS.add(SECURE_TRADING_STATION);
 		RIFT_STABILIZER = (net.geforcemods.securitycraft.blocks.RiftStabilizerBlock) registerBlockNoItem("rift_stabilizer", key -> new net.geforcemods.securitycraft.blocks.RiftStabilizerBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
 		RIFT_STABILIZER_ITEM = registerItem("rift_stabilizer", new net.minecraft.world.item.DoubleHighBlockItem(RIFT_STABILIZER, new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("rift_stabilizer")))));
@@ -933,49 +942,49 @@ public class SCContent {
 		CUTOUT_BLOCKS.add(CAGE_TRAP);
 		FLOOR_TRAP = (net.geforcemods.securitycraft.blocks.FloorTrapBlock) register("floor_trap", key -> new net.geforcemods.securitycraft.blocks.FloorTrapBlock(propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
 		INVENTORY_SCANNER = (net.geforcemods.securitycraft.blocks.InventoryScannerBlock) register("inventory_scanner", key -> new net.geforcemods.securitycraft.blocks.InventoryScannerBlock(propDisguisable(3.5F).setId(key)));
-		INVENTORY_SCANNER_FIELD = (net.geforcemods.securitycraft.blocks.InventoryScannerFieldBlock) registerBlockNoItem("inventory_scanner_field", key -> new net.geforcemods.securitycraft.blocks.InventoryScannerFieldBlock(prop(MapColor.NONE, -1.0F).noLootTable().noOcclusion().setId(key)));
+		INVENTORY_SCANNER_FIELD = (net.geforcemods.securitycraft.blocks.InventoryScannerFieldBlock) registerBlockNoItem("inventory_scanner_field", key -> new net.geforcemods.securitycraft.blocks.InventoryScannerFieldBlock(prop(MapColor.NONE, -1.0F).noLootTable().setId(key)));
 		PROTECTO = (net.geforcemods.securitycraft.blocks.ProtectoBlock) register("protecto", key -> new net.geforcemods.securitycraft.blocks.ProtectoBlock(propDisguisable(MapColor.METAL, 10.0F).sound(SoundType.METAL).lightLevel(state -> 7).setId(key)));
 		HORIZONTAL_REINFORCED_IRON_BARS = (net.geforcemods.securitycraft.blocks.reinforced.HorizontalReinforcedIronBars) registerBlockNoItem("horizontal_reinforced_iron_bars", key -> new net.geforcemods.securitycraft.blocks.reinforced.HorizontalReinforcedIronBars(reinforcedCopy(Blocks.IRON_BARS).noLootTable().setId(key)));
 		CUTOUT_BLOCKS.add(HORIZONTAL_REINFORCED_IRON_BARS);
 		SENTRY_DISGUISE = (net.geforcemods.securitycraft.blocks.SometimesVisibleBlock) registerBlockNoItem("sentry_disguise", key -> new net.geforcemods.securitycraft.blocks.SometimesVisibleBlock(propDisguisable(-1.0F).noLootTable().pushReaction(PushReaction.BLOCK).setId(key)));
-		SECURITY_CAMERA = registerBlockNoItem("security_camera", key -> new net.geforcemods.securitycraft.blocks.SecurityCameraBlock(prop(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
+		SECURITY_CAMERA = registerBlockNoItem("security_camera", key -> new net.geforcemods.securitycraft.blocks.SecurityCameraBlock(propDisguisable(MapColor.METAL, 5.0F, false).noCollision().setId(key)));
 		CUTOUT_BLOCKS.add(SECURITY_CAMERA);
 		SECURITY_CAMERA_ITEM = registerItem("security_camera", new net.geforcemods.securitycraft.items.SecurityCameraItem(SECURITY_CAMERA, new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("security_camera")))));
 		((BlockItem) SECURITY_CAMERA_ITEM).registerBlocks(Item.BY_BLOCK, SECURITY_CAMERA_ITEM);
 
-		KEY_PANEL = (net.geforcemods.securitycraft.blocks.KeyPanelBlock) registerBlockNoItem("key_panel", key -> new net.geforcemods.securitycraft.blocks.KeyPanelBlock(alwaysDrop(BlockBehaviour.Properties.of().strength(3.5F).sound(SoundType.METAL).noOcclusion()).setId(key)));
+		KEY_PANEL = (net.geforcemods.securitycraft.blocks.KeyPanelBlock) registerBlockNoItem("key_panel", key -> new net.geforcemods.securitycraft.blocks.KeyPanelBlock(prop(MapColor.METAL, 3.5F).sound(SoundType.METAL).setId(key)));
 		KEY_PANEL_ITEM = registerItem("keypad_item", new net.geforcemods.securitycraft.items.KeyPanelItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("keypad_item")))));
-		FRAME = (net.geforcemods.securitycraft.blocks.FrameBlock) register("keypad_frame", key -> new net.geforcemods.securitycraft.blocks.FrameBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F).sound(SoundType.METAL).noOcclusion()).setId(key)));
-		REINFORCED_DOOR = register("reinforced_iron_door", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDoorBlock(BlockSetType.IRON, alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, 12000.0F).sound(SoundType.METAL).noOcclusion()).setId(key)));
+		FRAME = (net.geforcemods.securitycraft.blocks.FrameBlock) register("keypad_frame", key -> new net.geforcemods.securitycraft.blocks.FrameBlock(prop(MapColor.METAL, 5.0F).sound(SoundType.METAL).setId(key)));
+		REINFORCED_DOOR = register("reinforced_iron_door", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDoorBlock(BlockSetType.IRON, alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL).noOcclusion().pushReaction(PushReaction.BLOCK)).setId(key)));
 		//listing the door here is what lets the Universal Block Reinforcer turn a vanilla iron door into it, and
 		//the Remover turn it back; both look the counterpart up by the reinforced_<vanilla> name
 		//deliberately NOT added to REINFORCED_BLOCKS: that list drives the grey tint, and the door has its own
 		//artwork, so tinting it would grey out an item the original leaves alone
 		REINFORCED_BY_NAME.put("reinforced_iron_door", REINFORCED_DOOR);
 		CUTOUT_BLOCKS.add(REINFORCED_DOOR);
-		KEYPAD_DOOR = register("keypad_door", key -> new KeypadDoorBlock(BlockSetType.IRON, alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, 12000.0F).sound(SoundType.METAL).noOcclusion()).setId(key)));
+		KEYPAD_DOOR = register("keypad_door", key -> new KeypadDoorBlock(BlockSetType.IRON, propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).pushReaction(PushReaction.BLOCK).setId(key)));
 		CUTOUT_BLOCKS.add(KEYPAD_DOOR);
-		KEYPAD_TRAPDOOR = register("keypad_trapdoor", key -> new KeypadTrapdoorBlock(BlockSetType.IRON, alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, 12000.0F).sound(SoundType.METAL).noOcclusion()).setId(key)));
+		KEYPAD_TRAPDOOR = register("keypad_trapdoor", key -> new KeypadTrapdoorBlock(BlockSetType.IRON, propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).isValidSpawn((state, level, pos, type) -> false).setId(key)));
 		CUTOUT_BLOCKS.add(KEYPAD_TRAPDOOR);
-		RETINAL_SCANNER = register("retinal_scanner", key -> new RetinalScannerBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.STONE).strength(5.0F, 12000.0F).sound(SoundType.STONE).noOcclusion()).setId(key)));
+		RETINAL_SCANNER = register("retinal_scanner", key -> new RetinalScannerBlock(propDisguisable(3.5F).setId(key)));
 		CUTOUT_BLOCKS.add(RETINAL_SCANNER);
-		SCANNER_DOOR = register("scanner_door", key -> new ScannerDoorBlock(BlockSetType.IRON, alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, 12000.0F).sound(SoundType.METAL).noOcclusion()).setId(key)));
+		SCANNER_DOOR = register("scanner_door", key -> new ScannerDoorBlock(BlockSetType.IRON, propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).pushReaction(PushReaction.BLOCK).setId(key)));
 		CUTOUT_BLOCKS.add(SCANNER_DOOR);
-		SCANNER_TRAPDOOR = register("scanner_trapdoor", key -> new ScannerTrapdoorBlock(BlockSetType.IRON, alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F, 12000.0F).sound(SoundType.METAL).noOcclusion()).setId(key)));
+		SCANNER_TRAPDOOR = register("scanner_trapdoor", key -> new ScannerTrapdoorBlock(BlockSetType.IRON, propDisguisable(MapColor.METAL, 5.0F).sound(SoundType.METAL).isValidSpawn((state, level, pos, type) -> false).setId(key)));
 		CUTOUT_BLOCKS.add(SCANNER_TRAPDOOR);
-		KEYCARD_READER = register("keycard_reader", key -> new KeycardReaderBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.STONE).strength(5.0F, 12000.0F).sound(SoundType.STONE).noOcclusion()).setId(key)));
+		KEYCARD_READER = register("keycard_reader", key -> new KeycardReaderBlock(propDisguisable(3.5F).setId(key)));
 		CUTOUT_BLOCKS.add(KEYCARD_READER);
-		KEYCARD_LOCK = register("keycard_lock", key -> new KeycardLockBlock(alwaysDrop(BlockBehaviour.Properties.of().strength(3.5F).sound(SoundType.METAL).noOcclusion()).setId(key)));
+		KEYCARD_LOCK = register("keycard_lock", key -> new KeycardLockBlock(prop(2.0F).setId(key)));
 		CUTOUT_BLOCKS.add(KEYCARD_LOCK);
 		//upstream registers the electrified iron fence gate under the legacy name "reinforced_fence_gate"
 		ELECTRIFIED_IRON_FENCE = (net.geforcemods.securitycraft.blocks.ElectrifiedIronFenceBlock) register("electrified_iron_fence", key -> new net.geforcemods.securitycraft.blocks.ElectrifiedIronFenceBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL)).setId(key)));
-		ELECTRIFIED_IRON_FENCE_GATE = (net.geforcemods.securitycraft.blocks.ElectrifiedIronFenceGateBlock) register("reinforced_fence_gate", key -> new net.geforcemods.securitycraft.blocks.ElectrifiedIronFenceGateBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL)).setId(key)));
+		ELECTRIFIED_IRON_FENCE_GATE = (net.geforcemods.securitycraft.blocks.ElectrifiedIronFenceGateBlock) register("reinforced_fence_gate", key -> new net.geforcemods.securitycraft.blocks.ElectrifiedIronFenceGateBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL).forceSolidOn()).setId(key)));
 		//both textures have transparent pixels; Fabric has no equivalent of the "render_type" model field upstream relies on
 		CUTOUT_BLOCKS.add(ELECTRIFIED_IRON_FENCE);
 		CUTOUT_BLOCKS.add(ELECTRIFIED_IRON_FENCE_GATE);
 		//the passcode-protected containers; the furnace family's light level reads the LIT property the way vanilla's does
-		KEYPAD_CHEST = register("keypad_chest", key -> new net.geforcemods.securitycraft.blocks.KeypadChestBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL)).setId(key)));
-		KEYPAD_BARREL = register("keypad_barrel", key -> new net.geforcemods.securitycraft.blocks.KeypadBarrelBlock(alwaysDrop(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL)).setId(key)));
+		KEYPAD_CHEST = register("keypad_chest", key -> new net.geforcemods.securitycraft.blocks.KeypadChestBlock(propDisguisable(alwaysDrop(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL)), true).setId(key)));
+		KEYPAD_BARREL = register("keypad_barrel", key -> new net.geforcemods.securitycraft.blocks.KeypadBarrelBlock(propDisguisable(alwaysDrop(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, Float.MAX_VALUE).sound(SoundType.METAL)), true).setId(key)));
 		KEYPAD_FURNACE = register("keypad_furnace", key -> new net.geforcemods.securitycraft.blocks.KeypadFurnaceBlock(keypadFurnaceProps().setId(key)));
 		KEYPAD_SMOKER = register("keypad_smoker", key -> new net.geforcemods.securitycraft.blocks.KeypadSmokerBlock(keypadFurnaceProps().setId(key)));
 		KEYPAD_BLAST_FURNACE = register("keypad_blast_furnace", key -> new net.geforcemods.securitycraft.blocks.KeypadBlastFurnaceBlock(keypadFurnaceProps().setId(key)));
@@ -989,6 +998,7 @@ public class SCContent {
 		net.geforcemods.securitycraft.api.SecurityCraftAPI.registerPasscodeConvertible(new net.geforcemods.securitycraft.blocks.AbstractKeypadFurnaceBlock.Convertible(Blocks.FURNACE, KEYPAD_FURNACE));
 		net.geforcemods.securitycraft.api.SecurityCraftAPI.registerPasscodeConvertible(new net.geforcemods.securitycraft.blocks.AbstractKeypadFurnaceBlock.Convertible(Blocks.SMOKER, KEYPAD_SMOKER));
 		net.geforcemods.securitycraft.api.SecurityCraftAPI.registerPasscodeConvertible(new net.geforcemods.securitycraft.blocks.AbstractKeypadFurnaceBlock.Convertible(Blocks.BLAST_FURNACE, KEYPAD_BLAST_FURNACE));
+		net.geforcemods.securitycraft.api.SecurityCraftAPI.registerPasscodeConvertible(new net.geforcemods.securitycraft.blocks.KeypadTrapdoorBlock.Convertible());
 
 		for (String[] entry : REINFORCED)
 			registerReinforced(entry[0], entry[1]);
@@ -1006,10 +1016,10 @@ public class SCContent {
 		REINFORCED_POWDER_SNOW_CAULDRON = registerBlockNoItem("reinforced_powder_snow_cauldron", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLayeredCauldronBlock(reinforcedCopy(Blocks.POWDER_SNOW_CAULDRON).setId(key), net.minecraft.world.level.biome.Biome.Precipitation.SNOW, net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCauldronBlock.IReinforcedCauldronInteraction.POWDER_SNOW, Blocks.POWDER_SNOW_CAULDRON));
 		REINFORCED_LECTERN = registerFunctionalReinforced("reinforced_lectern", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLecternBlock(reinforcedCopy(Blocks.LECTERN).setId(key)));
 		REINFORCED_CHISELED_BOOKSHELF = registerFunctionalReinforced("reinforced_chiseled_bookshelf", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedChiseledBookshelfBlock(reinforcedCopy(Blocks.CHISELED_BOOKSHELF).setId(key)));
-		registerFunctionalReinforced("reinforced_hopper", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock(reinforcedCopy(Blocks.HOPPER).setId(key)));
-		registerFunctionalReinforced("reinforced_dispenser", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock(reinforcedCopy(Blocks.DISPENSER).setId(key)));
-		registerFunctionalReinforced("reinforced_dropper", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDropperBlock(reinforcedCopy(Blocks.DROPPER).setId(key)));
-		registerFunctionalReinforced("reinforced_observer", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObserverBlock(reinforcedCopy(Blocks.OBSERVER).setId(key)));
+		registerFunctionalReinforced("reinforced_hopper", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock(propDisguisable(reinforcedCopy(Blocks.HOPPER), false).setId(key)));
+		registerFunctionalReinforced("reinforced_dispenser", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock(propDisguisable(reinforcedCopy(Blocks.DISPENSER), false).setId(key)));
+		registerFunctionalReinforced("reinforced_dropper", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDropperBlock(propDisguisable(reinforcedCopy(Blocks.DROPPER), false).setId(key)));
+		registerFunctionalReinforced("reinforced_observer", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObserverBlock(propDisguisable(reinforcedCopy(Blocks.OBSERVER), false).setId(key)));
 		//the copper bulb, copper grate and lightning rod: registered here because each carries vanilla state the shape tables cannot express
 		registerFunctionalReinforced("reinforced_copper_bulb", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCopperBulbBlock(reinforcedCopy(Blocks.COPPER_BULB).setId(key)));
 		registerFunctionalReinforced("reinforced_exposed_copper_bulb", key -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCopperBulbBlock(reinforcedCopy(Blocks.EXPOSED_COPPER_BULB).setId(key)));
@@ -1034,70 +1044,76 @@ public class SCContent {
 		CRYSTAL_QUARTZ_ITEM = registerItem("crystal_quartz_item", new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("crystal_quartz_item")))));
 
 		//the secret signs: only their owner and the players on their allowlist can read what is written on them
-		SECRET_OAK_SIGN = registerBlockNoItem("secret_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.OAK_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.OAK_SIGN)));
-		SECRET_OAK_WALL_SIGN = registerBlockNoItem("secret_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.OAK_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.OAK_SIGN)));
+		SECRET_OAK_SIGN = registerBlockNoItem("secret_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.OAK_SIGN).setId(key).overrideDescription("block.securitycraft.secret_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.OAK_SIGN)));
+		SECRET_OAK_WALL_SIGN = registerBlockNoItem("secret_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.OAK_SIGN).setId(key).overrideDescription("block.securitycraft.secret_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.OAK_SIGN)));
 		SECRET_OAK_HANGING_SIGN = registerBlockNoItem("secret_oak_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.OAK_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.OAK_HANGING_SIGN)));
-		SECRET_OAK_WALL_HANGING_SIGN = registerBlockNoItem("secret_oak_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.OAK_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.OAK_HANGING_SIGN)));
+		SECRET_OAK_WALL_HANGING_SIGN = registerBlockNoItem("secret_oak_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.OAK_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_oak_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.OAK_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_sign_item", new net.minecraft.world.item.SignItem(SECRET_OAK_SIGN, SECRET_OAK_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_oak_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_OAK_HANGING_SIGN, SECRET_OAK_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_oak_hanging_sign"))))));
-		SECRET_SPRUCE_SIGN = registerBlockNoItem("secret_spruce_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.SPRUCE_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.SPRUCE_SIGN)));
-		SECRET_SPRUCE_WALL_SIGN = registerBlockNoItem("secret_spruce_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.SPRUCE_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.SPRUCE_SIGN)));
+		SECRET_SPRUCE_SIGN = registerBlockNoItem("secret_spruce_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.SPRUCE_SIGN).setId(key).overrideDescription("block.securitycraft.secret_spruce_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.SPRUCE_SIGN)));
+		SECRET_SPRUCE_WALL_SIGN = registerBlockNoItem("secret_spruce_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.SPRUCE_SIGN).setId(key).overrideDescription("block.securitycraft.secret_spruce_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.SPRUCE_SIGN)));
 		SECRET_SPRUCE_HANGING_SIGN = registerBlockNoItem("secret_spruce_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.SPRUCE_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.SPRUCE_HANGING_SIGN)));
-		SECRET_SPRUCE_WALL_HANGING_SIGN = registerBlockNoItem("secret_spruce_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.SPRUCE_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.SPRUCE_HANGING_SIGN)));
+		SECRET_SPRUCE_WALL_HANGING_SIGN = registerBlockNoItem("secret_spruce_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.SPRUCE_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_spruce_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.SPRUCE_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_spruce_sign_item", new net.minecraft.world.item.SignItem(SECRET_SPRUCE_SIGN, SECRET_SPRUCE_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_spruce_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_spruce_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_spruce_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_SPRUCE_HANGING_SIGN, SECRET_SPRUCE_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_spruce_hanging_sign"))))));
-		SECRET_BIRCH_SIGN = registerBlockNoItem("secret_birch_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.BIRCH_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BIRCH_SIGN)));
-		SECRET_BIRCH_WALL_SIGN = registerBlockNoItem("secret_birch_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.BIRCH_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BIRCH_SIGN)));
+		SECRET_BIRCH_SIGN = registerBlockNoItem("secret_birch_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.BIRCH_SIGN).setId(key).overrideDescription("block.securitycraft.secret_birch_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BIRCH_SIGN)));
+		SECRET_BIRCH_WALL_SIGN = registerBlockNoItem("secret_birch_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.BIRCH_SIGN).setId(key).overrideDescription("block.securitycraft.secret_birch_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BIRCH_SIGN)));
 		SECRET_BIRCH_HANGING_SIGN = registerBlockNoItem("secret_birch_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.BIRCH_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BIRCH_HANGING_SIGN)));
-		SECRET_BIRCH_WALL_HANGING_SIGN = registerBlockNoItem("secret_birch_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.BIRCH_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BIRCH_HANGING_SIGN)));
+		SECRET_BIRCH_WALL_HANGING_SIGN = registerBlockNoItem("secret_birch_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.BIRCH_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_birch_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BIRCH_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_birch_sign_item", new net.minecraft.world.item.SignItem(SECRET_BIRCH_SIGN, SECRET_BIRCH_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_birch_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_birch_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_birch_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_BIRCH_HANGING_SIGN, SECRET_BIRCH_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_birch_hanging_sign"))))));
-		SECRET_JUNGLE_SIGN = registerBlockNoItem("secret_jungle_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.JUNGLE_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.JUNGLE_SIGN)));
-		SECRET_JUNGLE_WALL_SIGN = registerBlockNoItem("secret_jungle_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.JUNGLE_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.JUNGLE_SIGN)));
+		SECRET_JUNGLE_SIGN = registerBlockNoItem("secret_jungle_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.JUNGLE_SIGN).setId(key).overrideDescription("block.securitycraft.secret_jungle_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.JUNGLE_SIGN)));
+		SECRET_JUNGLE_WALL_SIGN = registerBlockNoItem("secret_jungle_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.JUNGLE_SIGN).setId(key).overrideDescription("block.securitycraft.secret_jungle_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.JUNGLE_SIGN)));
 		SECRET_JUNGLE_HANGING_SIGN = registerBlockNoItem("secret_jungle_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.JUNGLE_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.JUNGLE_HANGING_SIGN)));
-		SECRET_JUNGLE_WALL_HANGING_SIGN = registerBlockNoItem("secret_jungle_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.JUNGLE_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.JUNGLE_HANGING_SIGN)));
+		SECRET_JUNGLE_WALL_HANGING_SIGN = registerBlockNoItem("secret_jungle_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.JUNGLE_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_jungle_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.JUNGLE_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_jungle_sign_item", new net.minecraft.world.item.SignItem(SECRET_JUNGLE_SIGN, SECRET_JUNGLE_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_jungle_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_jungle_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_jungle_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_JUNGLE_HANGING_SIGN, SECRET_JUNGLE_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_jungle_hanging_sign"))))));
-		SECRET_ACACIA_SIGN = registerBlockNoItem("secret_acacia_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.ACACIA_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.ACACIA_SIGN)));
-		SECRET_ACACIA_WALL_SIGN = registerBlockNoItem("secret_acacia_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.ACACIA_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.ACACIA_SIGN)));
+		SECRET_ACACIA_SIGN = registerBlockNoItem("secret_acacia_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.ACACIA_SIGN).setId(key).overrideDescription("block.securitycraft.secret_acacia_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.ACACIA_SIGN)));
+		SECRET_ACACIA_WALL_SIGN = registerBlockNoItem("secret_acacia_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.ACACIA_SIGN).setId(key).overrideDescription("block.securitycraft.secret_acacia_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.ACACIA_SIGN)));
 		SECRET_ACACIA_HANGING_SIGN = registerBlockNoItem("secret_acacia_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.ACACIA_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.ACACIA_HANGING_SIGN)));
-		SECRET_ACACIA_WALL_HANGING_SIGN = registerBlockNoItem("secret_acacia_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.ACACIA_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.ACACIA_HANGING_SIGN)));
+		SECRET_ACACIA_WALL_HANGING_SIGN = registerBlockNoItem("secret_acacia_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.ACACIA_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_acacia_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.ACACIA_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_acacia_sign_item", new net.minecraft.world.item.SignItem(SECRET_ACACIA_SIGN, SECRET_ACACIA_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_acacia_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_acacia_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_acacia_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_ACACIA_HANGING_SIGN, SECRET_ACACIA_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_acacia_hanging_sign"))))));
-		SECRET_DARK_OAK_SIGN = registerBlockNoItem("secret_dark_oak_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.DARK_OAK_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.DARK_OAK_SIGN)));
-		SECRET_DARK_OAK_WALL_SIGN = registerBlockNoItem("secret_dark_oak_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.DARK_OAK_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.DARK_OAK_SIGN)));
+		SECRET_DARK_OAK_SIGN = registerBlockNoItem("secret_dark_oak_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.DARK_OAK_SIGN).setId(key).overrideDescription("block.securitycraft.secret_dark_oak_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.DARK_OAK_SIGN)));
+		SECRET_DARK_OAK_WALL_SIGN = registerBlockNoItem("secret_dark_oak_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.DARK_OAK_SIGN).setId(key).overrideDescription("block.securitycraft.secret_dark_oak_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.DARK_OAK_SIGN)));
 		SECRET_DARK_OAK_HANGING_SIGN = registerBlockNoItem("secret_dark_oak_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.DARK_OAK_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.DARK_OAK_HANGING_SIGN)));
-		SECRET_DARK_OAK_WALL_HANGING_SIGN = registerBlockNoItem("secret_dark_oak_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.DARK_OAK_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.DARK_OAK_HANGING_SIGN)));
+		SECRET_DARK_OAK_WALL_HANGING_SIGN = registerBlockNoItem("secret_dark_oak_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.DARK_OAK_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_dark_oak_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.DARK_OAK_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_dark_oak_sign_item", new net.minecraft.world.item.SignItem(SECRET_DARK_OAK_SIGN, SECRET_DARK_OAK_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_dark_oak_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_dark_oak_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_dark_oak_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_DARK_OAK_HANGING_SIGN, SECRET_DARK_OAK_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_dark_oak_hanging_sign"))))));
-		SECRET_MANGROVE_SIGN = registerBlockNoItem("secret_mangrove_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.MANGROVE_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.MANGROVE_SIGN)));
-		SECRET_MANGROVE_WALL_SIGN = registerBlockNoItem("secret_mangrove_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.MANGROVE_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.MANGROVE_SIGN)));
+		SECRET_MANGROVE_SIGN = registerBlockNoItem("secret_mangrove_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.MANGROVE_SIGN).setId(key).overrideDescription("block.securitycraft.secret_mangrove_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.MANGROVE_SIGN)));
+		SECRET_MANGROVE_WALL_SIGN = registerBlockNoItem("secret_mangrove_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.MANGROVE_SIGN).setId(key).overrideDescription("block.securitycraft.secret_mangrove_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.MANGROVE_SIGN)));
 		SECRET_MANGROVE_HANGING_SIGN = registerBlockNoItem("secret_mangrove_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.MANGROVE_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.MANGROVE_HANGING_SIGN)));
-		SECRET_MANGROVE_WALL_HANGING_SIGN = registerBlockNoItem("secret_mangrove_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.MANGROVE_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.MANGROVE_HANGING_SIGN)));
+		SECRET_MANGROVE_WALL_HANGING_SIGN = registerBlockNoItem("secret_mangrove_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.MANGROVE_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_mangrove_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.MANGROVE_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_mangrove_sign_item", new net.minecraft.world.item.SignItem(SECRET_MANGROVE_SIGN, SECRET_MANGROVE_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_mangrove_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_mangrove_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_mangrove_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_MANGROVE_HANGING_SIGN, SECRET_MANGROVE_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_mangrove_hanging_sign"))))));
-		SECRET_CHERRY_SIGN = registerBlockNoItem("secret_cherry_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.CHERRY_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CHERRY_SIGN)));
-		SECRET_CHERRY_WALL_SIGN = registerBlockNoItem("secret_cherry_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.CHERRY_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CHERRY_SIGN)));
+		SECRET_CHERRY_SIGN = registerBlockNoItem("secret_cherry_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.CHERRY_SIGN).setId(key).overrideDescription("block.securitycraft.secret_cherry_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CHERRY_SIGN)));
+		SECRET_CHERRY_WALL_SIGN = registerBlockNoItem("secret_cherry_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.CHERRY_SIGN).setId(key).overrideDescription("block.securitycraft.secret_cherry_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CHERRY_SIGN)));
 		SECRET_CHERRY_HANGING_SIGN = registerBlockNoItem("secret_cherry_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.CHERRY_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CHERRY_HANGING_SIGN)));
-		SECRET_CHERRY_WALL_HANGING_SIGN = registerBlockNoItem("secret_cherry_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.CHERRY_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CHERRY_HANGING_SIGN)));
+		SECRET_CHERRY_WALL_HANGING_SIGN = registerBlockNoItem("secret_cherry_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.CHERRY_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_cherry_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CHERRY_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_cherry_sign_item", new net.minecraft.world.item.SignItem(SECRET_CHERRY_SIGN, SECRET_CHERRY_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_cherry_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_cherry_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_cherry_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_CHERRY_HANGING_SIGN, SECRET_CHERRY_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_cherry_hanging_sign"))))));
-		SECRET_BAMBOO_SIGN = registerBlockNoItem("secret_bamboo_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.BAMBOO_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BAMBOO_SIGN)));
-		SECRET_BAMBOO_WALL_SIGN = registerBlockNoItem("secret_bamboo_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.BAMBOO_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BAMBOO_SIGN)));
+		SECRET_PALE_OAK_SIGN = registerBlockNoItem("secret_pale_oak_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.PALE_OAK_SIGN).overrideDescription("block.securitycraft.secret_pale_oak_sign").setId(key).overrideDescription("block.securitycraft.secret_pale_oak_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.PALE_OAK_SIGN)));
+		SECRET_PALE_OAK_WALL_SIGN = registerBlockNoItem("secret_pale_oak_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.PALE_OAK_SIGN).overrideDescription("block.securitycraft.secret_pale_oak_sign").setId(key).overrideDescription("block.securitycraft.secret_pale_oak_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.PALE_OAK_SIGN)));
+		SECRET_PALE_OAK_HANGING_SIGN = registerBlockNoItem("secret_pale_oak_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.PALE_OAK_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.PALE_OAK_HANGING_SIGN)));
+		SECRET_PALE_OAK_WALL_HANGING_SIGN = registerBlockNoItem("secret_pale_oak_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.PALE_OAK_HANGING_SIGN).overrideDescription("block.securitycraft.secret_pale_oak_hanging_sign").setId(key).overrideDescription("block.securitycraft.secret_pale_oak_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.PALE_OAK_HANGING_SIGN)));
+		SECRET_SIGN_ITEMS.add(registerItem("secret_pale_oak_sign_item", new net.minecraft.world.item.SignItem(SECRET_PALE_OAK_SIGN, SECRET_PALE_OAK_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_pale_oak_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_pale_oak_sign_item"))))));
+		SECRET_SIGN_ITEMS.add(registerItem("secret_pale_oak_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_PALE_OAK_HANGING_SIGN, SECRET_PALE_OAK_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_pale_oak_hanging_sign"))))));
+		SECRET_BAMBOO_SIGN = registerBlockNoItem("secret_bamboo_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.BAMBOO_SIGN).setId(key).overrideDescription("block.securitycraft.secret_bamboo_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BAMBOO_SIGN)));
+		SECRET_BAMBOO_WALL_SIGN = registerBlockNoItem("secret_bamboo_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.BAMBOO_SIGN).setId(key).overrideDescription("block.securitycraft.secret_bamboo_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BAMBOO_SIGN)));
 		SECRET_BAMBOO_HANGING_SIGN = registerBlockNoItem("secret_bamboo_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.BAMBOO_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BAMBOO_HANGING_SIGN)));
-		SECRET_BAMBOO_WALL_HANGING_SIGN = registerBlockNoItem("secret_bamboo_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.BAMBOO_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BAMBOO_HANGING_SIGN)));
+		SECRET_BAMBOO_WALL_HANGING_SIGN = registerBlockNoItem("secret_bamboo_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.BAMBOO_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_bamboo_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.BAMBOO_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_bamboo_sign_item", new net.minecraft.world.item.SignItem(SECRET_BAMBOO_SIGN, SECRET_BAMBOO_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_bamboo_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_bamboo_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_bamboo_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_BAMBOO_HANGING_SIGN, SECRET_BAMBOO_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_bamboo_hanging_sign"))))));
-		SECRET_CRIMSON_SIGN = registerBlockNoItem("secret_crimson_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.CRIMSON_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CRIMSON_SIGN)));
-		SECRET_CRIMSON_WALL_SIGN = registerBlockNoItem("secret_crimson_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.CRIMSON_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CRIMSON_SIGN)));
+		SECRET_CRIMSON_SIGN = registerBlockNoItem("secret_crimson_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.CRIMSON_SIGN).setId(key).overrideDescription("block.securitycraft.secret_crimson_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CRIMSON_SIGN)));
+		SECRET_CRIMSON_WALL_SIGN = registerBlockNoItem("secret_crimson_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.CRIMSON_SIGN).setId(key).overrideDescription("block.securitycraft.secret_crimson_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CRIMSON_SIGN)));
 		SECRET_CRIMSON_HANGING_SIGN = registerBlockNoItem("secret_crimson_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.CRIMSON_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CRIMSON_HANGING_SIGN)));
-		SECRET_CRIMSON_WALL_HANGING_SIGN = registerBlockNoItem("secret_crimson_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.CRIMSON_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CRIMSON_HANGING_SIGN)));
+		SECRET_CRIMSON_WALL_HANGING_SIGN = registerBlockNoItem("secret_crimson_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.CRIMSON_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_crimson_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.CRIMSON_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_crimson_sign_item", new net.minecraft.world.item.SignItem(SECRET_CRIMSON_SIGN, SECRET_CRIMSON_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_crimson_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_crimson_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_crimson_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_CRIMSON_HANGING_SIGN, SECRET_CRIMSON_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_crimson_hanging_sign"))))));
-		SECRET_WARPED_SIGN = registerBlockNoItem("secret_warped_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.WARPED_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.WARPED_SIGN)));
-		SECRET_WARPED_WALL_SIGN = registerBlockNoItem("secret_warped_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.WARPED_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.WARPED_SIGN)));
+		SECRET_WARPED_SIGN = registerBlockNoItem("secret_warped_sign_standing", key -> new net.geforcemods.securitycraft.blocks.SecretStandingSignBlock(reinforcedCopy(Blocks.WARPED_SIGN).setId(key).overrideDescription("block.securitycraft.secret_warped_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.WARPED_SIGN)));
+		SECRET_WARPED_WALL_SIGN = registerBlockNoItem("secret_warped_sign_wall", key -> new net.geforcemods.securitycraft.blocks.SecretWallSignBlock(reinforcedCopy(Blocks.WARPED_SIGN).setId(key).overrideDescription("block.securitycraft.secret_warped_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.WARPED_SIGN)));
 		SECRET_WARPED_HANGING_SIGN = registerBlockNoItem("secret_warped_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretCeilingHangingSignBlock(reinforcedCopy(Blocks.WARPED_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.WARPED_HANGING_SIGN)));
-		SECRET_WARPED_WALL_HANGING_SIGN = registerBlockNoItem("secret_warped_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.WARPED_HANGING_SIGN).setId(key), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.WARPED_HANGING_SIGN)));
+		SECRET_WARPED_WALL_HANGING_SIGN = registerBlockNoItem("secret_warped_wall_hanging_sign", key -> new net.geforcemods.securitycraft.blocks.SecretWallHangingSignBlock(reinforcedCopy(Blocks.WARPED_HANGING_SIGN).setId(key).overrideDescription("block.securitycraft.secret_warped_hanging_sign"), net.minecraft.world.level.block.SignBlock.getWoodType(Blocks.WARPED_HANGING_SIGN)));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_warped_sign_item", new net.minecraft.world.item.SignItem(SECRET_WARPED_SIGN, SECRET_WARPED_WALL_SIGN, new Item.Properties().stacksTo(16).overrideDescription("block.securitycraft.secret_warped_sign").setId(ResourceKey.create(Registries.ITEM, id("secret_warped_sign_item"))))));
 		SECRET_SIGN_ITEMS.add(registerItem("secret_warped_hanging_sign", new net.minecraft.world.item.HangingSignItem(SECRET_WARPED_HANGING_SIGN, SECRET_WARPED_WALL_HANGING_SIGN, new Item.Properties().stacksTo(16).useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, id("secret_warped_hanging_sign"))))));
 
@@ -1117,9 +1133,9 @@ public class SCContent {
 		DISGUISE_MODULE = registerModule("disguise_module", net.geforcemods.securitycraft.misc.ModuleType.DISGUISE, false, true, false);
 		SPEED_MODULE = registerModule("speed_module", net.geforcemods.securitycraft.misc.ModuleType.SPEED, false, false, false);
 		UNIVERSAL_BLOCK_MODIFIER = registerItem("universal_block_modifier", new net.geforcemods.securitycraft.items.UniversalBlockModifierItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id("universal_block_modifier")))));
-		UNIVERSAL_OWNER_CHANGER = registerItem("universal_owner_changer", new net.geforcemods.securitycraft.items.UniversalOwnerChangerItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id("universal_owner_changer")))));
+		UNIVERSAL_OWNER_CHANGER = registerItem("universal_owner_changer", new net.geforcemods.securitycraft.items.UniversalOwnerChangerItem(new Item.Properties().durability(48).setId(ResourceKey.create(Registries.ITEM, id("universal_owner_changer")))));
 		UNIVERSAL_KEY_CHANGER = registerItem("universal_key_changer", new net.geforcemods.securitycraft.items.UniversalKeyChangerItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id("universal_key_changer")))));
-		CODEBREAKER = registerItem("codebreaker", new net.geforcemods.securitycraft.items.CodebreakerItem(new Item.Properties().stacksTo(1).durability(64).setId(ResourceKey.create(Registries.ITEM, id("codebreaker")))));
+		CODEBREAKER = registerItem("codebreaker", new net.geforcemods.securitycraft.items.CodebreakerItem(new Item.Properties().durability(5).rarity(net.minecraft.world.item.Rarity.RARE).setId(ResourceKey.create(Registries.ITEM, id("codebreaker")))));
 		KEYCARD_LV1 = registerItem("keycard_lv1", new net.geforcemods.securitycraft.items.KeycardItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("keycard_lv1"))), 0));
 		KEYCARD_LV2 = registerItem("keycard_lv2", new net.geforcemods.securitycraft.items.KeycardItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("keycard_lv2"))), 1));
 		KEYCARD_LV3 = registerItem("keycard_lv3", new net.geforcemods.securitycraft.items.KeycardItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("keycard_lv3"))), 2));
@@ -1128,7 +1144,7 @@ public class SCContent {
 		LIMITED_USE_KEYCARD = registerItem("limited_use_keycard", new net.geforcemods.securitycraft.items.KeycardItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("limited_use_keycard"))), -1));
 		KEYCARD_HOLDER = registerItem("keycard_holder", new net.geforcemods.securitycraft.items.KeycardHolderItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id("keycard_holder")))));
 		SC_MANUAL = registerItem("sc_manual", new net.geforcemods.securitycraft.items.SCManualItem(new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id("sc_manual")))));
-		LENS = registerItem("lens", new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("lens")))));
+		LENS = registerItem("lens", new net.geforcemods.securitycraft.items.LensItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("lens")))));
 		//the fluids have to exist before their blocks, and the blocks before the buckets, since each refers back
 		FLOWING_FAKE_WATER = Registry.register(BuiltInRegistries.FLUID, id("flowing_fake_water"), new net.geforcemods.securitycraft.fluids.FakeWaterFluid.Flowing());
 		FAKE_WATER = Registry.register(BuiltInRegistries.FLUID, id("fake_water"), new net.geforcemods.securitycraft.fluids.FakeWaterFluid.Source());
@@ -1138,6 +1154,7 @@ public class SCContent {
 		FAKE_LAVA_BLOCK = registerBlockNoItem("fake_lava_block", key -> new net.geforcemods.securitycraft.blocks.FakeLavaBlock(reinforcedCopy(Blocks.LAVA).setId(key), () -> FAKE_LAVA));
 		FAKE_WATER_BUCKET = registerItem("bucket_f_water", new net.geforcemods.securitycraft.items.FakeLiquidBucketItem(() -> FAKE_WATER, new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id("bucket_f_water")))));
 		FAKE_LAVA_BUCKET = registerItem("bucket_f_lava", new net.geforcemods.securitycraft.items.FakeLiquidBucketItem(() -> FAKE_LAVA, new Item.Properties().stacksTo(1).setId(ResourceKey.create(Registries.ITEM, id("bucket_f_lava")))));
+
 
 		MINE = register("mine", key -> new net.geforcemods.securitycraft.blocks.mines.MineBlock(mineProp(MapColor.METAL, 3.5F).sound(SoundType.METAL).forceSolidOn().pushReaction(PushReaction.NORMAL).setId(key)));
 		BOUNCING_BETTY = register("bouncing_betty", key -> new net.geforcemods.securitycraft.blocks.mines.BouncingBettyBlock(mineProp(MapColor.METAL, 3.5F).sound(SoundType.METAL).forceSolidOn().pushReaction(PushReaction.NORMAL).setId(key)));
@@ -1182,7 +1199,7 @@ public class SCContent {
 		BLAST_FURNACE_MINE = register("blast_furnace_mine", key -> new FurnaceMineBlock(reinforcedCopy(Blocks.BLAST_FURNACE).lightLevel(state -> 0).setId(key), Blocks.BLAST_FURNACE));
 		SUSPICIOUS_SAND_MINE = register("suspicious_sand_mine", key -> new BrushableMineBlock(reinforcedCopy(Blocks.SUSPICIOUS_SAND).setId(key), Blocks.SUSPICIOUS_SAND));
 		SUSPICIOUS_GRAVEL_MINE = register("suspicious_gravel_mine", key -> new BrushableMineBlock(reinforcedCopy(Blocks.SUSPICIOUS_GRAVEL).setId(key), Blocks.SUSPICIOUS_GRAVEL));
-		CREAKING_HEART_MINE = register("creaking_heart_mine", key -> new net.geforcemods.securitycraft.blocks.mines.CreakingHeartMineBlock(reinforcedCopy(Blocks.CREAKING_HEART).setId(key), Blocks.CREAKING_HEART));
+		CREAKING_HEART_MINE = register("creaking_heart_mine", key -> new CreakingHeartMineBlock(reinforcedCopy(Blocks.CREAKING_HEART).setId(key), Blocks.CREAKING_HEART));
 		SAVED_BLOCK_STATE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("saved_block_state"), net.minecraft.core.component.DataComponentType.<net.geforcemods.securitycraft.components.SavedBlockState>builder().persistent(net.geforcemods.securitycraft.components.SavedBlockState.CODEC).networkSynchronized(net.geforcemods.securitycraft.components.SavedBlockState.STREAM_CODEC).cacheEncoding().build());
 		BOUND_CAMERAS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("bound_cameras"), net.minecraft.core.component.DataComponentType.<net.geforcemods.securitycraft.components.NamedPositions>builder().persistent(net.geforcemods.securitycraft.components.NamedPositions.codec(net.geforcemods.securitycraft.items.CameraMonitorItem.MAX_CAMERAS)).networkSynchronized(net.geforcemods.securitycraft.components.NamedPositions.streamCodec(net.geforcemods.securitycraft.items.CameraMonitorItem.MAX_CAMERAS)).cacheEncoding().build());
 		BOUND_SENTRIES = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("bound_sentries"), net.minecraft.core.component.DataComponentType.<net.geforcemods.securitycraft.components.NamedPositions>builder().persistent(net.geforcemods.securitycraft.components.NamedPositions.codec(net.geforcemods.securitycraft.items.SentryRemoteAccessToolItem.MAX_SENTRIES)).networkSynchronized(net.geforcemods.securitycraft.components.NamedPositions.streamCodec(net.geforcemods.securitycraft.items.SentryRemoteAccessToolItem.MAX_SENTRIES)).cacheEncoding().build());
@@ -1204,11 +1221,12 @@ public class SCContent {
 		UNIVERSAL_BLOCK_REINFORCER_LVL1 = registerConverterItem("universal_block_reinforcer_lvl1", 300, true);
 		UNIVERSAL_BLOCK_REINFORCER_LVL2 = registerConverterItem("universal_block_reinforcer_lvl2", 2700, true);
 		UNIVERSAL_BLOCK_REINFORCER_LVL3 = registerConverterItem("universal_block_reinforcer_lvl3", 0, true);
-		UNIVERSAL_BLOCK_REMOVER = registerConverterItem("universal_block_remover", 476, false);
+		UNIVERSAL_BLOCK_REMOVER = registerItem("universal_block_remover", new net.geforcemods.securitycraft.items.UniversalBlockRemoverItem(new Item.Properties().stacksTo(1).durability(476).setId(ResourceKey.create(Registries.ITEM, id("universal_block_remover")))));
 
 		UNREINFORCING = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("unreinforcing"), net.minecraft.core.component.DataComponentType.<net.minecraft.util.Unit>builder().persistent(com.mojang.serialization.MapCodec.unitCodec(net.minecraft.util.Unit.INSTANCE)).networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(net.minecraft.util.Unit.INSTANCE)).build());
 		CODEBREAKER_LAST_USED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("codebreaker_last_used"), net.minecraft.core.component.DataComponentType.<Long>builder().persistent(com.mojang.serialization.Codec.LONG).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
-		CODEBREAKER_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("codebreaker_data"), net.minecraft.core.component.DataComponentType.<net.geforcemods.securitycraft.components.CodebreakerData>builder().persistent(net.geforcemods.securitycraft.components.CodebreakerData.CODEC).networkSynchronized(net.geforcemods.securitycraft.components.CodebreakerData.STREAM_CODEC).build());
+		CODEBREAKER_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("codebreaker_data"), net.minecraft.core.component.DataComponentType.<net.geforcemods.securitycraft.components.CodebreakerData>builder().persistent(net.geforcemods.securitycraft.components.CodebreakerData.CODEC).networkSynchronized(net.geforcemods.securitycraft.components.CodebreakerData.STREAM_CODEC).cacheEncoding().build());
+		SUCCESS_CHANCE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("success_chance"), net.minecraft.core.component.DataComponentType.<Double>builder().persistent(com.mojang.serialization.Codec.doubleRange(-1.0D, 1.0D)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.DOUBLE).cacheEncoding().build());
 		KEYCARD_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("keycard_data"), net.minecraft.core.component.DataComponentType.<net.geforcemods.securitycraft.components.KeycardData>builder().persistent(net.geforcemods.securitycraft.components.KeycardData.CODEC).networkSynchronized(net.geforcemods.securitycraft.components.KeycardData.STREAM_CODEC).cacheEncoding().build());
 		KEYCARD_HOLDER_DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("keycard_holder_data"), net.minecraft.core.component.DataComponentType.<net.geforcemods.securitycraft.components.KeycardHolderData>builder().persistent(net.geforcemods.securitycraft.components.KeycardHolderData.codec(net.geforcemods.securitycraft.items.KeycardHolderItem.SLOTS)).networkSynchronized(net.geforcemods.securitycraft.components.KeycardHolderData.streamCodec(net.geforcemods.securitycraft.items.KeycardHolderItem.SLOTS)).cacheEncoding().build());
 		BLOCK_REINFORCING_SERIALIZER = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("block_reinforcing"), net.geforcemods.securitycraft.recipe.SimpleCraftingRecipeSerializer.create(net.geforcemods.securitycraft.recipe.ReinforcerRecipe.Reinforcing::new));
@@ -1231,8 +1249,12 @@ public class SCContent {
 		ABSTRACT_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("abstract"), FabricBlockEntityTypeBuilder.create((pos, state) -> {
 			//reinforced buttons, levers and pressure plates got Allowlist Module support after they shipped, and keep
 			//this block entity type so ones placed earlier, saved as "abstract", load into the new block entity
-			if (state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLeverBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock)
+			if (state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLeverBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock || state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceGateBlock)
 				return new net.geforcemods.securitycraft.blockentities.AllowlistOnlyBlockEntity(pos, state);
+			else if (state.is(PANIC_BUTTON))
+				return new net.geforcemods.securitycraft.blockentities.PanicButtonBlockEntity(pos, state);
+			else if (state.getBlock() instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPistonBaseBlock)
+				return new net.geforcemods.securitycraft.blockentities.ValidationOwnableBlockEntity(pos, state);
 
 			return new net.geforcemods.securitycraft.api.OwnableBlockEntity(ABSTRACT_BLOCK_ENTITY, pos, state);
 		}, abstractBeBlocks.toArray(new Block[0])).build());
@@ -1264,8 +1286,8 @@ public class SCContent {
 		REINFORCED_LECTERN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_lectern"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedLecternBlockEntity::new, REINFORCED_LECTERN).build());
 		REINFORCED_CHISELED_BOOKSHELF_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("reinforced_chiseled_bookshelf"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ReinforcedChiseledBookshelfBlockEntity::new, REINFORCED_CHISELED_BOOKSHELF).build());
 		REINFORCED_LECTERN_MENU = Registry.register(BuiltInRegistries.MENU, id("reinforced_lectern"), new net.fabricmc.fabric.api.menu.v1.ExtendedMenuType<>((syncId, inv, pos) -> new net.geforcemods.securitycraft.inventory.ReinforcedLecternMenu(syncId, inv.player.level(), pos, inv), net.minecraft.core.BlockPos.STREAM_CODEC));
-		SECRET_SIGN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("secret_sign"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.SecretSignBlockEntity::new, SECRET_OAK_SIGN, SECRET_OAK_WALL_SIGN, SECRET_SPRUCE_SIGN, SECRET_SPRUCE_WALL_SIGN, SECRET_BIRCH_SIGN, SECRET_BIRCH_WALL_SIGN, SECRET_JUNGLE_SIGN, SECRET_JUNGLE_WALL_SIGN, SECRET_ACACIA_SIGN, SECRET_ACACIA_WALL_SIGN, SECRET_DARK_OAK_SIGN, SECRET_DARK_OAK_WALL_SIGN, SECRET_MANGROVE_SIGN, SECRET_MANGROVE_WALL_SIGN, SECRET_CHERRY_SIGN, SECRET_CHERRY_WALL_SIGN, SECRET_BAMBOO_SIGN, SECRET_BAMBOO_WALL_SIGN, SECRET_CRIMSON_SIGN, SECRET_CRIMSON_WALL_SIGN, SECRET_WARPED_SIGN, SECRET_WARPED_WALL_SIGN).build());
-		SECRET_HANGING_SIGN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("secret_hanging_sign"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.SecretHangingSignBlockEntity::new, SECRET_OAK_HANGING_SIGN, SECRET_OAK_WALL_HANGING_SIGN, SECRET_SPRUCE_HANGING_SIGN, SECRET_SPRUCE_WALL_HANGING_SIGN, SECRET_BIRCH_HANGING_SIGN, SECRET_BIRCH_WALL_HANGING_SIGN, SECRET_JUNGLE_HANGING_SIGN, SECRET_JUNGLE_WALL_HANGING_SIGN, SECRET_ACACIA_HANGING_SIGN, SECRET_ACACIA_WALL_HANGING_SIGN, SECRET_DARK_OAK_HANGING_SIGN, SECRET_DARK_OAK_WALL_HANGING_SIGN, SECRET_MANGROVE_HANGING_SIGN, SECRET_MANGROVE_WALL_HANGING_SIGN, SECRET_CHERRY_HANGING_SIGN, SECRET_CHERRY_WALL_HANGING_SIGN, SECRET_BAMBOO_HANGING_SIGN, SECRET_BAMBOO_WALL_HANGING_SIGN, SECRET_CRIMSON_HANGING_SIGN, SECRET_CRIMSON_WALL_HANGING_SIGN, SECRET_WARPED_HANGING_SIGN, SECRET_WARPED_WALL_HANGING_SIGN).build());
+		SECRET_SIGN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("secret_sign"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.SecretSignBlockEntity::new, SECRET_OAK_SIGN, SECRET_OAK_WALL_SIGN, SECRET_SPRUCE_SIGN, SECRET_SPRUCE_WALL_SIGN, SECRET_BIRCH_SIGN, SECRET_BIRCH_WALL_SIGN, SECRET_JUNGLE_SIGN, SECRET_JUNGLE_WALL_SIGN, SECRET_ACACIA_SIGN, SECRET_ACACIA_WALL_SIGN, SECRET_DARK_OAK_SIGN, SECRET_DARK_OAK_WALL_SIGN, SECRET_MANGROVE_SIGN, SECRET_MANGROVE_WALL_SIGN, SECRET_CHERRY_SIGN, SECRET_CHERRY_WALL_SIGN, SECRET_PALE_OAK_SIGN, SECRET_PALE_OAK_WALL_SIGN, SECRET_BAMBOO_SIGN, SECRET_BAMBOO_WALL_SIGN, SECRET_CRIMSON_SIGN, SECRET_CRIMSON_WALL_SIGN, SECRET_WARPED_SIGN, SECRET_WARPED_WALL_SIGN).build());
+		SECRET_HANGING_SIGN_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("secret_hanging_sign"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.SecretHangingSignBlockEntity::new, SECRET_OAK_HANGING_SIGN, SECRET_OAK_WALL_HANGING_SIGN, SECRET_SPRUCE_HANGING_SIGN, SECRET_SPRUCE_WALL_HANGING_SIGN, SECRET_BIRCH_HANGING_SIGN, SECRET_BIRCH_WALL_HANGING_SIGN, SECRET_JUNGLE_HANGING_SIGN, SECRET_JUNGLE_WALL_HANGING_SIGN, SECRET_ACACIA_HANGING_SIGN, SECRET_ACACIA_WALL_HANGING_SIGN, SECRET_DARK_OAK_HANGING_SIGN, SECRET_DARK_OAK_WALL_HANGING_SIGN, SECRET_MANGROVE_HANGING_SIGN, SECRET_MANGROVE_WALL_HANGING_SIGN, SECRET_CHERRY_HANGING_SIGN, SECRET_CHERRY_WALL_HANGING_SIGN, SECRET_PALE_OAK_HANGING_SIGN, SECRET_PALE_OAK_WALL_HANGING_SIGN, SECRET_BAMBOO_HANGING_SIGN, SECRET_BAMBOO_WALL_HANGING_SIGN, SECRET_CRIMSON_HANGING_SIGN, SECRET_CRIMSON_WALL_HANGING_SIGN, SECRET_WARPED_HANGING_SIGN, SECRET_WARPED_WALL_HANGING_SIGN).build());
 		MINE_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("mine"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.MineBlockEntity::new, MINE).build());
 		BOUNCING_BETTY_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("bouncing_betty"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.BouncingBettyBlockEntity::new, BOUNCING_BETTY).build());
 		CLAYMORE_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("claymore"), FabricBlockEntityTypeBuilder.create(net.geforcemods.securitycraft.blockentities.ClaymoreBlockEntity::new, CLAYMORE).build());
@@ -1335,21 +1357,37 @@ public class SCContent {
 	private static void registerReinforced(String name, String category) {
 		//every shape uses its own reinforced subclass so the block carries an owner; see OwnershipUtils for why
 		//this port keeps the vanilla class as the superclass instead of reimplementing it the way upstream does
-		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id(name));
-		BlockBehaviour.Properties props = shapeProps(name).setId(blockKey);
+		BlockBehaviour.Properties props = reinforcedProps(name, category);
+
+		if (name.equals("reinforced_moss_block"))
+			props.pushReaction(PushReaction.NORMAL);
+
 		Block block = switch (category) {
 			case "pillar" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPillarBlock(props);
-			case "glass" -> new BaseReinforcedBlock(glassProps().setId(blockKey));
-			case "pane" -> name.equals("reinforced_iron_bars") ? (REINFORCED_IRON_BARS = new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock(paneProps().setId(blockKey))) : new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPaneBlock((name.contains("glass") ? glassProps() : paneProps()).setId(blockKey));
+			case "glass" -> name.equals("reinforced_tinted_glass") ? new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedTintedGlassBlock(props) : name.contains("stained_glass") ? new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedStainedGlassBlock(props) : new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedGlassBlock(props);
+			case "pane" -> name.equals("reinforced_iron_bars") ? (REINFORCED_IRON_BARS = new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedIronBarsBlock(props)) : name.contains("stained_glass_pane") ? new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedStainedGlassPaneBlock(props) : new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPaneBlock(props);
 			case "fence" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceBlock(props);
-			case "fence_gate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceGateBlock(props, WoodType.OAK);
+			case "fence_gate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFenceGateBlock(props, woodTypeFor(name));
 			case "wall" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedWallBlock(props);
 			case "slab" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSlabBlock(props);
 			case "stairs" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedStairBlock(Blocks.STONE.defaultBlockState(), props);
-			case "button" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock(props, BlockSetType.STONE, 20);
-			case "pressure_plate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock(props, BlockSetType.STONE);
+			case "button" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedButtonBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn(), blockSetTypeFor(name), isStoneButton(name) ? 20 : 30);
+			case "pressure_plate" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedPressurePlateBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn(), blockSetTypeFor(name));
 			case "trapdoor" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedTrapdoorBlock(BlockSetType.IRON, props);
-			default -> new BaseReinforcedBlock(props);
+			default -> switch (name) {
+				case "reinforced_amethyst_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedAmethystBlock(props);
+				case "reinforced_crying_obsidian" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCryingObsidianBlock(props);
+				case "reinforced_mud" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMudBlock(props);
+				case "reinforced_redstone_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRedstoneBlock(props);
+				case "reinforced_magma_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMagmaBlock(props);
+				case "reinforced_soul_sand" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSoulSandBlock(props);
+				case "reinforced_sand", "reinforced_red_sand", "reinforced_gravel" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFallingBlock(props);
+				case "reinforced_grass_path" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDirtPathBlock(props);
+				case "reinforced_crimson_nylium", "reinforced_warped_nylium" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedNyliumBlock(props);
+				case "reinforced_rooted_dirt" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRootedDirtBlock(props);
+				case "reinforced_obsidian" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObsidianBlock(props);
+				default -> new BaseReinforcedBlock(props);
+			};
 		};
 		register(name, block);
 		REINFORCED_BLOCKS.add(block);
@@ -1393,6 +1431,7 @@ public class SCContent {
 			case "stairs" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedStairBlock(Blocks.STONE.defaultBlockState(), props);
 			case "slab" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSlabBlock(props);
 			case "carpet" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedCarpetBlock(props.forceSolidOn());
+			case "mossy_carpet" -> REINFORCED_PALE_MOSS_CARPET = new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMossyCarpetBlock(props.pushReaction(PushReaction.NORMAL));
 			case "glazed_terracotta" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedGlazedTerracottaBlock(props);
 			case "redstone_lamp" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRedstoneLampBlock(props);
 			case "grass_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedGrassBlock(props);
@@ -1404,13 +1443,23 @@ public class SCContent {
 			case "ladder" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLadderBlock(props.pushReaction(PushReaction.BLOCK));
 			case "scaffolding" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedScaffoldingBlock(props.pushReaction(PushReaction.NORMAL));
 			case "lever" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedLeverBlock(props.pushReaction(PushReaction.BLOCK).forceSolidOn());
-			default -> new BaseReinforcedBlock(props);
+			default -> switch (name) {
+				case "reinforced_redstone_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRedstoneBlock(props);
+				case "reinforced_magma_block" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedMagmaBlock(props);
+				case "reinforced_soul_sand" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedSoulSandBlock(props);
+				case "reinforced_sand", "reinforced_red_sand", "reinforced_gravel" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedFallingBlock(props);
+				case "reinforced_grass_path" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDirtPathBlock(props);
+				case "reinforced_crimson_nylium", "reinforced_warped_nylium" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedNyliumBlock(props);
+				case "reinforced_rooted_dirt" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedRootedDirtBlock(props);
+				case "reinforced_obsidian" -> new net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObsidianBlock(props);
+				default -> new BaseReinforcedBlock(props);
+			};
 		};
 
-		//the scaffolding needs vanilla's own block item, which is what lets it be stacked downwards while held
+		//the scaffolding needs its own block item to enforce ownership and use ReinforcedScaffoldingBlock#getDistance
 		if (category.equals("scaffolding")) {
 			ResourceKey<Item> scaffoldingKey = ResourceKey.create(Registries.ITEM, id(name));
-			net.minecraft.world.item.ScaffoldingBlockItem scaffoldingItem = new net.minecraft.world.item.ScaffoldingBlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(scaffoldingKey));
+			net.geforcemods.securitycraft.items.ReinforcedScaffoldingBlockItem scaffoldingItem = new net.geforcemods.securitycraft.items.ReinforcedScaffoldingBlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(scaffoldingKey));
 
 			//ScaffoldingBlock#getCollisionShape calls Block#asItem, which the Fabric shape-cache warm-up runs the
 			//moment the block is registered - and Block caches that first result forever. So the block -> item link
@@ -1430,7 +1479,7 @@ public class SCContent {
 			CUTOUT_BLOCKS.add(block);
 	}
 
-	private static final java.util.Set<String> NON_SOLID_CATEGORIES = java.util.Set.of("cobweb", "chain", "end_rod", "lantern", "ladder", "scaffolding", "lever");
+	private static final java.util.Set<String> NON_SOLID_CATEGORIES = java.util.Set.of("cobweb", "chain", "end_rod", "lantern", "ladder", "scaffolding", "lever", "mossy_carpet");
 
 	/** A reinforced block that brings its own block entity, so it is not covered by either reinforced table. */
 	private static Block registerFunctionalReinforced(String name, java.util.function.Function<ResourceKey<Block>, Block> factory) {
@@ -1453,7 +1502,7 @@ public class SCContent {
 	}
 
 	private static BlockBehaviour.Properties prop(MapColor color, float hardness) {
-		return alwaysDrop(BlockBehaviour.Properties.of().mapColor(color).strength(hardness, Float.MAX_VALUE));
+		return alwaysDrop(BlockBehaviour.Properties.of().mapColor(color).requiresCorrectToolForDrops().strength(hardness, Float.MAX_VALUE));
 	}
 
 	private static BlockBehaviour.Properties propDisguisable(float hardness) {
@@ -1475,13 +1524,73 @@ public class SCContent {
 		return properties.noOcclusion().dynamicShape().isRedstoneConductor(net.geforcemods.securitycraft.blocks.DisguisableBlock::isNormalCube).isSuffocating(net.geforcemods.securitycraft.blocks.DisguisableBlock::isSuffocating);
 	}
 
+	private static boolean isStoneButton(String name) {
+		return name.contains("stone");
+	}
+
+	private static BlockSetType blockSetTypeFor(String name) {
+		if (name.contains("polished_blackstone"))
+			return BlockSetType.POLISHED_BLACKSTONE;
+		if (name.contains("stone"))
+			return BlockSetType.STONE;
+		if (name.contains("spruce"))
+			return BlockSetType.SPRUCE;
+		if (name.contains("birch"))
+			return BlockSetType.BIRCH;
+		if (name.contains("acacia"))
+			return BlockSetType.ACACIA;
+		if (name.contains("cherry"))
+			return BlockSetType.CHERRY;
+		if (name.contains("jungle"))
+			return BlockSetType.JUNGLE;
+		if (name.contains("dark_oak"))
+			return BlockSetType.DARK_OAK;
+		if (name.contains("crimson"))
+			return BlockSetType.CRIMSON;
+		if (name.contains("warped"))
+			return BlockSetType.WARPED;
+		if (name.contains("mangrove"))
+			return BlockSetType.MANGROVE;
+		if (name.contains("bamboo"))
+			return BlockSetType.BAMBOO;
+		if (name.contains("pale_oak"))
+			return BlockSetType.PALE_OAK;
+		return BlockSetType.OAK;
+	}
+
+	private static WoodType woodTypeFor(String name) {
+		if (name.contains("spruce"))
+			return WoodType.SPRUCE;
+		if (name.contains("birch"))
+			return WoodType.BIRCH;
+		if (name.contains("acacia"))
+			return WoodType.ACACIA;
+		if (name.contains("cherry"))
+			return WoodType.CHERRY;
+		if (name.contains("jungle"))
+			return WoodType.JUNGLE;
+		if (name.contains("dark_oak"))
+			return WoodType.DARK_OAK;
+		if (name.contains("crimson"))
+			return WoodType.CRIMSON;
+		if (name.contains("warped"))
+			return WoodType.WARPED;
+		if (name.contains("mangrove"))
+			return WoodType.MANGROVE;
+		if (name.contains("bamboo"))
+			return WoodType.BAMBOO;
+		if (name.contains("pale_oak"))
+			return WoodType.PALE_OAK;
+		return WoodType.OAK;
+	}
+
 	private static BlockBehaviour.Properties reinforcedProps(String name, String category) {
-		Block vanilla = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("minecraft", name.substring("reinforced_".length())));
+		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id(name));
+		Block vanilla = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("minecraft", COUNTERPART_EXCEPTIONS.getOrDefault(name, name.substring("reinforced_".length()))));
 
 		if (vanilla == Blocks.AIR)
-			return isGlass(name, category) ? glassProps() : category.equals("pane") ? paneProps() : shapeProps(name);
+			return (isGlass(name, category) ? glassProps() : category.equals("pane") ? paneProps() : shapeProps(name)).setId(blockKey);
 
-		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id(name));
 		BlockBehaviour.Properties props = reinforcedCopy(vanilla).setId(blockKey);
 
 		if (isGlass(name, category))
@@ -1808,7 +1917,7 @@ public class SCContent {
 
 	private static Item registerConverterItem(String name, int durability, boolean reinforcing) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
-		Item.Properties props = new Item.Properties().setId(key);
+		Item.Properties props = new Item.Properties().stacksTo(1).setId(key);
 
 		if (durability > 0)
 			props.durability(durability);
@@ -1843,7 +1952,7 @@ public class SCContent {
 
 	/** The crystal quartz set is vanilla quartz in cyan, so each block copies the quartz block it is shaped after. */
 	private static BlockBehaviour.Properties crystalQuartzProps(Block quartzBlock) {
-		return alwaysDrop(BlockBehaviour.Properties.ofFullCopy(quartzBlock).mapColor(MapColor.COLOR_CYAN));
+		return BlockBehaviour.Properties.ofFullCopy(quartzBlock).mapColor(MapColor.COLOR_CYAN);
 	}
 
 	private static BlockBehaviour.Properties shapeProps(String name) {
@@ -1856,7 +1965,7 @@ public class SCContent {
 
 	/** 1:1 with upstream SCContent#prop(MapColor, float): the shared base for the standalone explosives. */
 	private static BlockBehaviour.Properties mineProp(MapColor color, float hardness) {
-		return alwaysDrop(BlockBehaviour.Properties.of().mapColor(color).strength(hardness, Float.MAX_VALUE));
+		return alwaysDrop(BlockBehaviour.Properties.of().mapColor(color).requiresCorrectToolForDrops().strength(hardness, Float.MAX_VALUE));
 	}
 
 	/** 1:1 with upstream SCContent#reinforcedCopy(Block). */

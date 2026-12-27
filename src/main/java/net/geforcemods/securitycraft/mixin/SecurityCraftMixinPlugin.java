@@ -23,6 +23,9 @@ public class SecurityCraftMixinPlugin implements IMixinConfigPlugin {
 		if (mixinClassName.contains("starhud"))
 			return FabricLoader.getInstance().isModLoaded("starhud");
 
+		if (mixinClassName.contains("BetterF3"))
+			return FabricLoader.getInstance().isModLoaded("betterf3");
+
 		return true;
 	}
 

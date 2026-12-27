@@ -100,6 +100,14 @@ public class ReinforcedCauldronBlock extends AbstractCauldronBlock implements IR
 	}
 
 	@Override
+	public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		if (level.getBlockEntity(pos) instanceof ReinforcedCauldronBlockEntity be && be.isAllowedToInteract(player))
+			return super.useItemOn(stack, state, level, pos, player, hand, hit);
+
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
+	}
+
+	@Override
 	public boolean isFull(BlockState state) {
 		return false;
 	}

@@ -133,9 +133,6 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 
 			Containers.dropContents(level, pos, getLensContainer());
 			getLensContainer().clearContent();
-
-			if (shouldDropModules())
-				dropAllModules();
 		}
 
 		super.preRemoveSideEffects(pos, state);
@@ -262,7 +259,7 @@ public class InventoryScannerBlockEntity extends DisguisableBlockEntity implemen
 
 	@Override
 	public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-		return index >= 10;
+		return net.geforcemods.securitycraft.util.BlockUtils.isAllowedToExtractFromProtectedObject(direction, this) && index >= 10;
 	}
 
 	@Override

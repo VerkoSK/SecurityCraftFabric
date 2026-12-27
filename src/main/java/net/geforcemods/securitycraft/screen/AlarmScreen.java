@@ -23,6 +23,7 @@ import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.SecurityCraft;
 import net.geforcemods.securitycraft.blockentities.AlarmBlockEntity;
 import net.geforcemods.securitycraft.misc.ModuleType;
+import net.geforcemods.securitycraft.misc.StillValid;
 import net.geforcemods.securitycraft.network.SyncAlarmSettingsPayload;
 import net.geforcemods.securitycraft.screen.components.ScrollPanel;
 import net.geforcemods.securitycraft.util.ClientUtils;
@@ -42,9 +43,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 
-public class AlarmScreen extends Screen {
+public class AlarmScreen extends Screen implements StillValid {
 	private static final Identifier GUI_TEXTURE = SCContent.id("textures/gui/container/alarm.png");
+	private static final Identifier PLAY_SOUND_SPRITE = SCContent.id("alarm/play_sound");
+	private static final Identifier PLAY_SOUND_HIGHLIGHTED_SPRITE = SCContent.id("alarm/play_sound_highlighted");
 	protected final AlarmBlockEntity be;
 	private final boolean hasSmartModule;
 	private final Component smartModuleTooltip;
@@ -162,6 +167,11 @@ public class AlarmScreen extends Screen {
 		return false;
 	}
 
+	@Override
+	public boolean stillValid(Player player) {
+		return Container.stillValidBlockEntity(be, player);
+	}
+
 	public class SoundScrollList extends ScrollPanel {
 		private static final int SLOT_HEIGHT = 12, TEXT_OFFSET = 11;
 		public final List<Identifier> allSoundEvents = minecraft.getSoundManager().getAvailableSounds().stream().sorted(Comparator.comparing(Identifier::toLanguageKey)).toList();
@@ -257,7 +267,7 @@ public class AlarmScreen extends Screen {
 				Component name = getSoundEventComponent(soundEvent);
 
 				extractor.text(font, name, left + TEXT_OFFSET, yStart, 0xFFC6C6C6, false);
-				extractor.blit(RenderPipelines.GUI_TEXTURED, GUI_TEXTURE, left, yStart - 1, i == slotIndex && mouseX >= left && mouseX < min && mouseY >= top && mouseY <= bottom ? 9.0F : 0.0F, 246.0F, 10, 10, 256, 256);
+				extractor.blitSprite(RenderPipelines.GUI_TEXTURED, i == slotIndex && mouseX >= left && mouseX < min && mouseY >= top && mouseY <= bottom ? PLAY_SOUND_HIGHLIGHTED_SPRITE : PLAY_SOUND_SPRITE, left, yStart - 1, 10, 10);
 			}
 		}
 

@@ -1,5 +1,7 @@
 package net.geforcemods.securitycraft.blocks.reinforced;
 
+import java.util.function.BiConsumer;
+
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blockentities.AllowlistOnlyBlockEntity;
 import net.geforcemods.securitycraft.blocks.OwnableBlock;
@@ -10,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.LeverBlock;
@@ -47,6 +50,12 @@ public class ReinforcedLeverBlock extends LeverBlock implements IReinforcedBlock
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		OwnershipUtils.clearModulesInCreative(level, pos, player);
 		return super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
+	protected void onExplosionHit(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+		if (!explosion.canTriggerBlocks())
+			super.onExplosionHit(state, level, pos, explosion, dropConsumer);
 	}
 
 	@Override

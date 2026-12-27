@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.SecurityCraftClient;
 import net.geforcemods.securitycraft.blockentities.RetinalScannerBlockEntity;
 import net.geforcemods.securitycraft.blocks.RetinalScannerBlock;
@@ -61,7 +62,7 @@ public class RetinalScannerRenderer implements BlockEntityRenderer<RetinalScanne
 			state.normalY = facing.getStepY();
 			state.normalZ = facing.getStepZ();
 
-			if (be.getPlayerProfile() != null)
+			if (ConfigHandler.retinalScannerFace && be.getPlayerProfile() != null)
 				state.renderType = playerSkinRenderCache.getOrDefault(be.getPlayerProfile()).renderType();
 			else
 				state.renderType = PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE;
