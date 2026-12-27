@@ -95,7 +95,7 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 
 		slotHoverChecker = new TextHoverChecker(topPos + 22, topPos + 39, leftPos + 78, leftPos + 95, SLOT_TOOLTIP);
 
-		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 197, 0, 234, 35));
+		stateSelector = addRenderableWidget(new StateSelector(menu, title, leftPos - 190, topPos + 7, 0, 197, 0, 173, -60));
 		stateSelector.init(width, height);
 	}
 
@@ -125,6 +125,9 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 	@Override
 	protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
 		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+
+		if (stateSelector != null)
+			stateSelector.renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
@@ -152,9 +155,15 @@ public class ProjectorScreen extends AbstractContainerScreen<ProjectorMenu> impl
 	}
 
 	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (stateSelector != null && stateSelector.mouseReleased(event))
+			return true;
+
+		return super.mouseReleased(event);
+	}
+
+	@Override
 	public void onClose() {
-		if (stateSelector != null)
-			stateSelector.onClose();
 		super.onClose();
 
 		if (stateSelector != null && stateSelector.getState() != null) {

@@ -533,6 +533,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 	@Override
 
 	public void onInitializeClient() {
+		net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry.register(context -> new net.geforcemods.securitycraft.screen.components.GuiBlockModelRenderer(context.vertexConsumers()));
 		net.geforcemods.securitycraft.items.properties.HitCheck.bootstrap();
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("block_linked"), net.geforcemods.securitycraft.items.properties.BlockLinked.TYPE);
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("sentry_linked"), net.geforcemods.securitycraft.items.properties.SentryLinked.TYPE);
