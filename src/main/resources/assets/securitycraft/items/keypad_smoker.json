@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "securitycraft:item/keypad_smoker"
+    "model": "securitycraft:block/keypad_smoker_open"
   }
 }
