@@ -99,3 +99,6 @@ accessible	field	net/minecraft/world/entity/animal/horse/AbstractHorse	inventory
 # while extracting its render state so the extracted BlockEntityRenderState carries the real BlockPos.
 accessible	field	net/minecraft/world/level/block/entity/BlockEntity	worldPosition	Lnet/minecraft/core/BlockPos;
 mutable	field	net/minecraft/world/level/block/entity/BlockEntity	worldPosition	Lnet/minecraft/core/BlockPos;
+
+# The disguise preview submits block entities itself and needs the level's camera state, which NeoForge opens up too.
+accessible	field	net/minecraft/client/renderer/LevelRenderer	levelRenderState	Lnet/minecraft/client/renderer/state/LevelRenderState;
