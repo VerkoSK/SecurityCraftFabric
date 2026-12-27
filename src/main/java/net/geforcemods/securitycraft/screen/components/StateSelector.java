@@ -128,17 +128,11 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-		// No-op: StateSelector is an embedded component of a container screen; the parent screen renders the background.
-	}
-
-	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
 		BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
 		PoseStack pose = guiGraphics.pose();
 
 		DEFAULT_ROTATION.mul(dragRotation, rotation);
-		guiGraphics.blit(TEXTURE, xStart, yStart, 0, 0, 193, 150);
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 		previousPageButton.render(guiGraphics, mouseX, mouseY, partialTick);
 		nextPageButton.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -165,6 +159,11 @@ public class StateSelector extends Screen implements GuiEventListener, Narratabl
 		}
 
 		guiGraphics.drawString(font, page + "/" + amountOfPages, xStart + 100, yStart + 130, 0x404040, false);
+	}
+
+	@Override
+	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+		guiGraphics.blit(TEXTURE, xStart, yStart, 0, 0, 193, 150);
 	}
 
 	public void updateButtons(boolean updateInfo, boolean slotChanged) {
