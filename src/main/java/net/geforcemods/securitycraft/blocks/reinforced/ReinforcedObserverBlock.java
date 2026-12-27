@@ -3,8 +3,9 @@ package net.geforcemods.securitycraft.blocks.reinforced;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.IReinforcedBlock;
 import net.geforcemods.securitycraft.blockentities.ReinforcedObserverBlockEntity;
-import net.geforcemods.securitycraft.blocks.OwnableBlock;
+import net.geforcemods.securitycraft.blocks.DisguisableBlock;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
+import net.geforcemods.securitycraft.api.IRedstoneConnector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -12,50 +13,48 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.ObserverBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/**
- * The reinforced counterpart of vanilla's observer. Rotation/mirroring, redstone signal output, the
- * facing-side placement and the placement/removal power desync fix are all inherited unchanged from
- * {@link ObserverBlock} - upstream duplicates that logic verbatim (it has to, since it hangs off
- * {@code DisguisableBlock} rather than {@code ObserverBlock}), but re-adding it here on top of the real
- * vanilla superclass would just schedule/reset the same tick twice. {@link #tick} is the one genuinely
- * different piece: it gates the pulse on {@link IOwnable#getOwner()} being validated, same as upstream.
- *
- * <p>Dropped versus upstream: extending {@code DisguisableBlock} for its {@code WATERLOGGED} property and
- * disguise appearance hooks - neither is ported (no {@code IDisguisable} equivalent for this block; disguise
- * support elsewhere in this port is limited to a block entity's render data, which the observer has no need
- * for since it carries no modules - see {@link ReinforcedObserverBlockEntity}).
- */
-public class ReinforcedObserverBlock extends ObserverBlock implements IReinforcedBlock, EntityBlock {
-	private final float destroyTimeForOwner;
+/** The reinforced counterpart of vanilla's observer. It can be disguised and waterlogged, and only pulses once it has a validated owner. */
+public class ReinforcedObserverBlock extends DisguisableBlock implements IReinforcedBlock, IRedstoneConnector {
+	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+	public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
 	public ReinforcedObserverBlock(BlockBehaviour.Properties properties) {
-		super(OwnableBlock.withReinforcedDestroyTime(properties));
-		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
+		super(properties);
+		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(POWERED, false).setValue(WATERLOGGED, false));
 	}
 
 	@Override
-	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(FACING, POWERED, WATERLOGGED);
 	}
 
 	@Override
-	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		super.setPlacedBy(level, pos, state, placer, stack);
-		OwnershipUtils.setPlacedBy(level, pos, placer);
+	public BlockState rotate(BlockState state, Rotation rot) {
+		return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
 	}
 
-	//only pulse for an owner that has been validated, same restriction upstream applies
+	@Override
+	public BlockState mirror(BlockState state, Mirror mirror) {
+		return state.rotate(mirror.getRotation(state.getValue(FACING)));
+	}
+
 	@Override
 	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (state.getValue(POWERED))
@@ -73,18 +72,71 @@ public class ReinforcedObserverBlock extends ObserverBlock implements IReinforce
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		level.removeBlockEntity(pos); //vanilla's ObserverBlock has no block entity to clean up, ours does
+	public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
+		if (!level.isClientSide() && state.getValue(FACING) == facing && !state.getValue(POWERED) && !tickAccess.getBlockTicks().hasScheduledTick(currentPos, this))
+			tickAccess.scheduleTick(currentPos, this, 2);
 
-		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+		return super.updateShape(state, level, tickAccess, currentPos, facing, facingPos, facingState, random);
 	}
 
-	//upstream also overrides Forge's canConnectRedstone; vanilla has no such hook, redstone connection is decided
-	//by isSignalSource and getSignal, which are inherited from ObserverBlock unchanged
+	protected void updateNeighborsInFront(Level level, BlockPos pos, BlockState state) {
+		Direction direction = state.getValue(FACING);
+		BlockPos relativePos = pos.relative(direction.getOpposite());
+		net.minecraft.world.level.redstone.Orientation orientation = net.minecraft.world.level.redstone.ExperimentalRedstoneUtils.initialOrientation(level, direction.getOpposite(), null);
+
+		level.neighborChanged(relativePos, this, orientation);
+		level.updateNeighborsAtExceptFromFacing(relativePos, this, direction, orientation);
+	}
+
+	@Override
+	public boolean isSignalSource(BlockState state) {
+		return true;
+	}
+
+	@Override
+	public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
+		return state.getSignal(level, pos, side);
+	}
+
+	@Override
+	public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
+		return state.getValue(POWERED) && state.getValue(FACING) == side ? 15 : 0;
+	}
+
+	@Override
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+		if (!level.isClientSide() && !state.is(oldState.getBlock()) && state.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+			BlockState newState = state.setValue(POWERED, false);
+
+			level.setBlock(pos, newState, 18);
+			updateNeighborsInFront(level, pos, newState);
+		}
+	}
+
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		if (state.getValue(POWERED) && level.getBlockTicks().hasScheduledTick(pos, this))
+			updateNeighborsInFront(level, pos, state.setValue(POWERED, false));
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+		return defaultBlockState().setValue(FACING, ctx.getNearestLookingDirection().getOpposite().getOpposite());
+	}
+
+	@Override
+	public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
+		return side == state.getValue(DirectionalBlock.FACING);
+	}
 
 	@Override
 	public Block getVanillaBlock() {
 		return Blocks.OBSERVER;
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+		OwnershipUtils.setPlacedBy(level, pos, placer);
 	}
 
 	@Override

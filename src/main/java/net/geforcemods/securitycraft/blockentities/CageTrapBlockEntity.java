@@ -127,7 +127,6 @@ public class CageTrapBlockEntity extends DisguisableBlockEntity implements ITick
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		disassembleIronBars();
-		dropAllModules();
 		super.preRemoveSideEffects(pos, state);
 	}
 

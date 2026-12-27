@@ -40,15 +40,14 @@ import net.minecraft.world.phys.BlockHitResult;
  * redstone. A Codebreaker can hack it directly; a Keycard Holder tries every card inside it. Like every reinforced
  * block it can only be mined by whoever placed it.
  */
-public class KeycardReaderBlock extends Block implements EntityBlock, net.geforcemods.securitycraft.api.IDoorActivator {
+public class KeycardReaderBlock extends DisguisableBlock implements net.geforcemods.securitycraft.api.IDoorActivator {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
+	public static final EnumProperty<Direction> ROTATION = EnumProperty.create("rotation", Direction.class, Direction.Plane.HORIZONTAL);
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-	private final float destroyTimeForOwner;
 
 	public KeycardReaderBlock(BlockBehaviour.Properties properties) {
-		super(OwnableBlock.withReinforcedDestroyTime(properties));
-		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
-		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false));
+		super(properties);
+		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ROTATION, Direction.NORTH).setValue(POWERED, false).setValue(WATERLOGGED, false));
 	}
 
 	/** Bare-handed (or holding an item this block doesn't special-case): owner/allowed opens the programming screen. */
@@ -82,47 +81,38 @@ public class KeycardReaderBlock extends Block implements EntityBlock, net.geforc
 
 	@Override
 	public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		if (!(level.getBlockEntity(pos) instanceof KeycardReaderBlockEntity be))
-			return InteractionResult.TRY_WITH_EMPTY_HAND;
-
-		if (level.isClientSide())
-			return InteractionResult.SUCCESS;
-
-		if (be.isDisabled()) {
-			player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
-			return InteractionResult.SUCCESS;
-		}
-
-		if (be.isDenied(player)) {
-			if (be.sendsDenylistMessage())
-				PlayerUtils.sendMessageToPlayer(player, Utils.localize(getDescriptionId()), Utils.localize("messages.securitycraft:module.onDenylist"), ChatFormatting.RED);
-
-			return InteractionResult.SUCCESS;
-		}
-
-		Item item = stack.getItem();
-		boolean isCodebreaker = item == SCContent.CODEBREAKER;
-		boolean isHolder = item == SCContent.KEYCARD_HOLDER;
-
-		if (!isHolder && !isCodebreaker && (!(item instanceof KeycardItem) || !KeycardItem.isLinked(stack))) {
-			//no usable item in hand: owner opens the programming screen, everyone else is told to bring a keycard
+		return useItemOn(stack, state, level, pos, player, hand, be -> {
+			//only allow the owner and players on the allowlist to open the gui
 			if (be.isOwnedBy(player) || be.isAllowed(player)) {
 				if (player instanceof ServerPlayer)
 					player.openMenu(be);
 			}
+		});
+	}
 
-			return InteractionResult.SUCCESS;
+	@SuppressWarnings("unchecked")
+	public static <BE extends KeycardReaderBlockEntity> InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, java.util.function.Consumer<BE> noKeycardRightclick) {
+		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof KeycardReaderBlockEntity rawBe) {
+			BE be = (BE) rawBe;
+
+			if (be.isDisabled())
+				player.displayClientMessage(Utils.localize("gui.securitycraft:scManual.disabled"), true);
+			else if (be.isDenied(player)) {
+				if (be.sendsDenylistMessage())
+					PlayerUtils.sendMessageToPlayer(player, Component.translatable(state.getBlock().getDescriptionId()), Utils.localize("messages.securitycraft:module.onDenylist"), ChatFormatting.RED);
+			}
+			else {
+				Item item = stack.getItem();
+				boolean isCodebreaker = item == SCContent.CODEBREAKER;
+				boolean isKeycardHolder = item == SCContent.KEYCARD_HOLDER;
+
+				//either no keycard, or an unlinked keycard, or an admin tool
+				if (!isKeycardHolder && (!(item instanceof KeycardItem) || !KeycardItem.isLinked(stack)) && !isCodebreaker)
+					noKeycardRightclick.accept(be);
+				else if (item != SCContent.LIMITED_USE_KEYCARD)
+					return be.onRightClickWithActionItem(stack, hand, player, isCodebreaker, isKeycardHolder);
+			}
 		}
-
-		if (isCodebreaker) {
-			be.handleCodebreaking(player, hand);
-			return InteractionResult.SUCCESS;
-		}
-
-		MutableComponent feedback = isHolder ? be.insertHolder(stack, player) : be.insertCard(stack, player);
-
-		if (feedback != null)
-			PlayerUtils.sendMessageToPlayer(player, Component.translatable(getDescriptionId()), feedback, ChatFormatting.RED);
 
 		return InteractionResult.SUCCESS;
 	}
@@ -135,6 +125,27 @@ public class KeycardReaderBlock extends Block implements EntityBlock, net.geforc
 		}
 
 		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+	}
+
+	@Override
+	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource rand) {
+		if (state.getValue(POWERED)) {
+			double x = pos.getX() + 0.5F + (rand.nextFloat() - 0.5F) * 0.2D;
+			double y = pos.getY() + 0.7F + (rand.nextFloat() - 0.5F) * 0.2D;
+			double z = pos.getZ() + 0.5F + (rand.nextFloat() - 0.5F) * 0.2D;
+			double magicNumber1 = 0.2199999988079071D;
+			double magicNumber2 = 0.27000001072883606D;
+			float r = 0.6F + 0.4F;
+			float g = Math.max(0.0F, 0.7F - 0.5F);
+			float b = Math.max(0.0F, 0.6F - 0.7F);
+			int color = net.minecraft.util.ARGB.colorFromFloat(1.0F, r, g, b);
+
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(color, 1), x - magicNumber2, y + magicNumber1, z, 0.0D, 0.0D, 0.0D);
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(color, 1), x + magicNumber2, y + magicNumber1, z, 0.0D, 0.0D, 0.0D);
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(color, 1), x, y + magicNumber1, z - magicNumber2, 0.0D, 0.0D, 0.0D);
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(color, 1), x, y + magicNumber1, z + magicNumber2, 0.0D, 0.0D, 0.0D);
+			level.addParticle(new net.minecraft.core.particles.DustParticleOptions(color, 1), x, y, z, 0.0D, 0.0D, 0.0D);
+		}
 	}
 
 	@Override
@@ -154,12 +165,23 @@ public class KeycardReaderBlock extends Block implements EntityBlock, net.geforc
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		return defaultBlockState().setValue(FACING, ctx.getNearestLookingDirection().getOpposite()).setValue(POWERED, false);
+		Direction facing = ctx.getNearestLookingDirection().getOpposite();
+		BlockState state = super.getStateForPlacement(ctx).setValue(FACING, facing);
+
+		if (facing == Direction.UP || facing == Direction.DOWN)
+			return state.setValue(ROTATION, ctx.getHorizontalDirection().getOpposite());
+		else
+			return state.setValue(ROTATION, facing);
 	}
 
 	@Override
-	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
+	public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rot) {
+		return state.setValue(FACING, rot.rotate(state.getValue(FACING))).setValue(ROTATION, rot.rotate(state.getValue(ROTATION)));
+	}
+
+	@Override
+	public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+		return state.rotate(mirror.getRotation(state.getValue(FACING)));
 	}
 
 	@Override
@@ -170,7 +192,7 @@ public class KeycardReaderBlock extends Block implements EntityBlock, net.geforc
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(FACING, POWERED);
+		builder.add(FACING, ROTATION, POWERED, WATERLOGGED);
 	}
 
 	@Override

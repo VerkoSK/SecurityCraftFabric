@@ -1,7 +1,9 @@
 package net.geforcemods.securitycraft.inventory;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.ILinkedAction;
 import net.geforcemods.securitycraft.api.IModuleInventory;
+import net.geforcemods.securitycraft.api.LinkableBlockEntity;
 import net.geforcemods.securitycraft.items.ModuleItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -99,6 +101,8 @@ public class CustomizeBlockMenu extends AbstractContainerMenu {
 				return ItemStack.EMPTY;
 		}
 
+		slot.onQuickCraft(slotStack, copy);
+
 		if (slotStack.isEmpty())
 			slot.set(ItemStack.EMPTY);
 		else
@@ -152,6 +156,10 @@ public class CustomizeBlockMenu extends AbstractContainerMenu {
 		public void onQuickCraft(ItemStack newStack, ItemStack oldStack) {
 			if (!oldStack.isEmpty() && oldStack.getItem() instanceof ModuleItem module) {
 				moduleInv.onModuleRemoved(oldStack, module.getModuleType(), false);
+
+				if (moduleInv instanceof LinkableBlockEntity lbe)
+					lbe.propagate(new ILinkedAction.ModuleRemoved(module.getModuleType(), false), lbe);
+
 				broadcastChanges();
 			}
 		}

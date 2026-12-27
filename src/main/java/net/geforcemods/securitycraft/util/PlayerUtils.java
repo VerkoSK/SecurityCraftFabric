@@ -89,6 +89,23 @@ public class PlayerUtils {
 		return Component.literal(owner.getName());
 	}
 
+	/** The owner named by the player head worn by the player, or the player themselves if the head names nobody. */
+	public static Owner getSkullOwner(Player player) {
+		ItemStack stack = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+
+		if (stack.getItem() == net.minecraft.world.item.Items.PLAYER_HEAD) {
+			net.minecraft.world.item.component.ResolvableProfile profile = stack.get(net.minecraft.core.component.DataComponents.PROFILE);
+
+			if (profile != null) {
+				java.util.UUID profileUUID = profile.partialProfile().id();
+
+				return new Owner(profile.name().orElse("ownerName"), profileUUID != null ? profileUUID.toString() : "ownerUUID");
+			}
+		}
+
+		return new Owner(player);
+	}
+
 	public static ItemStack getItemStackFromAnyHand(Player player, Item item) {
 		if (player.getMainHandItem().is(item))
 			return player.getMainHandItem();
@@ -97,28 +114,6 @@ public class PlayerUtils {
 			return player.getOffhandItem();
 
 		return ItemStack.EMPTY;
-	}
-
-	/**
-	 * Resolves a player name to a UUID even when that player is offline, by falling back to the server's
-	 * {@link net.minecraft.server.players.GameProfileCache} (the same lookup vanilla commands like {@code /whitelist
-	 * add} use). Online players are checked first to avoid an unnecessary cache/Mojang lookup.
-	 *
-	 * @param name The player name to resolve
-	 * @return The player's UUID as a string, or empty if the name doesn't belong to a real account
-	 */
-	public static java.util.Optional<String> resolveUUID(String name) {
-		ServerPlayer online = getPlayerFromName(name);
-
-		if (online != null)
-			return java.util.Optional.of(online.getUUID().toString());
-
-		net.minecraft.server.MinecraftServer server = SecurityCraft.SERVER;
-
-		if (server == null)
-			return java.util.Optional.empty();
-
-		return server.services().nameToIdCache().get(name).map(nameAndId -> nameAndId.id().toString());
 	}
 
 	public static boolean isPlayerMountedOnCamera(net.minecraft.world.entity.LivingEntity entity) {

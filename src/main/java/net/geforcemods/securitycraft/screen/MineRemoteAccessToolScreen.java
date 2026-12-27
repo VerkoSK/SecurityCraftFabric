@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.Block;
 /** The mine remote access tool's screen. 1:1 with the upstream class of the same name. */
 public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 	private static final ResourceLocation TEXTURE = SCContent.id("textures/gui/container/mrat.png");
-	private static final ResourceLocation INFO_BOOK_ICONS = SCContent.id("textures/gui/info_book_icons.png"); //for the explosion icon
+	private static final ResourceLocation EXPLOSIVE_SPRITE = SCContent.id("sc_manual/explosive_highlighted");
 	private static final int DEFUSE = 0, ACTIVATE = 1, DETONATE = 2, UNBIND = 3;
 	private ItemStack mrat;
 	private Button[][] guiButtons = new Button[6][4]; //6 mines, 4 actions (defuse, prime, detonate, unbind)
@@ -80,7 +80,7 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 						guiButtons[i][j] = new PictureButton(btnX, btnY, 20, 20, new ItemStack(Items.FLINT_AND_STEEL), b -> buttonClicked(mine, action));
 						break;
 					case DETONATE:
-						guiButtons[i][j] = new PictureButton(btnX, btnY, 20, 20, INFO_BOOK_ICONS, 54, 1, 0, 1, 18, 18, 256, 256, b -> buttonClicked(mine, action));
+						guiButtons[i][j] = new PictureButton(btnX, btnY, 20, 20, EXPLOSIVE_SPRITE, 0, 1, 18, 18, b -> buttonClicked(mine, action));
 						break;
 					case UNBIND:
 						//upstream uses Button's protected constructor (widened by a Forge AT); the vanilla builder is the Fabric-side equivalent
@@ -95,17 +95,18 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 			}
 
 			Level level = minecraft.level;
-			BlockPos minePos = getMineCoordinates(i);
+			GlobalPos globalPos = getMineCoordinates(i);
+			BlockPos minePos = globalPos == null ? null : globalPos.pos();
 			boolean foundMine = false;
 
-			if (minePos != null) {
+			if (globalPos != null) {
 				guiButtons[i][UNBIND].active = true;
 				//Upstream passes the BlockPos straight in, which only reads well because NeoForge keeps the mapped class
 				//name; in a remapped Fabric jar BlockPos#toString prints "class_2338{x=..}", so format it like the
 				//tool's chat messages do instead.
 				lines[i] = Utils.localize("gui.securitycraft:mrat.mineLocations", Utils.getFormattedCoordinates(minePos));
 
-				if (level.isLoaded(minePos)) {
+				if (globalPos.dimension().equals(level.dimension()) && level.isLoaded(minePos)) {
 					Block block = level.getBlockState(minePos).getBlock();
 
 					if (block instanceof IExplosive explosive && (!(level.getBlockEntity(minePos) instanceof IOwnable ownable) || ownable.isOwnedBy(minecraft.player))) {
@@ -164,9 +165,11 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 	}
 
 	private void buttonClicked(int mine, int action) {
-		BlockPos pos = getMineCoordinates(mine);
+		GlobalPos globalPos = getMineCoordinates(mine);
 
-		if (pos != null) {
+		if (globalPos != null) {
+			BlockPos pos = globalPos.pos();
+
 			switch (action) {
 				case DEFUSE:
 					((IExplosive) Minecraft.getInstance().player.level().getBlockState(pos).getBlock()).defuseMine(Minecraft.getInstance().player.level(), pos);
@@ -184,7 +187,7 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 					break;
 				case DETONATE:
 					ClientPlayNetworking.send(new RemoteControlMinePayload(pos, Action.DETONATE));
-					removeMineFromToolAndUpdate(mrat, pos);
+					removeMineFromToolAndUpdate(mrat, globalPos);
 
 					for (int i = 0; i < 4; i++) {
 						guiButtons[mine][i].active = false;
@@ -192,7 +195,7 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 
 					break;
 				case UNBIND:
-					removeMineFromToolAndUpdate(mrat, pos);
+					removeMineFromToolAndUpdate(mrat, globalPos);
 
 					for (int i = 0; i < 4; i++) {
 						guiButtons[mine][i].active = false;
@@ -208,7 +211,7 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 	/**
 	 * @param mine 0 based
 	 */
-	private BlockPos getMineCoordinates(int mine) {
+	private GlobalPos getMineCoordinates(int mine) {
 		if (mrat.getItem() == SCContent.MINE_REMOTE_ACCESS_TOOL) {
 			GlobalPositions positions = mrat.get(SCContent.BOUND_MINES);
 
@@ -216,19 +219,17 @@ public class MineRemoteAccessToolScreen extends Screen implements StillValid {
 				GlobalPos globalPos = positions.positions().get(mine);
 
 				if (globalPos != null)
-					return globalPos.pos();
+					return globalPos;
 			}
 		}
 
 		return null;
 	}
 
-	private void removeMineFromToolAndUpdate(ItemStack stack, BlockPos pos) {
+	private void removeMineFromToolAndUpdate(ItemStack stack, GlobalPos globalPos) {
 		GlobalPositions positions = stack.get(SCContent.BOUND_MINES);
 
 		if (positions != null) {
-			GlobalPos globalPos = new GlobalPos(minecraft.level.dimension(), pos);
-
 			if (positions.remove(SCContent.BOUND_MINES, stack, globalPos))
 				ClientPlayNetworking.send(new RemoveMineFromMRATPayload(globalPos));
 		}

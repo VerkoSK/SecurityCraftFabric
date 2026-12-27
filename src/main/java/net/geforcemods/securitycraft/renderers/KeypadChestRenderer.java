@@ -4,18 +4,23 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.SecurityCraftClient;
+import net.geforcemods.securitycraft.blockentities.KeypadChestBlockEntity;
+import net.geforcemods.securitycraft.misc.ModuleType;
 import net.minecraft.client.model.ChestModel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Renders the keypad chest with its own "active"/"inactive" artwork. This Minecraft version's chest pipeline uses
@@ -36,7 +41,28 @@ public class KeypadChestRenderer extends ChestRenderer<net.geforcemods.securityc
 	}
 
 	@Override
+	public ChestRenderState createRenderState() {
+		return new KeypadChestRenderState();
+	}
+
+	@Override
+	public void extractRenderState(KeypadChestBlockEntity be, ChestRenderState state, float partialTick, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay crumblingOverlay) {
+		super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
+
+		if (state instanceof KeypadChestRenderState keypadState) {
+			keypadState.disguiseRenderState = SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.tryExtractFromDelegate(be, partialTick, cameraPos, crumblingOverlay);
+			keypadState.isDisguised = be.isModuleEnabled(ModuleType.DISGUISE);
+		}
+	}
+
+	@Override
 	public void submit(ChestRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState cameraRenderState) {
+		if (state instanceof KeypadChestRenderState keypadState) {
+			SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.trySubmitDelegate(keypadState.disguiseRenderState, pose, collector, cameraRenderState);
+
+			if (keypadState.isDisguised)
+				return;
+		}
 		pose.pushPose();
 		pose.translate(0.5F, 0.5F, 0.5F);
 		pose.mulPose(Axis.YP.rotationDegrees(-state.angle));
@@ -67,5 +93,10 @@ public class KeypadChestRenderer extends ChestRenderer<net.geforcemods.securityc
 
 	private static Material chestMaterial(String name) {
 		return new Material(Sheets.CHEST_SHEET, SCContent.id("entity/chest/" + name));
+	}
+
+	private static class KeypadChestRenderState extends ChestRenderState {
+		BlockEntityRenderState disguiseRenderState;
+		boolean isDisguised;
 	}
 }

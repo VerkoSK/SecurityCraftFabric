@@ -2,6 +2,8 @@ package net.geforcemods.securitycraft.items;
 
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.geforcemods.securitycraft.SCContent;
+import net.geforcemods.securitycraft.api.IDisguisable;
+import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.api.PasscodeProtected;
 import net.geforcemods.securitycraft.network.NetworkHandler;
 import net.geforcemods.securitycraft.util.PlayerUtils;
@@ -30,7 +32,7 @@ public class UniversalKeyChangerItem extends Item {
 		UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
 			ItemStack stack = player.getItemInHand(hand);
 
-			if (!(stack.getItem() instanceof UniversalKeyChangerItem))
+			if (player.isSpectator() || !(stack.getItem() instanceof UniversalKeyChangerItem))
 				return InteractionResult.PASS;
 
 			BlockPos pos = hitResult.getBlockPos();
@@ -48,13 +50,18 @@ public class UniversalKeyChangerItem extends Item {
 			if (!(player instanceof ServerPlayer serverPlayer))
 				return InteractionResult.SUCCESS;
 
-			if (passcode.getOwner().isOwner(serverPlayer) || serverPlayer.isCreative()) {
-				NetworkHandler.openKeypadScreen(serverPlayer, pos, true, passcode.getOwner().getName());
+			if ((passcode instanceof IOwnable ownable ? ownable.isOwnedBy(serverPlayer) : passcode.getOwner().isOwner(serverPlayer)) || serverPlayer.isCreative()) {
+				NetworkHandler.openKeyChangerScreen(serverPlayer, pos);
 				return InteractionResult.SUCCESS;
 			}
 
-			PlayerUtils.sendMessageToPlayer(serverPlayer, Utils.localize(SCContent.UNIVERSAL_KEY_CHANGER.getDescriptionId()), Utils.localize("messages.securitycraft:notOwned", passcode.getOwner().getName()), ChatFormatting.RED);
-			return InteractionResult.FAIL;
+			//telling the player that the block is not theirs would give a disguised block away
+			if (IDisguisable.getShownState(level.getBlockEntity(pos)).filter(shownState -> !(shownState.getBlock() instanceof IDisguisable)).isEmpty()) {
+				PlayerUtils.sendMessageToPlayer(serverPlayer, Utils.localize(SCContent.UNIVERSAL_KEY_CHANGER.getDescriptionId()), Utils.localize("messages.securitycraft:notOwned", PlayerUtils.getOwnerComponent(passcode.getOwner())), ChatFormatting.RED);
+				return InteractionResult.FAIL;
+			}
+
+			return InteractionResult.PASS;
 		});
 	}
 }

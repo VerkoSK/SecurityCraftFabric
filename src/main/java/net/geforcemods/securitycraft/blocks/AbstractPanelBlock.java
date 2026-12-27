@@ -104,6 +104,9 @@ public abstract class AbstractPanelBlock extends OwnableBlock implements SimpleW
 
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		if (!net.geforcemods.securitycraft.ConfigHandler.SERVER.vanillaToolBlockBreaking.get() && level.getBlockEntity(pos) instanceof net.geforcemods.securitycraft.api.IModuleInventory inv)
+			inv.dropAllModules();
+
 		if (state.getValue(POWERED)) {
 			level.updateNeighborsAt(pos, this);
 			level.updateNeighborsAt(pos.relative(getConnectedDirection(state).getOpposite()), this);

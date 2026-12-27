@@ -3,10 +3,9 @@ package net.geforcemods.securitycraft.util;
 import java.util.function.BiPredicate;
 
 import net.geforcemods.securitycraft.ConfigHandler;
-import net.geforcemods.securitycraft.api.IModuleInventory;
+import net.geforcemods.securitycraft.api.IExtractionBlock;
 import net.geforcemods.securitycraft.api.IOwnable;
-import net.geforcemods.securitycraft.blockentities.IMSBlockEntity;
-import net.geforcemods.securitycraft.blockentities.ReinforcedHopperBlockEntity;
+import net.geforcemods.securitycraft.api.SecurityCraftAPI;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -93,18 +92,12 @@ public class BlockUtils {
 	public static boolean isAllowedToExtractFromProtectedObject(Direction side, IOwnable ownable, Level level, BlockPos pos) {
 		if (side != null && level != null) {
 			BlockPos offsetPos = pos.relative(side);
-			BlockEntity offsetBe = level.getBlockEntity(offsetPos);
+			BlockState offsetState = level.getBlockState(offsetPos);
 
-			if (offsetBe instanceof ReinforcedHopperBlockEntity hopperBe) {
-				if (!hopperBe.getOwner().isValidated())
-					return false;
-				else if (!ownable.getOwner().owns(hopperBe))
-					return ownable instanceof IModuleInventory inv && inv.isAllowed(hopperBe.getOwner().getName());
-				else
-					return true;
+			for (IExtractionBlock extractionBlock : SecurityCraftAPI.getRegisteredExtractionBlocks()) {
+				if (offsetState.getBlock() == extractionBlock.getBlock())
+					return extractionBlock.canExtract(ownable, level, offsetPos, offsetState);
 			}
-			else if (offsetBe instanceof IMSBlockEntity imsBe)
-				return ownable.getOwner().owns(imsBe);
 		}
 
 		return false;

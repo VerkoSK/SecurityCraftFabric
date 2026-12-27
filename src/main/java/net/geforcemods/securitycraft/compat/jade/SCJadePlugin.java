@@ -42,8 +42,10 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
+import snownee.jade.api.JadeIds;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
+import snownee.jade.api.theme.IThemeHelper;
 
 /**
  * Shows a block's owner — and its installed modules and custom name — in Jade's tooltip, the way the original
@@ -146,6 +148,10 @@ public final class SCJadePlugin implements IWailaPlugin, IBlockComponentProvider
 
 		BlockEntity be = accessor.getBlockEntity();
 		Block block = accessor.getBlock();
+
+		//the title has to name what the block is shown as
+		if (block instanceof IOverlayDisplay overlayDisplay)
+			tooltip.replace(JadeIds.CORE_OBJECT_NAME, IThemeHelper.get().title(Component.translatable(overlayDisplay.getDisplayStack(accessor.getLevel(), accessor.getBlockState(), accessor.getPosition()).getItem().getDescriptionId())));
 
 		if (be == null)
 			return;

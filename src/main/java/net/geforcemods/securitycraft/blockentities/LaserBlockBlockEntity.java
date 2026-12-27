@@ -274,7 +274,6 @@ public class LaserBlockBlockEntity extends LinkableBlockEntity implements Extend
 		if (level != null) {
 			Containers.dropContents(level, pos, lenses);
 			lenses.clearContent();
-			LinkableBlockEntity.unlinkFromAllLinked(this);
 		}
 
 		super.preRemoveSideEffects(pos, state);
