@@ -7,7 +7,7 @@ Everything is measured against the original mod's own branch for the same Minecr
 (`Geforce132/SecurityCraft`), so "done" always means *behaves like the original*, not *behaves
 plausibly*.
 
-The latest release is **V0.7.3**. V0.8 also brings the mod to Minecraft 26.4 and 26.4.1.
+The latest release is **V0.8**.
 
 ---
 
@@ -41,15 +41,12 @@ with its update notification.
 rotation, zooming, redstone module, and player view mounting), the Secure Trading Station, Projector,
 Block Change Detector, Username Logger, Motion Activated Light, Panic Button, and Alarm.
 
----
-
-## In development
-
 **V0.8** — defence: the Sentry and Sentry Remote Access Tool (with targeting modes, disguise, and
 three sentry modes), the Taser and Powered Taser (plus the bullet entity), the Trophy System,
 Protecto, Floor Trap, Cage Trap (with Horizontal Reinforced Iron Bars), Rift Stabilizer, and the
 Inventory Scanner + scanner field (with prohibited-item list, confiscation storage, redstone output,
-and JEI drag-and-drop).
+and JEI drag-and-drop). It also brought the mod to Minecraft 26.4 and 26.4.1, and compared the whole
+port with the original on every supported version, correcting what differed.
 
 ---
 
@@ -91,14 +88,3 @@ Features this port has that upstream SecurityCraft does not.
   set/check passcode screens, opening it requires the code same as everyone else including the
   owner, and only the owner (and their team) can break it - enforced globally regardless of the
   block's mod of origin. Right-click your own lock again with a Key Panel to remove it.
-
----
-
-## Known gaps that are not new content
-
-These are places where the port already has the content but not all of the original's behaviour.
-They get folded into whichever release touches the same area.
-
-- **Lens colouring on 1.20.6** — the recipe does not apply the dye there.
-- **Module automation** — the original lets hoppers insert modules through a Forge capability. Fabric's
-  equivalent is the Transfer API; nothing in the port exposes one yet.
