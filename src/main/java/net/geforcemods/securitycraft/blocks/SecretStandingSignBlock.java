@@ -1,5 +1,6 @@
 package net.geforcemods.securitycraft.blocks;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.api.IModuleInventory;
 import net.geforcemods.securitycraft.blockentities.SecretSignBlockEntity;
 import net.geforcemods.securitycraft.util.OwnershipUtils;
@@ -18,12 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * Ported from upstream's {@code SecretStandingSignBlock}. {@code canHarvestBlock} (Forge-only, only served
- * the un-ported {@code alwaysDrop} config check) is dropped, matching the idiom already used across this
- * port's reinforced blocks (see {@code ReinforcedHopperBlock}). Ownership is wired in by hand via
- * {@link OwnershipUtils} since this must extend vanilla's {@link StandingSignBlock}.
- */
 public class SecretStandingSignBlock extends StandingSignBlock {
 	private final float destroyTimeForOwner;
 
@@ -53,9 +48,7 @@ public class SecretStandingSignBlock extends StandingSignBlock {
 
 	@Override
 	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		//upstream also gates this on !ConfigHandler.SERVER.vanillaToolBlockBreaking.get(), an un-ported config
-		//option; dropped here to match the shouldDropModules-only idiom already used by KeypadChestBlock
-		if (level.getBlockEntity(pos) instanceof IModuleInventory inv && inv.shouldDropModules())
+		if (!ConfigHandler.vanillaToolBlockBreaking && level.getBlockEntity(pos) instanceof IModuleInventory inv && inv.shouldDropModules())
 			inv.dropAllModules();
 
 		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
@@ -72,10 +65,5 @@ public class SecretStandingSignBlock extends StandingSignBlock {
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
 		return new SecretSignBlockEntity(pos, state);
-	}
-
-	@Override
-	public net.minecraft.network.chat.MutableComponent getName() {
-		return net.minecraft.network.chat.Component.translatable(getDescriptionId().replace("_standing", ""));
 	}
 }

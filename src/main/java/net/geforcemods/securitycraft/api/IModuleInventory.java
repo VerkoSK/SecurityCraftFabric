@@ -17,6 +17,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
@@ -25,10 +28,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 /**
  * Let your object implement this to be able to add modules to it.
  *
- * <p>The upstream mod additionally extends NeoForge's {@code IItemHandlerModifiable} so modules can be
- * inserted by hoppers; Fabric has no such capability interface, so it is dropped (the slot methods are
- * kept for internal use / a future Transfer-API wrapper). Automation of the module inventory is the only
- * behaviour lost by this adaptation.
+ * <p>The upstream mod additionally extends NeoForge's {@code IItemHandlerModifiable}, but never registers it as an
+ * item capability of a block, so neither there nor here can hoppers reach the module slots.
  *
  * @author bl4ckscor3
  */
@@ -52,10 +53,16 @@ public interface IModuleInventory {
 	public default void onModuleInserted(ItemStack stack, ModuleType module, boolean toggled) {
 		toggleModuleState(module, true);
 
+		if (module == ModuleType.DISGUISE && this instanceof BlockEntity be)
+			net.geforcemods.securitycraft.util.DisguiseUpdates.update(be);
+
 		if (this instanceof BlockEntity be && be.getLevel() != null) {
 			if (!be.getLevel().isClientSide) {
 				be.setChanged();
 				be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
+
+				if (module == ModuleType.DISGUISE)
+					updateWater(be);
 			}
 			else if (module == ModuleType.DISGUISE) {
 				be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 8);
@@ -72,10 +79,16 @@ public interface IModuleInventory {
 	public default void onModuleRemoved(ItemStack stack, ModuleType module, boolean toggled) {
 		toggleModuleState(module, false);
 
+		if (module == ModuleType.DISGUISE && this instanceof BlockEntity be)
+			net.geforcemods.securitycraft.util.DisguiseUpdates.update(be);
+
 		if (this instanceof BlockEntity be && be.getLevel() != null) {
 			if (!be.getLevel().isClientSide) {
 				be.setChanged();
 				be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 3);
+
+				if (module == ModuleType.DISGUISE)
+					updateWater(be);
 			}
 			else if (module == ModuleType.DISGUISE) {
 				be.getLevel().sendBlockUpdated(be.getBlockPos(), be.getBlockState(), be.getBlockState(), 8);
@@ -86,6 +99,18 @@ public interface IModuleInventory {
 					be.getLevel().sendBlockUpdated(above, be.getLevel().getBlockState(above), be.getLevel().getBlockState(above), 8);
 				}
 			}
+		}
+	}
+
+	/** A changed disguise can open or close the way for the water in a waterlogged block. */
+	private static void updateWater(BlockEntity be) {
+		BlockState state = be.getBlockState();
+
+		if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)) {
+			Level level = be.getLevel();
+
+			level.scheduleTick(be.getBlockPos(), Fluids.WATER, Fluids.WATER.getTickDelay(level));
+			level.updateNeighborsAt(be.getBlockPos(), state.getBlock());
 		}
 	}
 

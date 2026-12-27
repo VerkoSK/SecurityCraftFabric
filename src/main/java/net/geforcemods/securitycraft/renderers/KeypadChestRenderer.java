@@ -90,6 +90,12 @@ public class KeypadChestRenderer implements BlockEntityRenderer<KeypadChestBlock
 		if (!(block instanceof AbstractChestBlock<?> chestBlock))
 			return;
 
+		net.geforcemods.securitycraft.SecurityCraftClient.DISGUISED_BLOCK_RENDER_DELEGATE.tryRenderDelegate(be, partialTicks, pose, buffer, packedLight, packedOverlay);
+
+		//a disguised chest is only shown as its disguise
+		if (be.isModuleEnabled(net.geforcemods.securitycraft.misc.ModuleType.DISGUISE))
+			return;
+
 		pose.pushPose();
 		pose.translate(0.5F, 0.5F, 0.5F);
 		pose.mulPose(Axis.YP.rotationDegrees(-state.getValue(ChestBlock.FACING).toYRot()));

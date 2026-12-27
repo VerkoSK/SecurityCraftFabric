@@ -50,7 +50,7 @@ public class CollapsibleTextList extends Button {
 	}
 
 	public int getFGColor() {
-		return active ? 0xFFFFFF : 0xA0A0A0;
+		return active ? 0xFFFFFFFF : 0xFFA0A0A0;
 	}
 
 	public void tick() {

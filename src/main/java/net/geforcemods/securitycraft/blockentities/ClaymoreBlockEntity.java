@@ -35,12 +35,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
-/**
- * 1:1 with the upstream {@code blockentities.ClaymoreBlockEntity}. Fabric changes: the NeoForge item-handler
- * capability (which only served hoppers inserting lenses) is dropped, the menu is opened through Fabric's
- * {@link ExtendedScreenHandlerFactory} instead of {@code MenuProvider}, and lens save/load follow the per-slot
- * {@code ValueOutput}/{@code ValueInput} pattern already used by {@code LaserBlockBlockEntity}'s lens container.
- */
 public class ClaymoreBlockEntity extends CustomizableBlockEntity implements ITickingBlockEntity, ExtendedScreenHandlerFactory<BlockPos>, ContainerListener, SingleLensContainer {
 	private IntOption range = new IntOption("range", 5, 1, 10, 1);
 	private IgnoreOwnerOption ignoreOwner = new IgnoreOwnerOption(true);

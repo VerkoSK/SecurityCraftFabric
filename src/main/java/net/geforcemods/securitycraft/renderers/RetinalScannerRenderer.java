@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
+import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.blockentities.RetinalScannerBlockEntity;
 import net.geforcemods.securitycraft.blocks.RetinalScannerBlock;
 import net.geforcemods.securitycraft.items.ModuleItem;
@@ -110,7 +111,7 @@ public class RetinalScannerRenderer implements BlockEntityRenderer<RetinalScanne
 	}
 
 	private static ResourceLocation getSkinTexture(ResolvableProfile profile) {
-		if (profile != null)
+		if (ConfigHandler.retinalScannerFace && profile != null)
 			return Minecraft.getInstance().getSkinManager().getInsecureSkin(profile.gameProfile()).texture();
 		else
 			return DefaultPlayerSkin.getDefaultTexture();

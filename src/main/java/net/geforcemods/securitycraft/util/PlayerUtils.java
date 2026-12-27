@@ -46,28 +46,6 @@ public class PlayerUtils {
 	}
 
 	/**
-	 * Resolves a player name to a UUID even when that player is offline, by falling back to the server's
-	 * {@link net.minecraft.server.players.GameProfileCache} (the same lookup vanilla commands like {@code /whitelist
-	 * add} use). Online players are checked first to avoid an unnecessary cache/Mojang lookup.
-	 *
-	 * @param name The player name to resolve
-	 * @return The player's UUID as a string, or empty if the name doesn't belong to a real account
-	 */
-	public static java.util.Optional<String> resolveUUID(String name) {
-		ServerPlayer online = getPlayerFromName(name);
-
-		if (online != null)
-			return java.util.Optional.of(online.getUUID().toString());
-
-		MinecraftServer server = SecurityCraft.SERVER;
-
-		if (server == null)
-			return java.util.Optional.empty();
-
-		return server.getProfileCache().get(name).map(profile -> profile.getId().toString());
-	}
-
-	/**
 	 * @param owner The owner whose player to look up
 	 * @return A collection containing the owner's player if they are online, an empty collection otherwise
 	 */
@@ -109,6 +87,20 @@ public class PlayerUtils {
 			return Utils.localize("messages.securitycraft:teamOwner", Component.literal(teamRepresentation.name()).withStyle(Style.EMPTY.withColor(teamRepresentation.color()))).withStyle(ChatFormatting.GRAY);
 
 		return Component.literal(owner.getName());
+	}
+
+	/** The owner named by the player head worn by the player, or the player themselves if the head names nobody. */
+	public static Owner getSkullOwner(Player player) {
+		ItemStack stack = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+
+		if (stack.getItem() == net.minecraft.world.item.Items.PLAYER_HEAD) {
+			net.minecraft.world.item.component.ResolvableProfile profile = stack.get(net.minecraft.core.component.DataComponents.PROFILE);
+
+			if (profile != null)
+				return new Owner(profile.name().orElse("ownerName"), profile.id().map(java.util.UUID::toString).orElse("ownerUUID"));
+		}
+
+		return new Owner(player);
 	}
 
 	public static ItemStack getItemStackFromAnyHand(Player player, Item item) {

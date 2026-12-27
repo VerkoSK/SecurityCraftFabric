@@ -6,9 +6,12 @@ import java.util.function.Predicate;
 import net.fabricmc.fabric.api.blockview.v2.FabricBlockView;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.model.FabricBlockStateModel;
+import net.geforcemods.securitycraft.api.IDisguisable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,9 +20,8 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Wraps the laser/keypad block's baked model. When the block entity supplies a disguise {@link BlockState}
- * as render data, this emits that block's quads instead — a Fabric (FRAPI) reimplementation of the upstream
- * NeoForge {@code DisguisableDynamicBakedModel}, updated for the 1.21.5 {@link BlockStateModel} API.
+ * Wraps disguisable block models. When the block entity supplies a disguise {@link BlockState}
+ * as render data, this emits that block's quads instead in its own render layer.
  */
 public class DisguisableBakedModel implements BlockStateModel, FabricBlockStateModel {
 	private final BlockStateModel base;
@@ -30,12 +32,21 @@ public class DisguisableBakedModel implements BlockStateModel, FabricBlockStateM
 
 	@Override
 	public void emitQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockPos pos, BlockState state, RandomSource random, Predicate<Direction> cullTest) {
-		Object data = ((FabricBlockView) blockView).getBlockEntityRenderData(pos);
+		Object data = ((FabricBlockView) blockView).getBlockEntityRenderData(IDisguisable.getDisguisePos(state, pos));
 
 		if (data instanceof BlockState disguised) {
 			BlockStateModel disguiseModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(disguised);
+			ChunkSectionLayer layer = ItemBlockRenderTypes.getChunkRenderType(disguised);
 
+			//the disguise has to be drawn in its own render layer instead of the one of the disguised block
+			emitter.pushTransform(quad -> {
+				if (quad.renderLayer() == null)
+					quad.renderLayer(layer);
+
+				return true;
+			});
 			((FabricBlockStateModel) disguiseModel).emitQuads(emitter, blockView, pos, disguised, random, cullTest);
+			emitter.popTransform();
 		}
 		else
 			((FabricBlockStateModel) base).emitQuads(emitter, blockView, pos, state, random, cullTest);

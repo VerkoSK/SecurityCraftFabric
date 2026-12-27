@@ -1,6 +1,6 @@
 package net.geforcemods.securitycraft.api;
 
-import net.geforcemods.securitycraft.ConfigHandler;
+import net.geforcemods.securitycraft.components.CodebreakerData;
 import net.geforcemods.securitycraft.SCContent;
 import net.geforcemods.securitycraft.items.CodebreakerItem;
 import net.geforcemods.securitycraft.util.PlayerUtils;
@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Marks a block entity as hackable with the Codebreaker. Ported from upstream's {@code ICodebreakable}; the port has no
- * NBT tags on 1.21.1, so the per-use cooldown lives in a data component on the codebreaker stack (see
- * {@link CodebreakerItem} and {@link SCContent#CODEBREAKER_LAST_USED}).
+ * NBT tags on 1.21.1, so the last use and its outcome live in a data component on the codebreaker stack
+ * ({@link SCContent#CODEBREAKER_DATA}).
  */
 public interface Codebreakable {
 	/** Checked before any attempt: return false to abort silently (or after sending your own message). */
@@ -35,9 +35,11 @@ public interface Codebreakable {
 		if (!codebreaker.is(SCContent.CODEBREAKER))
 			return false;
 
-		if (!ConfigHandler.allowCodebreakerItem) {
+		double chance = CodebreakerItem.getSuccessChance(codebreaker);
+
+		if (chance < 0.0D) {
 			PlayerUtils.sendMessageToPlayer(player, Utils.localize(SCContent.CODEBREAKER.getDescriptionId()), Utils.localize("messages.securitycraft:codebreakerDisabled"), ChatFormatting.RED);
-			return false;
+			return true;
 		}
 
 		if (!shouldAttemptCodebreak(player))
@@ -50,15 +52,15 @@ public interface Codebreakable {
 			return false;
 		}
 
-		if (!canBypass && CodebreakerItem.wasRecentlyUsed(codebreaker))
+		if (!canBypass && codebreaker.getOrDefault(SCContent.CODEBREAKER_DATA, CodebreakerData.DEFAULT).wasRecentlyUsed())
 			return false;
 
-		boolean isSuccessful = canBypass || player.getRandom().nextDouble() < ConfigHandler.codebreakerChance;
+		boolean isSuccessful = canBypass || player.getRandom().nextDouble() < chance;
 
-		if (!canBypass) {
+		if (!canBypass)
 			codebreaker.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
-			CodebreakerItem.markUsed(codebreaker, isSuccessful);
-		}
+
+		codebreaker.set(SCContent.CODEBREAKER_DATA, new CodebreakerData(System.currentTimeMillis(), isSuccessful));
 
 		if (isSuccessful)
 			useCodebreaker(player);

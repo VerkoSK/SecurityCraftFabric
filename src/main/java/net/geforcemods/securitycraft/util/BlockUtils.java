@@ -1,18 +1,17 @@
 package net.geforcemods.securitycraft.util;
 
 import java.util.function.BiPredicate;
-import net.minecraft.world.item.ItemStack;
 
 import net.geforcemods.securitycraft.ConfigHandler;
-import net.geforcemods.securitycraft.api.IModuleInventory;
+import net.geforcemods.securitycraft.api.IExtractionBlock;
 import net.geforcemods.securitycraft.api.IOwnable;
-import net.geforcemods.securitycraft.blockentities.IMSBlockEntity;
-import net.geforcemods.securitycraft.blockentities.ReinforcedHopperBlockEntity;
+import net.geforcemods.securitycraft.api.SecurityCraftAPI;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.LevelAccessor;
@@ -21,15 +20,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Small block helpers ported from the original SecurityCraft {@code util.BlockUtils}. */
 public class BlockUtils {
 	private BlockUtils() {}
 
-	/**
-	 * MC 1.21.6 routes block-entity deserialization through {@link net.minecraft.world.level.storage.ValueInput}
-	 * instead of a raw {@link CompoundTag}. These bridge a {@link CompoundTag} (still produced by
-	 * {@code saveWithFullMetadata}/{@code saveCustomOnly}) back into the new load methods.
-	 */
 	public static void loadBlockEntityWithComponents(net.minecraft.world.level.block.entity.BlockEntity be, CompoundTag tag, HolderLookup.Provider registries) {
 		be.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
 	}
@@ -93,18 +86,12 @@ public class BlockUtils {
 	public static boolean isAllowedToExtractFromProtectedObject(Direction side, IOwnable ownable, Level level, BlockPos pos) {
 		if (side != null && level != null) {
 			BlockPos offsetPos = pos.relative(side);
-			BlockEntity offsetBe = level.getBlockEntity(offsetPos);
+			BlockState offsetState = level.getBlockState(offsetPos);
 
-			if (offsetBe instanceof ReinforcedHopperBlockEntity hopperBe) {
-				if (!hopperBe.getOwner().isValidated())
-					return false;
-				else if (!ownable.getOwner().owns(hopperBe))
-					return ownable instanceof IModuleInventory inv && inv.isAllowed(hopperBe.getOwner().getName());
-				else
-					return true;
+			for (IExtractionBlock extractionBlock : SecurityCraftAPI.getRegisteredExtractionBlocks()) {
+				if (offsetState.getBlock() == extractionBlock.getBlock())
+					return extractionBlock.canExtract(ownable, level, offsetPos, offsetState);
 			}
-			else if (offsetBe instanceof IMSBlockEntity imsBe)
-				return ownable.getOwner().owns(imsBe);
 		}
 
 		return false;

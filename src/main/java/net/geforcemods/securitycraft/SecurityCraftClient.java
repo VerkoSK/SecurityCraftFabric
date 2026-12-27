@@ -98,9 +98,13 @@ public class SecurityCraftClient implements ClientModInitializer {
 	public static final net.minecraft.client.model.geom.ModelLayerLocation BULLET_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("bullet"), "main");
 	public static final net.minecraft.client.model.geom.ModelLayerLocation SENTRY_LOCATION = new net.minecraft.client.model.geom.ModelLayerLocation(SCContent.id("sentry"), "main");
 
-	public static final net.minecraft.resources.ResourceLocation CAMERA_DASHBOARD = SCContent.id("textures/gui/camera/camera_dashboard.png");
-
+	public static final net.minecraft.resources.ResourceLocation BACKGROUND_SPRITE = SCContent.id("hud/camera/background");
+	public static final net.minecraft.resources.ResourceLocation LIVE_SPRITE = SCContent.id("hud/camera/live");
+	public static final net.minecraft.resources.ResourceLocation NIGHT_VISION_INACTIVE_SPRITE = SCContent.id("hud/camera/night_vision_inactive");
+	public static final net.minecraft.resources.ResourceLocation REDSTONE_MODULE_NOT_PRESENT_SPRITE = SCContent.id("hud/camera/redstone_module_not_present");
+	public static final net.minecraft.resources.ResourceLocation REDSTONE_MODULE_PRESENT_SPRITE = SCContent.id("hud/camera/redstone_module_present");
 	public static final net.minecraft.resources.ResourceLocation NIGHT_VISION = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "textures/mob_effect/night_vision.png");
+	public static final net.minecraft.world.item.ItemStack REDSTONE = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE);
 
 	public static final float EMPTY_STATE = 0.0F, UNKNOWN_STATE = 0.25F, NOT_LINKED_STATE = 0.5F, LINKED_STATE = 0.75F;
 
@@ -127,6 +131,9 @@ public class SecurityCraftClient implements ClientModInitializer {
 			new CameraKeyInfoEntry(() -> true, $ -> SMART_MODULE_NOTE, be -> be.isModuleEnabled(net.geforcemods.securitycraft.misc.ModuleType.SMART))
 
 	};
+
+	/** The colour of the crystal quartz blocks. */
+	private static final int CRYSTAL_QUARTZ_TINT = 0xFF15B3A2;
 
 	private static float cameraInfoMessageTime;
 
@@ -168,7 +175,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 			net.minecraft.network.chat.Component message = text.apply(options);
 
-			int textColor = (whiteText.test(be) ? 0xFFFFFF : 0xFF0000) | (alpha << 24);
+			int textColor = (whiteText.test(be) ? 0xFFFFFF : 0xFF3377) | (alpha << 24);
 
 
 
@@ -190,7 +197,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 
 
-		if (level == null || player == null)
+		if (level == null || player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen())
 
 			return;
 
@@ -338,20 +345,12 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 
 
-
-
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CAMERA_DASHBOARD, 5, 0, 0, 0, 90, 20, 256, 256);
-
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CAMERA_DASHBOARD, window.getGuiScaledWidth() - 70, 5, 190, 0, 65, 30, 256, 256);
-
-
+		guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 5, 0, 90, 20);
+		guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, LIVE_SPRITE, window.getGuiScaledWidth() - 70, 5, 65, 16);
 
 		if (mc.player != null && !mc.player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION))
-
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CAMERA_DASHBOARD, 28, 4, 90, 12, 16, 11, 256, 256);
-
+			guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, NIGHT_VISION_INACTIVE_SPRITE, 28, 4, 16, 9);
 		else
-
 			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, NIGHT_VISION, 27, -1, 0, 0, 18, 18, 18, 18);
 
 
@@ -376,12 +375,39 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 
 
-	/** Live tint colour for reinforced blocks: white base multiplied by the configured tint (grey by default). */
+	/** The tint of a reinforced block or item. Without an ownable block entity (items) the configured colour always applies. */
+	public static int mixWithReinforcedTintIfEnabled(int tint, net.geforcemods.securitycraft.api.IOwnable ownable) {
+		if (ownable == null)
+			return net.minecraft.util.ARGB.multiply(tint, 0xFF000000 | TintMode.color());
 
-	private static int reinforcedTint() {
+		return TintMode.tint(Minecraft.getInstance().player, tint, ownable);
+	}
 
-		return TintMode.tint(Minecraft.getInstance().player, 0xFFFFFFFF, null);
+	/** The reinforced tint of the block at the given position, which depends on who owns it. */
+	private static int reinforcedTint(int baseTint, net.minecraft.world.level.BlockAndTintGetter view, net.minecraft.core.BlockPos pos) {
+		net.minecraft.world.level.block.entity.BlockEntity be = view != null && pos != null ? view.getBlockEntity(pos) : null;
 
+		return mixWithReinforcedTintIfEnabled(baseTint, be instanceof net.geforcemods.securitycraft.api.IOwnable ownable ? ownable : null);
+	}
+
+	private static void registerReinforcedTint(int baseTint, Block... blocks) {
+		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> tintIndex == 0 ? reinforcedTint(baseTint, view, pos) : -1, blocks);
+	}
+
+	/** A disguised block takes the colours (biome tint and the like) of the block it is shown as. */
+	private static void registerDisguisableBlockColor() {
+		java.util.Set<Block> disguisableBlocks = java.util.Set.of(SCContent.BLOCK_CHANGE_DETECTOR, SCContent.CAGE_TRAP, SCContent.FLOOR_TRAP, SCContent.INVENTORY_SCANNER, SCContent.KEYCARD_READER, SCContent.KEYPAD, SCContent.KEYPAD_BARREL, SCContent.KEYPAD_BLAST_FURNACE, SCContent.KEYPAD_CHEST, SCContent.KEYPAD_DOOR, SCContent.KEYPAD_FURNACE, SCContent.KEYPAD_SMOKER, SCContent.KEYPAD_TRAPDOOR, SCContent.LASER_BLOCK, SCContent.PROJECTOR, SCContent.PROTECTO, SCContent.REINFORCED_BY_NAME.get("reinforced_dispenser"), SCContent.REINFORCED_BY_NAME.get("reinforced_dropper"), SCContent.REINFORCED_BY_NAME.get("reinforced_hopper"), SCContent.REINFORCED_BY_NAME.get("reinforced_observer"), SCContent.RETINAL_SCANNER, SCContent.RIFT_STABILIZER, SCContent.SCANNER_DOOR, SCContent.SCANNER_TRAPDOOR, SCContent.SECURE_TRADING_STATION, SCContent.SECURITY_CAMERA, SCContent.SENTRY_DISGUISE, SCContent.TROPHY_SYSTEM, SCContent.USERNAME_LOGGER);
+
+		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> {
+			if (view != null && pos != null && ((net.fabricmc.fabric.api.blockview.v2.FabricBlockView) view).getBlockEntityRenderData(pos) instanceof net.minecraft.world.level.block.state.BlockState shownState) {
+				net.minecraft.world.level.block.state.BlockState defaultState = shownState.getBlock().defaultBlockState();
+
+				if (!defaultState.isAir() && !disguisableBlocks.contains(defaultState.getBlock()))
+					return Minecraft.getInstance().getBlockColors().getColor(defaultState, view, pos, tintIndex);
+			}
+
+			return state.getBlock() instanceof net.geforcemods.securitycraft.api.IReinforcedBlock ? reinforcedTint(0xFFFFFFFF, view, pos) : 0xFFFFFFFF;
+		}, disguisableBlocks.toArray(new Block[0]));
 	}
 
 
@@ -456,6 +482,8 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 	}
 
+
+
 	/** Colour of an inventory scanner field: the dyed colour of the lens in the source scanner, or default. */
 	private static int inventoryScannerFieldColor(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockAndTintGetter view, net.minecraft.core.BlockPos pos, int tintIndex) {
 		if (tintIndex != 0)
@@ -490,8 +518,6 @@ public class SecurityCraftClient implements ClientModInitializer {
 		return 0xFFFFFFFF;
 	}
 
-
-
 	/**
 
 	 * Vanilla's sign renderers are typed to the vanilla sign block entity, so a renderer extending one cannot also
@@ -520,6 +546,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("sentry_linked"), net.geforcemods.securitycraft.items.properties.SentryLinked.TYPE);
 		net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER.put(SCContent.id("codebreaker_state"), net.geforcemods.securitycraft.items.properties.CodebreakerState.TYPE);
 		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER.put(SCContent.id("keycard_count"), net.geforcemods.securitycraft.items.properties.KeycardCount.MAP_CODEC);
+		net.minecraft.client.color.item.ItemTintSources.ID_MAPPER.put(SCContent.id("reinforced"), net.geforcemods.securitycraft.items.properties.ReinforcedTint.MAP_CODEC);
 
 		SCClientConfig.load();
 
@@ -544,14 +571,21 @@ public class SecurityCraftClient implements ClientModInitializer {
 		}));
 
 		ClientPlayNetworking.registerGlobalReceiver(OpenKeypadScreenPayload.TYPE, (payload, context) -> context.client().execute(() -> {
+			net.minecraft.network.chat.Component title;
 
-			net.minecraft.network.chat.Component title = context.client().level != null ? context.client().level.getBlockState(payload.pos()).getBlock().getName() : net.minecraft.network.chat.Component.empty();
+			if (context.client().level != null) {
+				net.minecraft.world.level.block.entity.BlockEntity be = context.client().level.getBlockEntity(payload.pos());
 
-
+				title = be instanceof net.minecraft.world.Nameable nameable ? nameable.getDisplayName() : context.client().level.getBlockState(payload.pos()).getBlock().getName();
+			}
+			else
+				title = net.minecraft.network.chat.Component.empty();
 
 			context.client().setScreen(payload.setup() ? new SetPasscodeScreen(payload.pos(), title) : new CheckPasscodeScreen(payload.pos(), title));
 
 		}));
+
+		ClientPlayNetworking.registerGlobalReceiver(net.geforcemods.securitycraft.network.OpenKeyChangerScreenPayload.TYPE, (payload, context) -> context.client().execute(() -> context.client().setScreen(new net.geforcemods.securitycraft.screen.KeyChangerScreen(payload.pos()))));
 
 		net.minecraft.client.gui.screens.MenuScreens.register(SCContent.BLOCK_REINFORCER_MENU, net.geforcemods.securitycraft.screen.BlockReinforcerScreen::new);
 
@@ -612,12 +646,10 @@ public class SecurityCraftClient implements ClientModInitializer {
 		registerSignRenderer(SCContent.SECRET_HANGING_SIGN_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecretHangingSignRenderer::new);
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_CHEST_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.KeypadChestRenderer::new);
-
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.FRAME_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer::new);
-
 		net.minecraft.client.renderer.RenderPipelines.register(net.geforcemods.securitycraft.renderers.FrameBlockEntityRenderer.FRAME_PIPELINE);
 
-		
+
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.CLAYMORE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.ClaymoreRenderer::new);
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.RETINAL_SCANNER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.RetinalScannerRenderer::new);
@@ -630,8 +662,39 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.SECURITY_CAMERA_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.SecurityCameraRenderer::new);
 
-		// 1.21.4: ItemModelResolverMixin handles SecurityCameraItemModel directly
 
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> net.geforcemods.securitycraft.util.DisguiseUpdates.update(be));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, level) -> {
+			if (be instanceof net.geforcemods.securitycraft.blockentities.ProjectorBlockEntity projector)
+				putProjectorRenderDelegate(projector, projector.getProjectedState(), projector.getStackInSlot(36));
+		});
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((be, level) -> {
+			net.geforcemods.securitycraft.util.DisguiseUpdates.remove(be);
+
+			removeDisguisedRenderDelegate(be);
+		});
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_BARREL_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_BLAST_FURNACE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_DOOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_TRAPDOOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_FURNACE_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_SMOKER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.SCANNER_DOOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.SCANNER_TRAPDOOR_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register((net.minecraft.world.level.block.entity.BlockEntityType<net.minecraft.world.level.block.entity.LecternBlockEntity>) (net.minecraft.world.level.block.entity.BlockEntityType<?>) SCContent.REINFORCED_LECTERN_BLOCK_ENTITY, net.minecraft.client.renderer.blockentity.LecternRenderer::new);
+
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.REINFORCED_DISPENSER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.REINFORCED_DROPPER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.REINFORCED_HOPPER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.REINFORCED_OBSERVER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYPAD_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.LASER_BLOCK_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(SCContent.KEYCARD_READER_BLOCK_ENTITY, net.geforcemods.securitycraft.renderers.DisguisableBlockEntityRenderer::new);
@@ -694,8 +757,19 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 				if (isMountingCamera) {
 					net.geforcemods.securitycraft.entity.camera.CameraController.setCameraMountedTimestamp();
+					net.geforcemods.securitycraft.entity.camera.CameraController.previousCameraType = mc.options.getCameraType();
+					mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+					mc.gui.setOverlayMessage(net.geforcemods.securitycraft.util.Utils.localize("mount.onboard", mc.options.keyShift.getTranslatedKeyMessage()), false);
 					resetCameraInfoMessageTime();
 				}
+				else {
+					if (net.geforcemods.securitycraft.entity.camera.CameraController.previousCameraType != null)
+						mc.options.setCameraType(net.geforcemods.securitycraft.entity.camera.CameraController.previousCameraType);
+
+					net.geforcemods.securitycraft.entity.camera.CameraController.resetOverlaysAfterDismount = true;
+				}
+
+				mc.levelRenderer.allChanged();
 			}
 
 		}));
@@ -773,36 +847,40 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 
 
-		Block[] reinforced = tinted.toArray(new Block[0]);
+		//the crystal quartz blocks reuse vanilla's quartz textures, so their colour comes from the tint alone
+		java.util.List<Block> crystalQuartz = SCContent.REINFORCED_BY_NAME.entrySet().stream().filter(entry -> entry.getKey().contains("crystal_quartz")).map(java.util.Map.Entry::getValue).toList();
 
-		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> tintIndex == 0 ? reinforcedTint() : -1, reinforced);
-		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> tintIndex == 0 ? reinforcedTint() : -1, SCContent.HORIZONTAL_REINFORCED_IRON_BARS);
+		tinted.removeAll(crystalQuartz);
+		registerReinforcedTint(0xFFFFFFFF, tinted.toArray(new Block[0]));
+		registerReinforcedTint(CRYSTAL_QUARTZ_TINT, crystalQuartz.toArray(new Block[0]));
+		registerReinforcedTint(0xFFFFFFFF, SCContent.HORIZONTAL_REINFORCED_IRON_BARS, SCContent.REINFORCED_LAVA_CAULDRON, SCContent.REINFORCED_POWDER_SNOW_CAULDRON, SCContent.REINFORCED_PISTON_HEAD);
+		//reinforced water cauldron: the water (tintindex 1) has the biome's colour
+		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> {
+			if (tintIndex == 1)
+				return view != null && pos != null ? net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(view, pos) : -1;
 
-
+			return reinforcedTint(0xFFFFFFFF, view, pos);
+		}, SCContent.REINFORCED_WATER_CAULDRON);
 
 		//reinforced grass block: tint the grass overlay (tintindex 1) with the biome grass colour x the reinforced tint
-
 		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> {
-
 			if (tintIndex == 1 && !state.getValue(net.minecraft.world.level.block.SnowyDirtBlock.SNOWY)) {
-
 				int grass = view != null && pos != null ? net.minecraft.client.renderer.BiomeColors.getAverageGrassColor(view, pos) : net.minecraft.world.level.GrassColor.get(0.5D, 1.0D);
 
-				return net.minecraft.util.ARGB.multiply(0xFF000000 | grass, reinforcedTint());
-
+				return reinforcedTint(0xFF000000 | grass, view, pos);
 			}
 
-
-
-			return tintIndex == 0 ? reinforcedTint() : -1;
-
+			return reinforcedTint(0xFFFFFFFF, view, pos);
 		}, SCContent.REINFORCED_BY_NAME.get("reinforced_grass_block"));
+		registerDisguisableBlockColor();
 
+		// Glass panes use a flat (item/generated) icon; the grey tint on a translucent texture makes it near-invisible, so skip it for their items.
 
+		Block[] plainCrystalQuartz = {
+				SCContent.CRYSTAL_QUARTZ, SCContent.SMOOTH_CRYSTAL_QUARTZ, SCContent.CHISELED_CRYSTAL_QUARTZ, SCContent.CRYSTAL_QUARTZ_BRICKS, SCContent.CRYSTAL_QUARTZ_PILLAR, SCContent.CRYSTAL_QUARTZ_STAIRS, SCContent.CRYSTAL_QUARTZ_SLAB, SCContent.SMOOTH_CRYSTAL_QUARTZ_STAIRS, SCContent.SMOOTH_CRYSTAL_QUARTZ_SLAB
+		};
 
-		// Reinforced-block item tints are in assets/securitycraft/items/*.json
-
-
+		ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> tintIndex == 0 ? CRYSTAL_QUARTZ_TINT : -1, plainCrystalQuartz);
 
 		for (Block glass : SCContent.GLASS_BLOCKS)
 			net.minecraft.client.renderer.ItemBlockRenderTypes.TYPE_BY_BLOCK.put(glass, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);
@@ -829,9 +907,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 			net.minecraft.world.level.block.Block block = context.state().getBlock();
 
-
-
-			if (block == SCContent.LASER_BLOCK || block == SCContent.KEYPAD || block instanceof net.geforcemods.securitycraft.api.IDisguisable || block instanceof net.geforcemods.securitycraft.blocks.AbstractKeypadFurnaceBlock || block instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock || block instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock || block == SCContent.KEYPAD_DOOR || block == SCContent.KEYPAD_TRAPDOOR || block == SCContent.SCANNER_TRAPDOOR || block == SCContent.RETINAL_SCANNER)
+			if (block == SCContent.LASER_BLOCK || block == SCContent.KEYPAD || block instanceof net.geforcemods.securitycraft.api.IDisguisable || block instanceof net.geforcemods.securitycraft.blocks.AbstractKeypadFurnaceBlock || block instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedDispenserBlock || block instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedHopperBlock || block instanceof net.geforcemods.securitycraft.blocks.reinforced.ReinforcedObserverBlock || block == SCContent.KEYPAD_DOOR || block == SCContent.KEYPAD_TRAPDOOR || block == SCContent.SCANNER_DOOR || block == SCContent.SCANNER_TRAPDOOR || block == SCContent.KEYPAD_BARREL || block == SCContent.KEYPAD_CHEST || block == SCContent.RETINAL_SCANNER)
 
 				return new net.geforcemods.securitycraft.models.DisguisableBakedModel(model);
 
@@ -857,7 +933,12 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 		//indistinguishable from the real thing until something walks into them
 
-		net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(SCContent.FAKE_WATER, SCContent.FLOWING_FAKE_WATER, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler.WATER_STILL, net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler.WATER_FLOWING, net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler.WATER_OVERLAY, 0xFF3F76E4));
+		net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(SCContent.FAKE_WATER, SCContent.FLOWING_FAKE_WATER, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler.WATER_STILL, net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler.WATER_FLOWING, net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler.WATER_OVERLAY, 0xFF3F76E4) {
+			@Override
+			public int getFluidColor(net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.material.FluidState state) {
+				return level != null && pos != null ? 0xFF000000 | net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(level, pos) : 0xFF3F76E4;
+			}
+		});
 
 		net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(SCContent.FAKE_LAVA, SCContent.FLOWING_FAKE_LAVA, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/lava_still"), net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/lava_flow")));
 
@@ -866,7 +947,7 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 
 
-		// Lens item tint is in assets/securitycraft/items/lens.json
+
 
 
 
@@ -938,10 +1019,6 @@ public class SecurityCraftClient implements ClientModInitializer {
 
 
 
-		
-
-
-
 		net.geforcemods.securitycraft.misc.KeyBindings.init();
 
 		net.geforcemods.securitycraft.entity.camera.CameraController.register();
@@ -963,6 +1040,10 @@ public class SecurityCraftClient implements ClientModInitializer {
 			if (cameraInfoMessageTime >= 0)
 
 				cameraInfoMessageTime--;
+
+			//screens that depend on a block or item close once that is gone or out of reach
+			if (client.screen instanceof net.geforcemods.securitycraft.misc.StillValid screen && !screen.stillValid(client.player))
+				client.setScreen(null);
 
 			net.geforcemods.securitycraft.entity.camera.FrameFeedHandler.onClientTickPost();
 

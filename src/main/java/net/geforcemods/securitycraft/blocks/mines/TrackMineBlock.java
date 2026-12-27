@@ -4,7 +4,9 @@ import net.geforcemods.securitycraft.ConfigHandler;
 import net.geforcemods.securitycraft.api.IExplosive;
 import net.geforcemods.securitycraft.api.IOwnable;
 import net.geforcemods.securitycraft.blockentities.TrackMineBlockEntity;
+import net.geforcemods.securitycraft.blocks.OwnableBlock;
 import net.geforcemods.securitycraft.util.BlockUtils;
+import net.geforcemods.securitycraft.util.OwnershipUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -25,17 +27,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
-/**
- * 1:1 with the upstream {@code blocks.mines.TrackMineBlock}. Fabric changes: upstream's {@code onMinecartPass} is a
- * NeoForge-only hook with no vanilla counterpart, so it is driven from the vanilla {@link #entityInside} hook
- * (which fires for rails because a minecart's bounding box overlaps them, exactly as vanilla's detector rail relies
- * on); {@code setPlacedBy} inlines the ownership set instead of posting NeoForge's {@code OwnershipEvent}; and the
- * access-transformer-based destroy-time juggling is replaced by this port's owner gate (see
- * {@code blocks.OwnableBlock}).
- */
 public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock {
+	private final float destroyTimeForOwner;
+
 	public TrackMineBlock(BlockBehaviour.Properties properties) {
-		super(properties);
+		super(OwnableBlock.withReinforcedDestroyTime(properties));
+		destroyTimeForOwner = OwnableBlock.getStoredDestroyTime();
 	}
 
 	@Override
@@ -50,10 +47,7 @@ public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock
 
 	@Override
 	public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
-		if (level.getBlockEntity(pos) instanceof IOwnable ownable && ownable.getOwner().owns() && !ownable.isOwnedBy(player))
-			return 0.0F;
-
-		return super.getDestroyProgress(state, player, level, pos);
+		return OwnershipUtils.getDestroyProgress(destroyTimeForOwner, state, player, level, pos);
 	}
 
 	@Override
@@ -64,7 +58,7 @@ public class TrackMineBlock extends RailBlock implements IExplosive, EntityBlock
 
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
-		if (entity instanceof AbstractMinecart cart)
+		if (!level.isClientSide && entity instanceof AbstractMinecart cart)
 			onMinecartPass(state, level, pos, cart);
 	}
 
