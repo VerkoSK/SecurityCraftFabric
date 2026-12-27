@@ -51,6 +51,7 @@
     ],
     "client": [
         "HumanoidModelMixin",
+        "ItemRendererMixin",
         "LevelRendererDisguiseSoundMixin",
         "MultiPlayerGameModeMixin",
         "camera.ClientChunkCacheMixin",
