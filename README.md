@@ -26,7 +26,7 @@ Redstone_Dubstep, ChainmailPickaxe).
 
 ## Status
 
-The latest release is **V0.8**, the defence update.
+The latest release is **V0.8**, the defence update. On Minecraft 1.21.11 it is **V0.8.1**, a bug fix.
 
 SecurityCraft is one of the largest Minecraft mods there is, so this port grows a **working core**
 feature by feature. Every feature is measured against the original mod's own branch for the same
