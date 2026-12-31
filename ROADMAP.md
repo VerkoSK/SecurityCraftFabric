@@ -7,7 +7,7 @@ Everything is measured against the original mod's own branch for the same Minecr
 (`Geforce132/SecurityCraft`), so "done" always means *behaves like the original*, not *behaves
 plausibly*.
 
-The latest release is **V0.8** (**V0.8.1** on Minecraft 1.21.11).
+The latest release is **V0.8.2**.
 
 ---
 
