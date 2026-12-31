@@ -31,7 +31,7 @@ public class CallbackSlider extends AbstractSliderButton {
 	}
 
 	public CallbackSlider(int x, int y, int width, int height, Component prefix, Component suffix, double min, double max, double current, double step, int precision, boolean drawString, Consumer<CallbackSlider> callback) {
-		super(x, y, width, height, Component.empty(), max > min ? Mth.clamp((current - min) / (max - min), 0.0, 1.0) : 0.0);
+		super(x, y, width, height, Component.empty(), max != min ? Mth.clamp((current - min) / (max - min), 0.0, 1.0) : 0.0);
 		this.prefix = prefix;
 		this.suffix = suffix;
 		this.min = min;
@@ -75,7 +75,12 @@ public class CallbackSlider extends AbstractSliderButton {
 		if (step > 0.0)
 			actual = Math.round(actual / step) * step;
 
-		return Mth.clamp(actual, min, max);
+		return clampToRange(actual);
+	}
+
+	/** The range may be reversed (min greater than max), like the security camera's custom rotation. */
+	private double clampToRange(double actual) {
+		return Mth.clamp(actual, Math.min(min, max), Math.max(min, max));
 	}
 
 	public int getValueInt() {
@@ -83,12 +88,12 @@ public class CallbackSlider extends AbstractSliderButton {
 	}
 
 	public void setValue(double newValue) {
-		double clamped = Mth.clamp(newValue, min, max);
+		double clamped = clampToRange(newValue);
 
 		if (step > 0.0)
 			clamped = Math.round(clamped / step) * step;
 
-		value = max > min ? Mth.clamp((clamped - min) / (max - min), 0.0, 1.0) : 0.0;
+		value = max != min ? Mth.clamp((clamped - min) / (max - min), 0.0, 1.0) : 0.0;
 		updateMessage();
 	}
 
@@ -102,8 +107,8 @@ public class CallbackSlider extends AbstractSliderButton {
 
 	@Override
 	protected void applyValue() {
-		if (step > 0.0 && max > min) {
-			double snapped = Mth.clamp(Math.round((min + value * (max - min)) / step) * step, min, max);
+		if (step > 0.0 && max != min) {
+			double snapped = clampToRange(Math.round((min + value * (max - min)) / step) * step);
 
 			value = Mth.clamp((snapped - min) / (max - min), 0.0, 1.0);
 		}
